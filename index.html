@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SugarMag Bike Fit</title>
+  <title>SugarMag Bike Fit System</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -19,7 +19,7 @@
           </svg>
         </div>
         <div>
-          <h1>SugarMag Bike Fit</h1>
+          <h1>SugarMag Bike Fit System</h1>
           <p class="subtitle">Bike-to-bike fit transfer (80 mm saddle reference)</p>
         </div>
       </div>
@@ -189,7 +189,7 @@
         <div class="card diagram-card">
           <div class="card-header">
             <div>
-              <h2>Fit &amp; Comparison Graphic</h2>
+              <h2 id="diagramTitle">Fit &amp; Comparison Graphic</h2>
               <p class="card-hint" id="diagramSubtitle">Scaled side view anchored at the crank center (BB).</p>
             </div>
             <div class="diagram-actions no-print">
@@ -277,20 +277,32 @@
     </div>
 
     <!-- Transfer to Second Bike -->
-    <section class="card transfer-card">
+    <section class="card transfer-card is-collapsed" id="transferSection">
       <div class="card-header">
         <div>
           <h2>New Bike Comparison &amp; Adjustments</h2>
-          <p class="card-hint">Enter the new bike's 5 measurements (using the 80 mm saddle point) to compare and get exact saddle, spacer, and stem recommendations.</p>
+          <p class="card-hint" id="transferHint">Optional — turn on to compare a second bike's 5 measurements (using the 80 mm saddle point) and get saddle, spacer, and stem recommendations.</p>
         </div>
-        <input
-          type="text"
-          id="bikeBName"
-          class="bike-name-input"
-          placeholder="e.g. Gravel Bike"
-          aria-label="New bike name"
-        >
+        <div class="transfer-header-actions">
+          <input
+            type="text"
+            id="bikeBName"
+            class="bike-name-input"
+            placeholder="e.g. Gravel Bike"
+            aria-label="New bike name"
+            hidden
+          >
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm no-print"
+            id="toggleCompareBtn"
+            aria-expanded="false"
+            aria-controls="transferBody"
+          >Compare New Bike</button>
+        </div>
       </div>
+
+      <div id="transferBody" hidden>
 
       <div class="transfer-table-wrap">
         <table class="transfer-table">
@@ -442,6 +454,7 @@
         </div>
 
         <p class="rail-note" id="railNote" hidden></p>
+      </div>
       </div>
     </section>
 

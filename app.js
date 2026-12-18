@@ -44,9 +44,18 @@
   // These stay in fixed mm / degrees regardless of display unit toggle
   const RAW_IDS = ['b_stemLen', 'b_stemAngle', 'b_headAngle'];
 
+  const BIKE_B_IDS = ['b_hC', 'b_dCS', 'b_hS', 'b_dSL', 'b_hL', 'b_barW', 'measuredDCL_B'];
+
   let currentUnit = 'cm';
   let diagramMode = 'coords'; // 'coords' | 'inputs'
+  let showComparison = false;
   let state = createEmptyState();
+
+  function hasBikeBData(st) {
+    if (!st) return false;
+    if (typeof st.bikeBName === 'string' && st.bikeBName.trim() !== '') return true;
+    return BIKE_B_IDS.some((id) => st[id] !== null && st[id] !== undefined);
+  }
 
   function createEmptyState() {
     return {
@@ -1673,13 +1682,34 @@
     const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const nameB = (state.bikeBName.trim() || 'bike-fit').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const preferredName = showComparison && state.bikeBName.trim()
+      ? state.bikeBName.trim()
+      : state.bikeAName.trim() || 'bike-fit';
+    const slug = preferredName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     a.href = url;
-    a.download = `sugarmag-${nameB}.svg`;
+    a.download = `sugarmag-${slug}.svg`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  }
+
+  function syncComparisonUI() {
+    const section = el('transferSection');
+    const body = el('transferBody');
+    const nameInput = el('bikeBName');
+    const btn = el('toggleCompareBtn');
+    const diagramTitle = el('diagramTitle');
+    if (section) section.classList.toggle('is-collapsed', !showComparison);
+    if (body) body.hidden = !showComparison;
+    if (nameInput) nameInput.hidden = !showComparison;
+    if (btn) {
+      btn.textContent = showComparison ? 'Hide Comparison' : 'Compare New Bike';
+      btn.setAttribute('aria-expanded', showComparison ? 'true' : 'false');
+    }
+    if (diagramTitle) {
+      diagramTitle.textContent = showComparison ? 'Fit & Comparison Graphic' : 'Fit Graphic';
+    }
   }
 
   function syncInputsFromState() {
@@ -1702,6 +1732,7 @@
       const node = el(id);
       if (node) node.placeholder = formatInputVal(mm);
     }
+    syncComparisonUI();
   }
 
   function update() {
@@ -1710,13 +1741,13 @@
     renderStats(fitA);
     renderVerification(fitA);
     const { fitB, advice } = renderTransfer(fitA);
-    renderDiagram(fitA, fitB, advice);
+    renderDiagram(fitA, showComparison ? fitB : null, showComparison ? advice : null);
     saveState();
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ unit: currentUnit, state }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ unit: currentUnit, showComparison, state }));
     } catch {
       // Ignore storage errors
     }
@@ -1732,6 +1763,11 @@
       }
       if (parsed.state && typeof parsed.state === 'object') {
         state = { ...createEmptyState(), ...parsed.state };
+      }
+      if (typeof parsed.showComparison === 'boolean') {
+        showComparison = parsed.showComparison;
+      } else {
+        showComparison = hasBikeBData(state);
       }
     } catch {
       // Ignore corrupted storage
@@ -1824,14 +1860,22 @@
       }
     });
 
+    el('toggleCompareBtn').addEventListener('click', () => {
+      showComparison = !showComparison;
+      syncComparisonUI();
+      update();
+    });
+
     el('loadSampleBtn').addEventListener('click', () => {
       state = { ...SAMPLE_MM };
+      showComparison = true;
       syncInputsFromState();
       update();
     });
 
     el('resetBtn').addEventListener('click', () => {
       state = createEmptyState();
+      showComparison = false;
       syncInputsFromState();
       update();
     });
@@ -1889,6 +1933,7 @@
             currentUnit = parsed.displayUnit;
           }
           state = cleaned;
+          if (hasBikeBData(state)) showComparison = true;
           const label = (typeof parsed.name === 'string' && parsed.name.trim()) || state.bikeAName || file.name.replace(/\.json$/i, '');
           el('saveFitName').value = label;
           syncInputsFromState();
@@ -1944,6 +1989,7 @@
           currentUnit = entry.displayUnit;
         }
         state = { ...createEmptyState(), ...(entry.stateMm || {}) };
+        if (hasBikeBData(state)) showComparison = true;
         el('saveFitName').value = entry.name || '';
         syncInputsFromState();
         renderSavedFits();
@@ -1960,6 +2006,7 @@
         state.b_hL = src.hL ?? null;
         state.b_barW = src.barW ?? null;
         state.measuredDCL_B = src.measuredDCL ?? null;
+        showComparison = true;
         syncInputsFromState();
         update();
         showSaveStatus(`Loaded "${entry.name}" into New Bike (B) for comparison.`, 'ok');
