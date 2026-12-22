@@ -3,369 +3,570 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SugarMag Bike Fit System — Documentation &amp; Links</title>
-  <meta name="description" content="Documentation, measurement guide, 3D-printed tool notes, and links for the SugarMag Bike Fit System.">
+  <title>SugarMag Bike Fit System — Workshop Docs &amp; Links</title>
+  <meta name="description" content="Documentation, measurement protocol, 3D-printed tool specs, and resources for the SugarMag Bike Fit System.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="page-home">
+  <div class="top-stripe" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-            <circle cx="13" cy="22" r="3" stroke="currentColor" stroke-width="2.2"/>
-            <path d="M13 19L9 8M13 22L24 11M9 8H24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M6.5 8H12" stroke="#d95d24" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M23 11L26.5 11.5C27.6 11.7 28 13.1 27.1 13.9L25.5 15" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="2" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.35"/>
+            <circle cx="14.5" cy="24.5" r="3.4" stroke="currentColor" stroke-width="2"/>
+            <path d="M14.5 21L10.5 10.5M14.5 24.5L25.5 13M10.5 10.5H25.5" stroke="#cf2e7e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.5 10.5H13.5" stroke="#c84718" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M24.5 13L28 13.6C29.1 13.8 29.4 15.2 28.5 16L26.8 17.2" stroke="#146c5c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14.5" cy="24.5" r="1.2" fill="currentColor"/>
           </svg>
         </div>
-        <div>
-          <h1>SugarMag Bike Fit System</h1>
-          <p class="subtitle">Documentation, measurement guide &amp; fit resources</p>
+        <div class="brand-copy">
+          <h1>SugarMag</h1>
+          <p class="subtitle">BIKE FIT SYSTEM // 80 MM SADDLE REF</p>
         </div>
       </a>
 
       <div class="header-controls">
         <nav class="site-nav" aria-label="Primary">
-          <a class="nav-link active" href="index.html" aria-current="page">Docs &amp; Links</a>
-          <a class="nav-link" href="fit.html">Fit Calculator</a>
+          <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-idx">01</span> Docs &amp; Links</a>
+          <a class="nav-link" href="fit.html"><span class="nav-idx">02</span> Fit Calculator</a>
         </nav>
-        <a class="btn btn-primary" href="fit.html">Open Fit Calculator &rarr;</a>
+        <a class="btn btn-primary" href="fit.html">Launch Calculator &rarr;</a>
       </div>
     </div>
   </header>
 
   <main class="container home-container">
-    <!-- Hero Overview -->
-    <section class="card hero-card" id="overview">
-      <div class="hero-content">
-        <span class="hero-eyebrow">80 mm Saddle Reference &middot; Bike-to-Bike Fit Transfer</span>
-        <h2 class="hero-title">Measure your bike once. Transfer your exact fit to any other bike.</h2>
-        <p class="hero-lead">
-          The <strong>SugarMag Bike Fit System</strong> uses five simple tape measurements anchored to the
-          <strong>80 mm saddle width point</strong> to compute your exact contact-point coordinates (saddle setback,
-          saddle height, lever reach, and lever stack), verify your measurements with a built-in cross-check, and
-          generate plain-English saddle, spacer, and stem adjustments for a second bike.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="fit.html">Open Fit Calculator &rarr;</a>
-          <a class="btn btn-secondary btn-lg" href="#how-to-measure">Read Measurement Guide</a>
-          <a class="btn btn-secondary btn-lg" href="#links">Browse Links &amp; Tools</a>
+    <!-- Asymmetric Editorial Hero + Technical Blueprint Plate -->
+    <section class="hero-plate" id="overview">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="spec-kicker">
+            <span class="kicker-dot"></span>
+            <span>WORKSHOP EDITION &middot; BB-ORIGIN GEOMETRY</span>
+          </div>
+          <h2 class="hero-title">
+            Measure one dialed bike. <em>Clone the fit</em> to every other.
+          </h2>
+          <p class="hero-lead">
+            SugarMag turns five tape measurements—anchored to the <strong>80 mm saddle width point</strong>—into exact
+            contact-point coordinates, verifies your tape readings with a 2D cross-check, and calculates the exact
+            saddle, steerer spacer, and stem changes needed to match a second bike.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="fit.html">Open Fit Calculator &rarr;</a>
+            <a class="btn btn-secondary btn-lg" href="#how-to-measure">Measurement Protocol</a>
+            <a class="btn btn-ghost btn-lg" href="#links">Links &amp; Tools &darr;</a>
+          </div>
+
+          <dl class="hero-specs">
+            <div>
+              <dt>Saddle Anchor</dt>
+              <dd>80 mm width point</dd>
+            </div>
+            <div>
+              <dt>3D Bar Correction</dt>
+              <dd>Centerline or diagonal</dd>
+            </div>
+            <div>
+              <dt>Storage</dt>
+              <dd>100% local + JSON</dd>
+            </div>
+          </dl>
         </div>
+
+        <!-- Custom Drafting Blueprint Diagram -->
+        <figure class="blueprint-frame" aria-label="Technical drafting schematic showing the 5 SugarMag measurements">
+          <div class="blueprint-bar">
+            <span>DWG // SM-01</span>
+            <span>5-MEASUREMENT SCHEMATIC</span>
+          </div>
+          <svg class="blueprint-svg" viewBox="0 0 520 335" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Side-profile bicycle drafting diagram illustrating measurements 1 through 5 relative to the bottom bracket and floor">
+            <defs>
+              <pattern id="homeGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e4dccb" stroke-width="0.75"/>
+              </pattern>
+            </defs>
+            <rect width="520" height="335" fill="#faf6ee"/>
+            <rect width="520" height="335" fill="url(#homeGrid)"/>
+
+            <!-- Registration crop marks -->
+            <g stroke="#241229" stroke-width="1" opacity="0.35">
+              <path d="M12 22V12H22M498 12H508V22M12 313V323H22M498 323H508V313" fill="none"/>
+            </g>
+
+            <!-- Floor line -->
+            <line x1="22" y1="278" x2="498" y2="278" stroke="#241229" stroke-width="1.6"/>
+            <text x="26" y="294" fill="#6f6275" font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em">HARD LEVEL FLOOR (Y = 0)</text>
+
+            <!-- BB axes -->
+            <line x1="220" y1="26" x2="220" y2="278" stroke="#241229" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.3"/>
+            <line x1="36" y1="214" x2="486" y2="214" stroke="#241229" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.25"/>
+
+            <!-- Minimalist drafting wheels -->
+            <g fill="none" stroke="#241229" opacity="0.24">
+              <circle cx="116" cy="196" r="81" stroke-width="5"/>
+              <circle cx="116" cy="196" r="71" stroke-width="1"/>
+              <circle cx="116" cy="196" r="8" stroke-width="1.5"/>
+              <circle cx="386" cy="196" r="81" stroke-width="5"/>
+              <circle cx="386" cy="196" r="71" stroke-width="1"/>
+              <circle cx="386" cy="196" r="8" stroke-width="1.5"/>
+            </g>
+
+            <!-- Stylized SugarMag pink frame silhouette -->
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <!-- Chainstay / seatstay -->
+              <line x1="116" y1="196" x2="220" y2="214" stroke="#cf2e7e" stroke-width="4.2"/>
+              <line x1="116" y1="196" x2="188" y2="122" stroke="#cf2e7e" stroke-width="2.6"/>
+              <!-- Main triangle -->
+              <line x1="220" y1="214" x2="177" y2="92" stroke="#cf2e7e" stroke-width="5.2"/>
+              <line x1="220" y1="214" x2="338" y2="118" stroke="#cf2e7e" stroke-width="6.2"/>
+              <!-- Plum downtube accent band -->
+              <line x1="291" y1="156" x2="310" y2="141" stroke="#3c1444" stroke-width="6.8"/>
+              <line x1="184" y1="108" x2="331" y2="96" stroke="#cf2e7e" stroke-width="4.4"/>
+              <!-- Head tube & fork -->
+              <line x1="329" y1="88" x2="342" y2="126" stroke="#cf2e7e" stroke-width="6.6"/>
+              <line x1="342" y1="126" x2="386" y2="196" stroke="#cf2e7e" stroke-width="4.6"/>
+              <!-- Seatpost & saddle -->
+              <line x1="177" y1="92" x2="164" y2="58" stroke="#241229" stroke-width="3.6"/>
+              <path d="M134 55 Q164 59 196 57" stroke="#241229" stroke-width="4.5" fill="none"/>
+              <!-- Stem & drop bars -->
+              <line x1="327" y1="82" x2="357" y2="75" stroke="#241229" stroke-width="4"/>
+              <path d="M357 75 C374 75 381 79 381 92 C381 107 371 114 353 114" stroke="#241229" stroke-width="3.8" fill="none"/>
+              <path d="M373 75 L381 63 L386 79" stroke="#241229" stroke-width="4" fill="none"/>
+            </g>
+
+            <!-- Measurement Vectors -->
+            <!-- Check: BB to Lever -->
+            <line x1="220" y1="214" x2="379" y2="75" stroke="#4a3fc4" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <!-- 1: Saddle to Crank -->
+            <line x1="220" y1="214" x2="164" y2="57" stroke="#c84718" stroke-width="2.4"/>
+            <!-- 4: Saddle to Levers -->
+            <line x1="164" y1="57" x2="379" y2="75" stroke="#146c5c" stroke-width="2.4"/>
+            <!-- 2: Crank to Ground -->
+            <line x1="220" y1="214" x2="220" y2="278" stroke="#241229" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <!-- 3: Saddle to Ground -->
+            <line x1="164" y1="57" x2="164" y2="278" stroke="#c84718" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.8"/>
+            <!-- 5: Levers to Ground -->
+            <line x1="379" y1="75" x2="379" y2="278" stroke="#146c5c" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.8"/>
+
+            <!-- Contact Point Pins -->
+            <circle cx="220" cy="214" r="5.5" fill="#241229" stroke="#faf6ee" stroke-width="2"/>
+            <circle cx="164" cy="57" r="5.5" fill="#c84718" stroke="#faf6ee" stroke-width="2"/>
+            <circle cx="379" cy="75" r="5.5" fill="#146c5c" stroke="#faf6ee" stroke-width="2"/>
+
+            <!-- Numbered Callout Chips -->
+            <!-- 1 -->
+            <g transform="translate(186 132)">
+              <circle r="10.5" fill="#faf6ee" stroke="#c84718" stroke-width="1.8"/>
+              <text y="3.5" text-anchor="middle" fill="#c84718" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">1</text>
+            </g>
+            <!-- 2 -->
+            <g transform="translate(238 247)">
+              <circle r="10.5" fill="#faf6ee" stroke="#241229" stroke-width="1.8"/>
+              <text y="3.5" text-anchor="middle" fill="#241229" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">2</text>
+            </g>
+            <!-- 3 -->
+            <g transform="translate(145 180)">
+              <circle r="10.5" fill="#faf6ee" stroke="#c84718" stroke-width="1.8"/>
+              <text y="3.5" text-anchor="middle" fill="#c84718" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">3</text>
+            </g>
+            <!-- 4 -->
+            <g transform="translate(274 52)">
+              <circle r="10.5" fill="#faf6ee" stroke="#146c5c" stroke-width="1.8"/>
+              <text y="3.5" text-anchor="middle" fill="#146c5c" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">4</text>
+            </g>
+            <!-- 5 -->
+            <g transform="translate(400 176)">
+              <circle r="10.5" fill="#faf6ee" stroke="#146c5c" stroke-width="1.8"/>
+              <text y="3.5" text-anchor="middle" fill="#146c5c" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">5</text>
+            </g>
+
+            <!-- Annotations -->
+            <text x="164" y="38" text-anchor="middle" fill="#c84718" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">80 MM BRP</text>
+            <text x="383" y="54" text-anchor="middle" fill="#146c5c" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">LEVERS (W)</text>
+            <text x="232" y="218" fill="#241229" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">BB (0,0)</text>
+            <g transform="translate(296 156)">
+              <rect x="-28" y="-9" width="56" height="17" rx="2" fill="#faf6ee" stroke="#4a3fc4" stroke-width="1"/>
+              <text y="2.5" text-anchor="middle" fill="#4a3fc4" font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="700">2D CHECK</text>
+            </g>
+
+            <!-- Title Block -->
+            <g transform="translate(340 295)">
+              <rect width="164" height="30" fill="#faf6ee" stroke="#241229" stroke-width="1"/>
+              <line x1="0" y1="15" x2="164" y2="15" stroke="#241229" stroke-width="0.8"/>
+              <text x="6" y="10.5" fill="#241229" font-family="'IBM Plex Mono', monospace" font-size="7.5" font-weight="700">SUGARMAG FIT SYSTEM</text>
+              <text x="6" y="25" fill="#6f6275" font-family="'IBM Plex Mono', monospace" font-size="7.2">ORIGIN: BB // UNITS: MM·CM·IN</text>
+            </g>
+          </svg>
+        </figure>
       </div>
 
-      <div class="step-strip">
-        <div class="step-card">
-          <span class="step-badge accent-saddle">Step 1</span>
-          <h3>Take 5 Measurements</h3>
-          <p>Record crank, saddle (at the 80 mm point), and brake lever distances using a tape measure and optional 3D-printed gauges.</p>
+      <!-- Workflow Strip -->
+      <div class="workflow-strip">
+        <div class="workflow-item">
+          <span class="workflow-num">01</span>
+          <div>
+            <h3>Record 5 Distances</h3>
+            <p>Take crank, 80 mm saddle, and lever distances with an ordinary tape measure and optional 3D-printed gauges.</p>
+          </div>
         </div>
-        <div class="step-card">
-          <span class="step-badge accent-check">Step 2</span>
-          <h3>Cross-Check Accuracy</h3>
-          <p>Compare the calculated 2D crank-to-lever distance against a quick physical check to confirm the bike was level and straight.</p>
+        <div class="workflow-item">
+          <span class="workflow-num">02</span>
+          <div>
+            <h3>Verify the Triangle</h3>
+            <p>Check the predicted 2D crank-to-lever length on your bike to rule out tilted bars or reading slips.</p>
+          </div>
         </div>
-        <div class="step-card">
-          <span class="step-badge accent-lever">Step 3</span>
-          <h3>Transfer &amp; Adjust</h3>
-          <p>Turn on New Bike Comparison to see a BB-aligned SVG overlay plus exact saddle, steerer spacer, and stem recommendations.</p>
+        <div class="workflow-item">
+          <span class="workflow-num">03</span>
+          <div>
+            <h3>Transfer to Bike B</h3>
+            <p>Get BB-compensated targets, a scaled SVG overlay, and ranked steerer spacer + stem recommendations.</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Quick Jump Bar -->
+    <!-- Index / Quick Jump Strip -->
     <nav class="jump-bar" aria-label="Documentation sections">
-      <span class="jump-label">Jump to:</span>
-      <a class="jump-pill" href="#how-to-measure">5 Measurements</a>
-      <a class="jump-pill" href="#centerline-vs-diagonal">Centerline vs. Diagonal</a>
-      <a class="jump-pill" href="#cross-check">Measurement Check</a>
-      <a class="jump-pill" href="#transfer-guide">Second Bike Transfer</a>
-      <a class="jump-pill" href="#math-reference">Geometry &amp; Math</a>
-      <a class="jump-pill" href="#links">Links &amp; Resources</a>
+      <span class="jump-label">INDEX //</span>
+      <a class="jump-pill" href="#how-to-measure">01 Protocol</a>
+      <a class="jump-pill" href="#centerline-vs-diagonal">02 Centerline vs. Diagonal</a>
+      <a class="jump-pill" href="#cross-check">03 Cross-Check</a>
+      <a class="jump-pill" href="#transfer-guide">04 Bike Transfer &amp; Math</a>
+      <a class="jump-pill" href="#links">05 Links &amp; Tools</a>
     </nav>
 
-    <!-- Documentation: Setup & 5 Measurements -->
-    <section class="card doc-section" id="how-to-measure">
-      <div class="card-header">
-        <div>
-          <h2>How to Measure Your Bike</h2>
-          <p class="card-hint">Consistent setup is the difference between a 1 mm fit match and chasing phantom differences.</p>
+    <!-- Section 01: Measurement Protocol -->
+    <section class="editorial-section" id="how-to-measure">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">01</span>
+          <div>
+            <h2>Measurement Protocol</h2>
+            <p class="section-sub">How to capture all five core measurements cleanly on your shop floor.</p>
+          </div>
         </div>
         <a class="btn btn-secondary btn-sm" href="fit.html">Enter Measurements &rarr;</a>
       </div>
 
-      <div class="prep-callout">
-        <h3>Before you start</h3>
-        <ul class="prep-list">
-          <li><strong>Hard, flat floor:</strong> Measure on concrete, tile, or hardwood—carpet can compress unevenly by several millimeters.</li>
-          <li><strong>Normal tire pressure:</strong> Inflate both tires to riding pressure before taking any height-to-ground readings.</li>
-          <li><strong>Vertical &amp; straight:</strong> Hold the bike upright (lean it lightly against a wall or stand) with the <strong>handlebars dead straight</strong>.</li>
-          <li><strong>80 mm saddle reference point:</strong> Slide your 80 mm saddle gauge forward from the rear of the saddle until it sits snugly. Mark or reference that exact spot for all three saddle measurements—this eliminates differences in saddle nose length between bikes.</li>
-        </ul>
-      </div>
+      <div class="protocol-layout">
+        <aside class="shop-rules">
+          <h3>Shop Floor Rules</h3>
+          <ol class="rules-list">
+            <li><strong>Hard, level floor:</strong> Measure on concrete, tile, or wood—carpet compresses unevenly by several millimeters.</li>
+            <li><strong>Riding tire pressure:</strong> Inflate both tires before taking any height-to-ground readings.</li>
+            <li><strong>Vertical &amp; dead straight:</strong> Hold the bike upright with the handlebars squared straight ahead.</li>
+            <li><strong>80 mm saddle point:</strong> Slide your 80 mm saddle gauge forward from the tail until it sits snugly. Use that single spot for all three saddle readings so different saddle nose lengths never skew your fit.</li>
+          </ol>
+        </aside>
 
-      <div class="measure-grid">
-        <article class="measure-card">
-          <div class="measure-card-head">
+        <div class="measure-ledger">
+          <article class="ledger-row">
             <span class="field-num accent-saddle">1</span>
-            <h3>Saddle to crank</h3>
-          </div>
-          <p>Direct distance from the <strong>crank center (bottom bracket spindle)</strong> to the <strong>80 mm width point</strong> on top of the saddle.</p>
-          <span class="measure-meta">Anchors saddle extension radius from the BB.</span>
-        </article>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to crank</h3>
+                <span class="ledger-code">dCS</span>
+              </div>
+              <p>Direct tape distance from the <strong>crank center (BB spindle)</strong> to the <strong>80 mm width point</strong> on top of the saddle.</p>
+            </div>
+          </article>
 
-        <article class="measure-card">
-          <div class="measure-card-head">
+          <article class="ledger-row">
             <span class="field-num accent-crank">2</span>
-            <h3>Crank to ground</h3>
-          </div>
-          <p>Straight vertical height from the <strong>floor</strong> up to the <strong>crank center (BB)</strong>.</p>
-          <span class="measure-meta">Used to remove bottom-bracket drop and tire-size differences between bikes.</span>
-        </article>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Crank to ground</h3>
+                <span class="ledger-code">hC</span>
+              </div>
+              <p>Straight vertical height from the <strong>floor</strong> to the <strong>crank center (BB)</strong>. Cancels out frame BB-drop and tire-height differences between bikes.</p>
+            </div>
+          </article>
 
-        <article class="measure-card">
-          <div class="measure-card-head">
+          <article class="ledger-row">
             <span class="field-num accent-saddle">3</span>
-            <h3>Saddle to ground</h3>
-          </div>
-          <p>Straight vertical height from the <strong>floor</strong> up to the <strong>80 mm point</strong> on top of the saddle.</p>
-          <span class="measure-meta">Combined with #1 and #2, this solves both vertical saddle height and exact setback.</span>
-        </article>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to ground</h3>
+                <span class="ledger-code">hS</span>
+              </div>
+              <p>Straight vertical height from the <strong>floor</strong> to the <strong>80 mm saddle point</strong>. Solves both vertical saddle height and exact horizontal setback behind the BB.</p>
+            </div>
+          </article>
 
-        <article class="measure-card">
-          <div class="measure-card-head">
+          <article class="ledger-row">
             <span class="field-num accent-lever">4</span>
-            <h3>Saddle to levers</h3>
-          </div>
-          <p>Distance from the <strong>80 mm saddle point</strong> to your chosen reference point on the brake/shift lever hoods (e.g., where the web of your thumb rests).</p>
-          <span class="measure-meta">Measure either along the bike's centerline (with tool) or diagonally to one lever with bar width W.</span>
-        </article>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to levers</h3>
+                <span class="ledger-code">dSL</span>
+              </div>
+              <p>Distance from the <strong>80 mm saddle point</strong> to your consistent reference mark on the brake hoods—either along the centerline (with tool) or diagonally to one hood.</p>
+            </div>
+          </article>
 
-        <article class="measure-card">
-          <div class="measure-card-head">
+          <article class="ledger-row">
             <span class="field-num accent-lever">5</span>
-            <h3>Levers height to ground</h3>
-          </div>
-          <p>Straight vertical height from the <strong>floor</strong> up to that exact same <strong>lever reference point</strong>.</p>
-          <span class="measure-meta">Solves saddle-to-lever drop (or rise) and lever stack/reach from the BB.</span>
-        </article>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Levers height to ground</h3>
+                <span class="ledger-code">hL</span>
+              </div>
+              <p>Straight vertical height from the <strong>floor</strong> to that exact same <strong>lever hood reference point</strong>. Solves drop/rise and lever stack from the BB.</p>
+            </div>
+          </article>
 
-        <article class="measure-card measure-card-optional">
-          <div class="measure-card-head">
+          <article class="ledger-row ledger-row-optional">
             <span class="field-num accent-width">W</span>
-            <h3>Handlebar width (diagonal mode)</h3>
-          </div>
-          <p>Center-to-center distance between the left and right lever reference points. Only needed when measuring <strong>#4 diagonally</strong> to one lever instead of to the centerline.</p>
-          <span class="measure-meta">Automatically removes 3D lateral distortion when comparing narrow road bars vs. wide flared gravel bars.</span>
-        </article>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Handlebar width at levers <span class="opt-tag">DIAGONAL MODE</span></h3>
+                <span class="ledger-code">barW</span>
+              </div>
+              <p>Center-to-center width between the left and right lever points. Needed only when measuring <strong>#4 diagonally</strong>; removes lateral 3D distortion between narrow road bars and flared gravel bars.</p>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <!-- Documentation: Centerline vs Diagonal & Cross-Check -->
-    <div class="doc-two-col">
-      <section class="card doc-section" id="centerline-vs-diagonal">
-        <div class="card-header">
-          <div>
-            <h2>Centerline Tool vs. Diagonal Mode</h2>
-            <p class="card-hint">You can mix and match methods independently between Bike A and Bike B.</p>
+    <!-- Sections 02 & 03: Two-Column Technical Split -->
+    <div class="editorial-split">
+      <section class="editorial-section" id="centerline-vs-diagonal">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-index">02</span>
+            <div>
+              <h2>Centerline vs. Diagonal</h2>
+              <p class="section-sub">Mix and match methods independently for Bike A and Bike B.</p>
+            </div>
           </div>
         </div>
 
         <div class="method-stack">
           <div class="method-box">
-            <span class="method-pill">Centerline (tool)</span>
+            <div class="method-box-head">
+              <span class="method-pill">CENTERLINE (TOOL)</span>
+              <span class="method-tag">No bar width needed</span>
+            </div>
             <p>
-              Use this when you project a bar or 3D-printed alignment bridge straight across the levers and measure
-              measurement <strong>#4</strong> right down the bike's centerline. No handlebar width input is needed.
+              Use a centerline alignment bridge across the hoods and measure <strong>#4</strong> straight down the bike's
+              center plane. Ideal when you have the 3D-printed lever tool handy.
             </p>
           </div>
-          <div class="method-box">
-            <span class="method-pill method-pill-alt">Diagonal to lever</span>
+
+          <div class="method-box method-box-alt">
+            <div class="method-box-head">
+              <span class="method-pill method-pill-alt">DIAGONAL TO LEVER</span>
+              <span class="method-tag">3D correction via W</span>
+            </div>
             <p>
-              No centerline tool handy? Measure <strong>#4</strong> straight from the 80 mm saddle point diagonally to one
-              lever hood, switch the toggle to <strong>Diagonal to lever</strong>, and enter the center-to-center width
-              <strong>W</strong> between your left and right lever points. The calculator projects your tape reading back
-              onto the centerline plane automatically.
+              Measure <strong>#4</strong> diagonally from the 80 mm saddle point straight to one hood, toggle
+              <strong>Diagonal to lever</strong>, and enter lever-to-lever width <strong>W</strong>. The calculator
+              projects your reading back onto the centerline and adjusts Bike B's target reading to match its own bar width.
             </p>
           </div>
         </div>
       </section>
 
-      <section class="card doc-section verify-doc-card" id="cross-check">
-        <div class="card-header">
-          <div>
-            <h2>Measurement Cross-Check</h2>
-            <p class="card-hint">Catch tape-reading slips or tilted handlebars before adjusting anything.</p>
+      <section class="editorial-section" id="cross-check">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-index">03</span>
+            <div>
+              <h2>2D Cross-Check</h2>
+              <p class="section-sub">Verify the whole fit triangle before turning a wrench.</p>
+            </div>
           </div>
-          <span class="badge badge-check">2D Check</span>
         </div>
 
         <p class="doc-para">
-          Once the 5 core inputs are entered, the calculator predicts the direct <strong>2D side-plane distance from the
-          crank center to the levers</strong>. With the bike vertical and handlebars dead straight, measure roughly
-          parallel to the bike (for example, from the outside of the crank spindle to the inside of the lever hood) and
-          enter it into the optional check field.
+          From your 5 measurements, the calculator predicts the straight <strong>2D side-plane distance from crank
+          center to levers</strong>. Square the handlebars dead straight, measure roughly parallel to the bike (outside
+          of crank spindle to inside of lever hood), and compare against the calculated readout:
         </p>
 
-        <ul class="tol-list">
-          <li><span class="tol-dot ok"></span><strong>Within 3 mm:</strong> Measurements are solid and internally consistent.</li>
-          <li><span class="tol-dot warn"></span><strong>3 to 8 mm off:</strong> Double-check that the bike is vertical and the bars aren't turned slightly.</li>
-          <li><span class="tol-dot err"></span><strong>Over 8 mm off:</strong> Re-take the 5 inputs and verify whether Diagonal mode / bar width is set correctly.</li>
-        </ul>
+        <div class="tol-gauge">
+          <div class="tol-row tol-ok">
+            <span class="tol-range">&le; 3 mm</span>
+            <span class="tol-desc"><strong>Locked in:</strong> Measurements are consistent and ready to transfer.</span>
+          </div>
+          <div class="tol-row tol-warn">
+            <span class="tol-range">3 &ndash; 8 mm</span>
+            <span class="tol-desc"><strong>Small drift:</strong> Check that the bike is plumb vertical and bars are straight.</span>
+          </div>
+          <div class="tol-row tol-err">
+            <span class="tol-range">&gt; 8 mm</span>
+            <span class="tol-desc"><strong>Recheck inputs:</strong> Verify your 5 readings and Diagonal/Centerline toggle.</span>
+          </div>
+        </div>
       </section>
     </div>
 
-    <!-- Documentation: Transferring to a Second Bike & Saving -->
-    <section class="card doc-section" id="transfer-guide">
-      <div class="card-header">
-        <div>
-          <h2>Comparing a Second Bike &amp; Saving Fits</h2>
-          <p class="card-hint">Turn on "Compare New Bike" inside the Fit Calculator whenever you're setting up a second bike.</p>
+    <!-- Section 04: Second-Bike Transfer & Math Reference -->
+    <section class="editorial-section" id="transfer-guide">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">04</span>
+          <div>
+            <h2>Second-Bike Transfer &amp; Geometry</h2>
+            <p class="section-sub">Turn on "Compare New Bike" inside the calculator for live adjustment advice.</p>
+          </div>
         </div>
       </div>
 
-      <div class="guide-grid">
-        <div class="guide-item">
-          <h3>BB-Height Compensated Targets</h3>
+      <div class="guide-ledger">
+        <div class="guide-cell">
+          <span class="guide-kicker">BB COMPENSATION</span>
+          <h3>Automatic Ground-Height Targets</h3>
           <p>
-            Different frames and tire sizes sit at different bottom-bracket heights. As soon as you enter Bike B's
-            <strong>Crank to ground (#2)</strong>, the calculator shifts Bike B's target saddle-to-ground and
-            lever-to-ground heights automatically so the contact points match relative to the crank.
+            Enter Bike B's <strong>Crank to ground (#2)</strong> and the transfer table immediately shifts target saddle
+            and lever ground heights to compensate for different BB drop and tire volume.
           </p>
         </div>
-
-        <div class="guide-item">
-          <h3>Seatpost &amp; Saddle Rail Tip</h3>
+        <div class="guide-cell">
+          <span class="guide-kicker">SEATPOST TRIG</span>
+          <h3>Seat-Tube Rail Compensation</h3>
           <p>
-            Raising a seatpost along an angled seat tube (~73&deg;) moves the saddle slightly backward as well as up.
-            When a vertical saddle change of 3 mm or more is needed, the tool calculates the approximate post movement
-            and net fore/aft rail adjustment for you.
+            Raising a post along an angled seat tube (~73&deg;) also shifts the saddle rearward. For height moves of
+            3 mm or more, the tool computes both post travel and net fore/aft saddle rail correction.
           </p>
         </div>
-
-        <div class="guide-item">
-          <h3>Spacers &amp; Stem Recommendations</h3>
+        <div class="guide-cell">
+          <span class="guide-kicker">COCKPIT SOLVER</span>
+          <h3>Spacers, Flips &amp; Stem Swaps</h3>
           <p>
-            Enter Bike B's current stem length, stem angle, and head-tube angle to see ranked options—keeping the
-            current stem with spacer changes, flipping the stem, or swapping to a standard replacement stem—accounting
-            for how spacers shift reach along the angled steerer tube.
+            Provide Bike B's current stem length, angle, and head-tube angle to see ranked options—including how adding
+            or removing spacers along the angled steerer shifts bar reach as well as stack.
           </p>
         </div>
-
-        <div class="guide-item">
-          <h3>Local Storage, JSON, SVG &amp; Print</h3>
+        <div class="guide-cell">
+          <span class="guide-kicker">PORTABLE DATA</span>
+          <h3>Browser Storage, JSON &amp; SVG</h3>
           <p>
-            Everything runs 100% locally in your browser with no account required. Save multiple bikes in browser
-            storage, load any saved bike directly into the Bike B comparison slot (<strong>Load as B</strong>),
-            import/export portable JSON backups, download the scaled SVG graphic, or print a clean workshop fit sheet.
+            Save unlimited bike fits locally, load any saved bike straight into Bike B (<strong>Load as B</strong>),
+            back up as portable JSON, export the scaled SVG overlay, or print a workshop sheet.
           </p>
         </div>
       </div>
 
       <details class="math-details" id="math-reference">
-        <summary>Geometry &amp; Math Reference (BB-origin coordinates)</summary>
+        <summary><span>TECH SPEC //</span> BB-Origin Coordinate System &amp; Formulas</summary>
         <div class="math-body">
           <p>
-            All calculations use a right-handed coordinate system anchored at the <strong>bottom bracket / crank center
-            (0, 0)</strong>, with <strong>+X forward</strong>, <strong>+Y upward</strong>, and <strong>Z lateral</strong>
-            (lever at <code>z = W / 2</code> when diagonal mode is active):
+            Origin sits at the <strong>bottom bracket / crank center (0, 0)</strong> with <strong>+X forward</strong>,
+            <strong>+Y upward</strong>, and <strong>Z lateral</strong> (lever at <code>z = W / 2</code> in diagonal mode):
           </p>
           <ul class="formula-list">
-            <li><strong>Saddle vertical height:</strong> <code>saddleY = hS &minus; hC</code></li>
-            <li><strong>Saddle setback (behind BB):</strong> <code>setback = &radic;(dCS&sup2; &minus; saddleY&sup2;)</code>, so <code>saddleX = &minus;setback</code></li>
-            <li><strong>Effective seat angle (to 80 mm pt):</strong> <code>atan2(saddleY, setback)</code></li>
-            <li><strong>Saddle-to-lever drop:</strong> <code>drop = hS &minus; hL</code> (positive when levers sit below saddle)</li>
-            <li><strong>Horizontal saddle-to-lever reach:</strong> <code>saddleToLeverX = &radic;(dSL&sup2; &minus; drop&sup2; &minus; (W / 2)&sup2;)</code></li>
-            <li><strong>Lever reach &amp; stack from BB:</strong> <code>leverX = saddleX + saddleToLeverX</code>, <code>leverY = hL &minus; hC</code></li>
-            <li><strong>2D crank-to-lever cross-check:</strong> <code>check = &radic;(leverX&sup2; + leverY&sup2;)</code></li>
+            <li><span>Saddle vertical height</span><code>saddleY = hS &minus; hC</code></li>
+            <li><span>Saddle setback (behind BB)</span><code>setback = &radic;(dCS&sup2; &minus; saddleY&sup2;)</code></li>
+            <li><span>Effective seat angle</span><code>atan2(saddleY, setback)</code></li>
+            <li><span>Saddle-to-lever drop</span><code>drop = hS &minus; hL</code></li>
+            <li><span>Horizontal saddle-to-lever reach</span><code>saddleToLeverX = &radic;(dSL&sup2; &minus; drop&sup2; &minus; (W / 2)&sup2;)</code></li>
+            <li><span>Lever reach &amp; stack</span><code>leverX = &minus;setback + saddleToLeverX</code> &nbsp;|&nbsp; <code>leverY = hL &minus; hC</code></li>
+            <li><span>2D crank-to-lever check</span><code>check = &radic;(leverX&sup2; + leverY&sup2;)</code></li>
           </ul>
         </div>
       </details>
     </section>
 
-    <!-- Links & Resources -->
-    <section class="card doc-section" id="links">
-      <div class="card-header">
-        <div>
-          <h2>Links &amp; Resources</h2>
-          <p class="card-hint">Tools, project links, 3D-printed gauge info, and helpful bike geometry references.</p>
+    <!-- Section 05: Indexed Directory of Links & Resources -->
+    <section class="editorial-section" id="links">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">05</span>
+          <div>
+            <h2>Links &amp; Workshop Directory</h2>
+            <p class="section-sub">Subpages, source code, 3D-printed gauges, and external bike geometry references.</p>
+          </div>
         </div>
       </div>
 
-      <div class="links-sections">
-        <div class="links-group">
-          <h3 class="links-group-title">SugarMag Pages &amp; Project</h3>
-          <div class="links-grid">
-            <a class="resource-card resource-card-featured" href="fit.html">
-              <div class="resource-top">
-                <span class="resource-tag tag-app">Web App</span>
-                <span class="resource-arrow" aria-hidden="true">&rarr;</span>
+      <div class="directory-groups">
+        <div class="directory-group">
+          <h3 class="directory-heading">SugarMag Pages &amp; Source</h3>
+          <div class="directory-grid">
+            <a class="dir-card dir-card-featured" href="fit.html">
+              <div class="dir-meta">
+                <span class="dir-code">APP-01</span>
+                <span class="dir-arrow" aria-hidden="true">&rarr;</span>
               </div>
               <h4>SugarMag Fit Calculator</h4>
-              <p>Interactive 5-measurement fit calculator, 3D diagonal bar-width correction, scaled SVG overlay, and stem/spacer advisor.</p>
+              <p>Interactive 5-measurement fit calculator, 3D diagonal bar-width correction, scaled SVG bike overlay, and spacer/stem solver.</p>
             </a>
 
-            <a class="resource-card" href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">
-              <div class="resource-top">
-                <span class="resource-tag">GitHub</span>
-                <span class="resource-arrow" aria-hidden="true">&#8599;</span>
+            <a class="dir-card" href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">
+              <div class="dir-meta">
+                <span class="dir-code">SRC-01</span>
+                <span class="dir-arrow" aria-hidden="true">&#8599;</span>
               </div>
-              <h4>Source Code Repository</h4>
-              <p>Browse the HTML, CSS, and JavaScript source, commit history, and project updates on GitHub.</p>
+              <h4>GitHub Repository</h4>
+              <p>Inspect the HTML, CSS, and JavaScript source code, view recent commits, or fork the fit system.</p>
             </a>
 
-            <a class="resource-card" href="https://github.com/NedHarding/SugarMagBikeFitSystem/issues" target="_blank" rel="noopener noreferrer">
-              <div class="resource-top">
-                <span class="resource-tag">Feedback</span>
-                <span class="resource-arrow" aria-hidden="true">&#8599;</span>
+            <a class="dir-card" href="https://github.com/NedHarding/SugarMagBikeFitSystem/issues" target="_blank" rel="noopener noreferrer">
+              <div class="dir-meta">
+                <span class="dir-code">BUG-01</span>
+                <span class="dir-arrow" aria-hidden="true">&#8599;</span>
               </div>
-              <h4>Issues &amp; Feature Ideas</h4>
-              <p>Found a geometry edge case or have an idea for the calculator or 3D-printed tools? Open an issue on GitHub.</p>
+              <h4>Issues &amp; Ideas</h4>
+              <p>Report a calculation edge case or suggest improvements for the calculator and measurement tools.</p>
             </a>
           </div>
         </div>
 
-        <div class="links-group">
-          <h3 class="links-group-title">3D-Printed Measurement Tools</h3>
-          <div class="links-grid">
-            <!-- Replace the href values below with your Printables / MakerWorld / STL URLs when published -->
-            <div class="resource-card resource-card-static">
-              <div class="resource-top">
-                <span class="resource-tag tag-tool">3D Print Tool</span>
+        <div class="directory-group">
+          <h3 class="directory-heading">3D-Printed Measurement Tools</h3>
+          <div class="directory-grid">
+            <!-- Swap these divs for <a class="dir-card" href="..."> when Printables / MakerWorld / STL URLs are ready -->
+            <div class="dir-card dir-card-static">
+              <div class="dir-meta">
+                <span class="dir-code">STL-01</span>
+                <span class="dir-status">TOOL SPEC</span>
               </div>
               <h4>80 mm Saddle Reference Gauge</h4>
-              <p>Clips or rests snugly across the saddle where the width measures exactly 80 mm so all three saddle measurements share one repeatable point across different saddle shapes.</p>
+              <p>Rests snugly across the saddle at the exact 80 mm width mark so all three saddle measurements share one repeatable datum regardless of saddle shape.</p>
             </div>
 
-            <div class="resource-card resource-card-static">
-              <div class="resource-top">
-                <span class="resource-tag tag-tool">3D Print Tool</span>
+            <div class="dir-card dir-card-static">
+              <div class="dir-meta">
+                <span class="dir-code">STL-02</span>
+                <span class="dir-status">TOOL SPEC</span>
               </div>
               <h4>Centerline Lever Alignment Tool</h4>
-              <p>Bridges the left and right brake hoods so you can measure saddle-to-levers (#4) directly along the bike's centerline—or use Diagonal mode in the calculator without any tool.</p>
+              <p>Spans the left and right hoods so measurement #4 can be pulled straight along the bike's centerline—optional when using Diagonal mode.</p>
             </div>
           </div>
         </div>
 
-        <div class="links-group">
-          <h3 class="links-group-title">Bike Geometry &amp; Fit References</h3>
-          <div class="links-grid">
-            <a class="resource-card" href="https://geometrygeeks.bike/" target="_blank" rel="noopener noreferrer">
-              <div class="resource-top">
-                <span class="resource-tag tag-ext">Geometry DB</span>
-                <span class="resource-arrow" aria-hidden="true">&#8599;</span>
+        <div class="directory-group">
+          <h3 class="directory-heading">External Geometry &amp; Fit References</h3>
+          <div class="directory-grid">
+            <a class="dir-card" href="https://geometrygeeks.bike/" target="_blank" rel="noopener noreferrer">
+              <div class="dir-meta">
+                <span class="dir-code">GEO-01</span>
+                <span class="dir-arrow" aria-hidden="true">&#8599;</span>
               </div>
               <h4>Geometry Geeks</h4>
-              <p>Look up manufacturer stack, reach, head-tube angle, seat-tube angle, and BB drop for thousands of frames.</p>
+              <p>Look up factory stack, reach, head-tube angle, seat-tube angle, and bottom-bracket drop for thousands of bike models.</p>
             </a>
 
-            <a class="resource-card" href="https://bikeinsights.com/" target="_blank" rel="noopener noreferrer">
-              <div class="resource-top">
-                <span class="resource-tag tag-ext">Comparison</span>
-                <span class="resource-arrow" aria-hidden="true">&#8599;</span>
+            <a class="dir-card" href="https://bikeinsights.com/" target="_blank" rel="noopener noreferrer">
+              <div class="dir-meta">
+                <span class="dir-code">GEO-02</span>
+                <span class="dir-arrow" aria-hidden="true">&#8599;</span>
               </div>
               <h4>Bike Insights</h4>
-              <p>Overlay frame geometries side-by-side to see how a prospective new bike compares to your current ride.</p>
+              <p>Overlay frame geometries side by side to see how a prospective frame compares to your current bike before buying.</p>
             </a>
           </div>
         </div>
@@ -375,7 +576,7 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p><strong>SugarMag Bike Fit System</strong> &middot; All fit calculations and saved bikes stay private in your browser.</p>
+      <p><strong>SugarMag Bike Fit System</strong> &middot; Local-first geometry tools. Nothing leaves your browser.</p>
       <div class="footer-links">
         <a href="index.html">Docs &amp; Links</a>
         <a href="fit.html">Fit Calculator</a>

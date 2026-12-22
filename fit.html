@@ -4,30 +4,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fit Calculator — SugarMag Bike Fit System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body class="page-fit">
+  <div class="top-stripe no-print" aria-hidden="true"></div>
+
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-            <circle cx="13" cy="22" r="3" stroke="currentColor" stroke-width="2.2"/>
-            <path d="M13 19L9 8M13 22L24 11M9 8H24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M6.5 8H12" stroke="#d95d24" stroke-width="2.8" stroke-linecap="round"/>
-            <path d="M23 11L26.5 11.5C27.6 11.7 28 13.1 27.1 13.9L25.5 15" stroke="#0f766e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect x="2" y="2" width="32" height="32" rx="2" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.35"/>
+            <circle cx="14.5" cy="24.5" r="3.4" stroke="currentColor" stroke-width="2"/>
+            <path d="M14.5 21L10.5 10.5M14.5 24.5L25.5 13M10.5 10.5H25.5" stroke="#cf2e7e" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.5 10.5H13.5" stroke="#c84718" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M24.5 13L28 13.6C29.1 13.8 29.4 15.2 28.5 16L26.8 17.2" stroke="#146c5c" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="14.5" cy="24.5" r="1.2" fill="currentColor"/>
           </svg>
         </div>
-        <div>
-          <h1>SugarMag Bike Fit System</h1>
-          <p class="subtitle">Bike-to-bike fit transfer (80 mm saddle reference)</p>
+        <div class="brand-copy">
+          <h1>SugarMag</h1>
+          <p class="subtitle">BIKE FIT CALCULATOR // 80 MM SADDLE REF</p>
         </div>
       </a>
 
       <div class="header-controls no-print">
         <nav class="site-nav" aria-label="Primary">
-          <a class="nav-link" href="index.html">Docs &amp; Links</a>
-          <a class="nav-link active" href="fit.html" aria-current="page">Fit Calculator</a>
+          <a class="nav-link" href="index.html"><span class="nav-idx">01</span> Docs &amp; Links</a>
+          <a class="nav-link active" href="fit.html" aria-current="page"><span class="nav-idx">02</span> Fit Calculator</a>
         </nav>
         <div class="unit-toggle" role="group" aria-label="Measurement unit">
           <button type="button" class="unit-btn" data-unit="mm">mm</button>
@@ -518,7 +525,7 @@
           <h2>Measurement Notes &amp; 3D-Printed Tools</h2>
           <p class="card-hint">Quick reminders for consistent results across both bikes.</p>
         </div>
-        <a class="btn btn-secondary btn-sm no-print" href="index.html#how-to-measure">Full Guide &amp; Links &rarr;</a>
+        <a class="btn btn-secondary btn-sm no-print" href="index.html#how-to-measure">Full Protocol &amp; Links &rarr;</a>
       </div>
       <ul class="notes-list">
         <li><strong>80 mm saddle reference point:</strong> Place your 80 mm saddle gauge across the saddle until it sits snugly. Use that exact point for all three saddle measurements: saddle to crank, saddle to ground, and saddle to levers.</li>
@@ -529,6 +536,17 @@
       </ul>
     </section>
   </main>
+
+  <footer class="site-footer no-print">
+    <div class="footer-inner">
+      <p><strong>SugarMag Bike Fit System</strong> &middot; Local-first geometry tools.</p>
+      <div class="footer-links">
+        <a href="index.html">Docs &amp; Links</a>
+        <a href="fit.html">Fit Calculator</a>
+        <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
 
   <script src="diagram.js"></script>
   <script src="app.js"></script>

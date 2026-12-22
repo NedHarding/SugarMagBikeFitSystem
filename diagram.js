@@ -30,12 +30,12 @@
     const sharedDefs = `
       <defs>
         <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#fdfcfa"/>
-          <stop offset="100%" stop-color="#f2efe8"/>
+          <stop offset="0%" stop-color="#faf6ee"/>
+          <stop offset="100%" stop-color="#f1e9da"/>
         </linearGradient>
         <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#e5e1d7"/>
-          <stop offset="100%" stop-color="#f0ede6"/>
+          <stop offset="0%" stop-color="#e5dbc8"/>
+          <stop offset="100%" stop-color="#efe7d8"/>
         </linearGradient>
         <radialGradient id="tireShadow" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#1e293b" stop-opacity="0.28"/>
@@ -48,7 +48,7 @@
           <stop offset="100%" stop-color="#1e2430"/>
         </linearGradient>
         <pattern id="draftGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ded9ce" stroke-width="0.7" opacity="0.55"/>
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#d9cfbc" stroke-width="0.7" opacity="0.6"/>
         </pattern>
         <filter id="pillShadow" x="-15%" y="-25%" width="130%" height="160%">
           <feDropShadow dx="0" dy="1" stdDeviation="1.4" flood-color="#0f172a" flood-opacity="0.10"/>
