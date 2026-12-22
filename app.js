@@ -36,6 +36,9 @@
     b_stemLen: 90,
     b_stemAngle: -6,
     b_headAngle: 72,
+    crankLenA: 172.5,
+    b_crankLen: 170,
+    crankAdapt: 1,
   };
 
   const LENGTH_IDS = [
@@ -44,9 +47,9 @@
   ];
 
   // These stay in fixed mm / degrees regardless of display unit toggle
-  const RAW_IDS = ['b_stemLen', 'b_stemAngle', 'b_headAngle'];
+  const RAW_IDS = ['crankLenA', 'b_crankLen', 'b_stemLen', 'b_stemAngle', 'b_headAngle'];
 
-  const BIKE_B_IDS = ['b_hC', 'b_dCS', 'b_hS', 'b_dSL', 'b_hL', 'b_barW', 'measuredDCL_B'];
+  const BIKE_B_IDS = ['b_hC', 'b_dCS', 'b_hS', 'b_dSL', 'b_hL', 'b_barW', 'measuredDCL_B', 'b_crankLen'];
 
   let currentUnit = 'cm';
   let diagramMode = 'coords'; // 'coords' | 'inputs'
@@ -107,7 +110,25 @@
       b_stemLen: 100,
       b_stemAngle: -6,
       b_headAngle: 72.5,
+      a_stemLen: null,
+      a_stemAngle: null,
+      a_headAngle: null,
+      crankLenA: null,
+      b_crankLen: null,
+      crankAdapt: 1,
     };
+  }
+
+  function getCrankAdaptation() {
+    const cA = state.crankLenA;
+    const cB = state.b_crankLen;
+    const bothSet = cA !== null && !Number.isNaN(cA) && cA > 0 && cB !== null && !Number.isNaN(cB) && cB > 0;
+    const rawPct = Number(state.crankAdapt);
+    const pct = [0, 0.5, 0.75, 1].includes(rawPct) ? rawPct : 1;
+    // Shorter crank on Bike B (cB < cA) raises BDC pedal -> raise target saddle by (cA - cB) * pct
+    const crankDiff = bothSet ? cB - cA : 0;
+    const sadShiftMm = bothSet ? (cA - cB) * pct : 0;
+    return { bothSet, cA, cB, pct, crankDiff, sadShiftMm };
   }
 
   const el = (id) => document.getElementById(id);
@@ -507,23 +528,74 @@
       bbDiffCell.textContent = `BB ${formatLen(bbDiff, { signed: true })} vs A`;
     }
 
+    const crankInfo = getCrankAdaptation();
+    const adaptWrap = el('crankAdaptWrap');
+    const adaptSel = el('crankAdapt');
+    const adaptNote = el('crankAdaptNote');
+    if (adaptWrap) adaptWrap.hidden = !crankInfo.bothSet;
+    if (adaptSel) adaptSel.value = String(crankInfo.pct);
+    if (adaptNote) {
+      if (!crankInfo.bothSet) {
+        adaptNote.hidden = true;
+      } else if (Math.abs(crankInfo.crankDiff) < 0.05) {
+        adaptNote.hidden = false;
+        adaptNote.textContent = `Both bikes use ${crankInfo.cA} mm cranks — no seat height change needed.`;
+      } else if (crankInfo.pct === 0) {
+        adaptNote.hidden = false;
+        adaptNote.textContent = `Crank length ${crankInfo.cA} → ${crankInfo.cB} mm (${formatMmRounded(crankInfo.crankDiff, true)}): seat height adaptation off.`;
+      } else {
+        const pctLabel = `${Math.round(crankInfo.pct * 100)}%`;
+        adaptNote.hidden = false;
+        adaptNote.innerHTML =
+          `Cranks ${crankInfo.cA} → ${crankInfo.cB} mm (${escapeHtml(formatMmRounded(crankInfo.crankDiff, true))}) at <strong>${pctLabel}</strong>: ` +
+          `target saddle height <strong>${escapeHtml(formatLen(crankInfo.sadShiftMm, { signed: true }))}</strong>` +
+          (currentUnit !== 'mm' ? ` (${escapeHtml(formatMmRounded(crankInfo.sadShiftMm, true))})` : '') + '.';
+      }
+    }
+
+    const sadShift = crankInfo.sadShiftMm;
+    const targetSadY = validA ? Math.max(10, fitA.saddleY + sadShift) : null;
+    const targetSadX = validA ? fitA.saddleX : null;
+    const targetDCS = validA ? Math.hypot(fitA.setback, targetSadY) : null;
+    const targetDrop = validA ? targetSadY - fitA.leverY : null;
     const targetDSLB = validA
-      ? Math.hypot(fitA.saddleToLeverX, fitA.drop, effBarWB / 2)
+      ? Math.hypot(fitA.leverX - targetSadX, targetDrop, effBarWB / 2)
       : null;
 
-    const targets = hasBHC
-      ? { dCS: fitA.dCS, hS: fitA.hS + bbDiff, dSL: targetDSLB, hL: fitA.hL + bbDiff }
-      : { dCS: null, hS: null, dSL: null, hL: null };
+    const targets = {
+      dCS: targetDCS,
+      hS: hasBHC ? bHC + targetSadY : null,
+      dSL: targetDSLB,
+      hL: hasBHC ? fitA.hL + bbDiff : null,
+    };
 
-    el('tT_dCS').textContent = hasBHC ? formatLen(targets.dCS) : 'Enter crank height';
-    el('tT_hS').textContent = hasBHC ? formatLen(targets.hS) : '—';
-    if (hasBHC && targets.dSL !== null) {
+    if (targets.dCS !== null) {
+      const dcsShift = targets.dCS - fitA.dCS;
+      el('tT_dCS').innerHTML =
+        Math.abs(dcsShift) >= 0.5
+          ? `${escapeHtml(formatLen(targets.dCS))}<span class="target-note">${escapeHtml(formatLen(dcsShift, { signed: true }))} for crank length</span>`
+          : escapeHtml(formatLen(targets.dCS));
+    } else {
+      el('tT_dCS').textContent = '—';
+    }
+
+    if (targets.hS !== null) {
+      el('tT_hS').innerHTML =
+        Math.abs(sadShift) >= 0.5
+          ? `${escapeHtml(formatLen(targets.hS))}<span class="target-note">${escapeHtml(formatLen(sadShift, { signed: true }))} for crank length</span>`
+          : escapeHtml(formatLen(targets.hS));
+    } else {
+      el('tT_hS').textContent = validA ? 'Enter crank height' : '—';
+    }
+
+    if (targets.dSL !== null) {
       const dslShift = targets.dSL - fitA.dSL;
-      const shiftReason = effBarWA > 0 && effBarWB > 0
-        ? 'for bar width'
-        : effBarWB > 0
-          ? 'for diagonal'
-          : 'to centerline';
+      const reasons = [];
+      if (effBarWA > 0 && effBarWB > 0 && Math.abs(effBarWB - effBarWA) >= 0.5) reasons.push('bar width');
+      else if (effBarWB > 0 && effBarWA === 0) reasons.push('diagonal');
+      else if (effBarWA > 0 && effBarWB === 0) reasons.push('centerline');
+      if (Math.abs(sadShift) >= 0.5) reasons.push('crank length');
+      const shiftReason = reasons.length > 0 ? `for ${reasons.join(' & ')}` : 'adjusted';
       el('tT_dSL').innerHTML =
         Math.abs(dslShift) >= 0.5
           ? `${escapeHtml(formatLen(targets.dSL))}<span class="target-note">${escapeHtml(formatLen(dslShift, { signed: true }))} ${shiftReason}</span>`
@@ -531,7 +603,7 @@
     } else {
       el('tT_dSL').textContent = '—';
     }
-    el('tT_hL').textContent = hasBHC ? formatLen(targets.hL) : '—';
+    el('tT_hL').textContent = targets.hL !== null ? formatLen(targets.hL) : '—';
 
     renderDeltaCell(el('tD_dCS'), state.b_dCS, targets.dCS);
     renderDeltaCell(el('tD_hS'), state.b_hS, targets.hS);
@@ -567,10 +639,10 @@
       const bikeBLabel = state.bikeBName.trim() || 'New Bike';
       el('adjustBikeName').textContent = bikeBLabel;
 
-      const dSadY = fitA.saddleY - fitB.saddleY; // + = raise saddle
-      const dSadX = fitA.saddleX - fitB.saddleX; // + = push saddle forward
-      const dLevY = fitA.leverY - fitB.leverY;   // + = raise levers
-      const dLevX = fitA.leverX - fitB.leverX;   // + = push levers forward (longer reach)
+      const dSadY = targetSadY - fitB.saddleY; // + = raise saddle (includes crank length adaptation)
+      const dSadX = targetSadX - fitB.saddleX; // + = push saddle forward
+      const dLevY = fitA.leverY - fitB.leverY; // + = raise levers
+      const dLevX = fitA.leverX - fitB.leverX; // + = push levers forward (longer reach)
 
       const curLen = state.b_stemLen && state.b_stemLen > 0 ? state.b_stemLen : 100;
       const curAngle = state.b_stemAngle !== null && !Number.isNaN(state.b_stemAngle) ? state.b_stemAngle : -6;
@@ -590,8 +662,12 @@
 
       el('adjSummary').textContent = `${saddleSentence}. For the handlebars, ${topStemDesc.headline.charAt(0).toLowerCase() + topStemDesc.headline.slice(1)}.`;
 
+      const sadYSub = Math.abs(sadShift) >= 0.5
+        ? `${formatLen(fitB.saddleY)} → ${formatLen(targetSadY)} (${formatLen(sadShift, { signed: true })} crank)`
+        : `${formatLen(fitB.saddleY)} → ${formatLen(targetSadY)}`;
+
       el('adjustmentsList').innerHTML = [
-        buildAdj('Saddle height (vertical)', dSadY, 'Raise', 'Lower', 'adj-saddle', `${formatLen(fitB.saddleY)} → ${formatLen(fitA.saddleY)}`),
+        buildAdj('Saddle height (vertical)', dSadY, 'Raise', 'Lower', 'adj-saddle', sadYSub),
         buildAdj('Saddle fore / aft', dSadX, 'Push forward', 'Slide back', 'adj-saddle', `Setback ${formatLen(fitB.setback)} → ${formatLen(fitA.setback)}`),
         buildAdj('Lever height (stack)', dLevY, 'Raise', 'Lower', 'adj-lever', `${formatLen(fitB.leverY)} → ${formatLen(fitA.leverY)}`),
         buildAdj('Lever reach (from BB)', dLevX, 'Extend forward', 'Bring back', 'adj-lever', `${formatLen(fitB.leverX)} → ${formatLen(fitA.leverX)}`),
@@ -649,6 +725,7 @@
         dSadX,
         dLevY,
         dLevX,
+        crankSadShiftMm: sadShift,
         saddleSentence,
         topStemShort: topStemDesc.short,
         topStemHeadline: topStemDesc.headline,
@@ -780,66 +857,109 @@
     }
   }
 
-  let saveStatusTimer = null;
-  function showSaveStatus(message, cls = 'ok') {
-    const box = el('saveStatus');
+  const bikeStatusTimers = { A: null, B: null };
+  function showBikeStatus(bike, message, cls = 'ok') {
+    const box = el(bike === 'A' ? 'bikeAStatus' : 'bikeBStatus');
+    if (!box) return;
     box.hidden = false;
-    box.className = `save-status ${cls}`;
+    box.className = `bike-inline-status ${cls}`;
     box.textContent = message;
-    if (saveStatusTimer) clearTimeout(saveStatusTimer);
-    saveStatusTimer = setTimeout(() => {
+    if (bikeStatusTimers[bike]) clearTimeout(bikeStatusTimers[bike]);
+    bikeStatusTimers[bike] = setTimeout(() => {
       box.hidden = true;
-    }, 4000);
+    }, 3800);
   }
 
-  function renderSavedFits() {
-    const listEl = el('savedFitsList');
-    const fits = readSavedFits();
-    const jumpBtn = el('loadSavedJumpBtn');
-    if (jumpBtn) {
-      jumpBtn.textContent = fits.length > 0 ? `Load Saved (${fits.length})` : 'Load Saved';
+  function extractBikeState(slot) {
+    if (slot === 'A') {
+      return {
+        bikeAName: state.bikeAName || '',
+        dCS: state.dCS,
+        hC: state.hC,
+        hS: state.hS,
+        dSL: state.dSL,
+        hL: state.hL,
+        diagonalA: Boolean(state.diagonalA),
+        barW: state.barW,
+        measuredDCL: state.measuredDCL,
+        crankLenA: state.crankLenA,
+        a_stemLen: state.a_stemLen,
+        a_stemAngle: state.a_stemAngle,
+        a_headAngle: state.a_headAngle,
+      };
     }
-    if (fits.length === 0) {
-      listEl.innerHTML = '<div class="saved-empty">No saved fits yet. Give your current fit a name above and click <strong>Save to Browser</strong>, or click <strong>Import JSON</strong>.</div>';
+    return {
+      bikeAName: state.bikeBName || '',
+      dCS: state.b_dCS,
+      hC: state.b_hC,
+      hS: state.b_hS,
+      dSL: state.b_dSL,
+      hL: state.b_hL,
+      diagonalA: Boolean(state.diagonalB),
+      barW: state.b_barW,
+      measuredDCL: state.measuredDCL_B,
+      crankLenA: state.b_crankLen,
+      a_stemLen: state.b_stemLen,
+      a_stemAngle: state.b_stemAngle,
+      a_headAngle: state.b_headAngle,
+    };
+  }
+
+  function hasAnyMeasurementsForSlot(slot) {
+    const keys = slot === 'A'
+      ? ['dCS', 'hC', 'hS', 'dSL', 'hL']
+      : ['b_dCS', 'b_hC', 'b_hS', 'b_dSL', 'b_hL'];
+    return keys.some((k) => state[k] !== null && state[k] !== undefined);
+  }
+
+  function buildSingleBikePayload(slot) {
+    const isA = slot === 'A';
+    const bikeData = extractBikeState(slot);
+    const defaultLabel = isA ? 'Existing Bike' : 'New Bike';
+    const name = (bikeData.bikeAName || '').trim() || `${defaultLabel} ${new Date().toLocaleDateString()}`;
+    bikeData.bikeAName = name;
+
+    const effBarW = bikeData.diagonalA && bikeData.barW && bikeData.barW > 0 ? bikeData.barW : 0;
+    const fit = computeFit(bikeData.dCS, bikeData.hC, bikeData.hS, bikeData.dSL, bikeData.hL, effBarW);
+    const computed = fit.complete && fit.valid
+      ? {
+          setbackMm: Number(fit.setback.toFixed(2)),
+          saddleYMm: Number(fit.saddleY.toFixed(2)),
+          seatAngleDeg: Number(fit.seatAngle.toFixed(2)),
+          saddleToLeverXMm: Number(fit.saddleToLeverX.toFixed(2)),
+          dropMm: Number(fit.drop.toFixed(2)),
+          leverXMm: Number(fit.leverX.toFixed(2)),
+          leverYMm: Number(fit.leverY.toFixed(2)),
+          crankToLeverMm: Number(fit.crankToLever.toFixed(2)),
+        }
+      : null;
+
+    return {
+      schema: 'sugarmag-bike-fit/v1',
+      kind: 'single-bike',
+      name,
+      savedAt: new Date().toISOString(),
+      displayUnit: currentUnit,
+      stateMm: {
+        ...createEmptyState(),
+        ...bikeData,
+      },
+      computedMm: {
+        existingBike: computed,
+        newBike: null,
+      },
+    };
+  }
+
+  function saveSingleBike(slot) {
+    const isA = slot === 'A';
+    if (!hasAnyMeasurementsForSlot(slot)) {
+      showBikeStatus(slot, `Enter measurements for ${isA ? 'Existing Bike' : 'New Bike'} before saving.`, 'warn');
       return;
     }
+    const payload = buildSingleBikePayload(slot);
+    const name = payload.name;
 
-    listEl.innerHTML = fits
-      .map((entry, idx) => {
-        const dt = entry.savedAt ? new Date(entry.savedAt) : null;
-        const dateStr = dt && !Number.isNaN(dt.getTime())
-          ? dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-          : '';
-        const st = entry.stateMm || {};
-        const compA = entry.computedMm && entry.computedMm.existingBike;
-        const bits = [];
-        if (st.bikeAName) bits.push(st.bikeAName);
-        if (compA) bits.push(`setback ${formatLen(compA.setbackMm)}, reach ${formatLen(compA.leverXMm)}`);
-        if ((st.diagonalA ?? true) && st.barW) bits.push(`${formatLen(st.barW)} bar`);
-        if (dateStr) bits.push(dateStr);
-        return `
-          <div class="saved-item">
-            <div class="saved-meta">
-              <span class="saved-title">${escapeHtml(entry.name || 'Untitled Fit')}</span>
-              <span class="saved-sub">${escapeHtml(bits.join(' · ') || 'Saved measurements')}</span>
-            </div>
-            <div class="saved-actions">
-              <button type="button" class="btn btn-secondary btn-sm" data-save-action="load" data-idx="${idx}">Load</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-save-action="loadB" data-idx="${idx}" title="Load this fit's bike into the New Bike comparison column">Load as B</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-save-action="json" data-idx="${idx}">JSON</button>
-              <button type="button" class="btn btn-ghost btn-sm btn-danger" data-save-action="delete" data-idx="${idx}">Delete</button>
-            </div>
-          </div>
-        `;
-      })
-      .join('');
-  }
-
-  function saveCurrentFitNamed() {
-    const input = el('saveFitName');
-    const rawName = input.value.trim();
-    const name = rawName || state.bikeAName.trim() || `Bike Fit ${new Date().toLocaleDateString()}`;
-    const payload = buildFitPayload(name);
     const fits = readSavedFits();
     const existingIdx = fits.findIndex((f) => (f.name || '').trim().toLowerCase() === name.toLowerCase());
     if (existingIdx >= 0) {
@@ -847,12 +967,159 @@
     }
     fits.unshift(payload);
     if (!writeSavedFits(fits)) {
-      showSaveStatus('Could not save to browser storage (storage may be full or disabled).', 'err');
+      showBikeStatus(slot, 'Could not save to browser storage.', 'err');
       return;
     }
-    input.value = name;
+    if (isA && !state.bikeAName.trim()) {
+      state.bikeAName = name;
+      el('bikeAName').value = name;
+    } else if (!isA && !state.bikeBName.trim()) {
+      state.bikeBName = name;
+      el('bikeBName').value = name;
+    }
     renderSavedFits();
-    showSaveStatus(existingIdx >= 0 ? `Updated "${name}" in browser storage.` : `Saved "${name}" to browser storage.`, 'ok');
+    showBikeStatus(slot, existingIdx >= 0 ? `Updated "${name}" in browser storage.` : `Saved "${name}" to browser storage.`, 'ok');
+  }
+
+  function downloadSingleBikeJson(slot) {
+    const isA = slot === 'A';
+    if (!hasAnyMeasurementsForSlot(slot)) {
+      showBikeStatus(slot, `Enter measurements for ${isA ? 'Existing Bike' : 'New Bike'} before exporting JSON.`, 'warn');
+      return;
+    }
+    const payload = buildSingleBikePayload(slot);
+    downloadJsonPayload(payload);
+    showBikeStatus(slot, `Downloaded JSON for "${payload.name}".`, 'ok');
+  }
+
+  function loadEntryIntoSlot(entry, slot) {
+    if (!entry) return;
+    const src = entry.stateMm || {};
+    const toNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+    const bikeName = (typeof src.bikeAName === 'string' && src.bikeAName.trim())
+      || (typeof entry.name === 'string' && entry.name.trim())
+      || 'Saved Bike';
+    const barW = toNum(src.barW);
+    const isDiag = typeof src.diagonalA === 'boolean' ? src.diagonalA : Boolean(barW && barW > 0);
+
+    if (slot === 'A') {
+      state.bikeAName = bikeName;
+      state.dCS = toNum(src.dCS);
+      state.hC = toNum(src.hC);
+      state.hS = toNum(src.hS);
+      state.dSL = toNum(src.dSL);
+      state.hL = toNum(src.hL);
+      state.diagonalA = isDiag;
+      state.barW = barW;
+      state.measuredDCL = toNum(src.measuredDCL);
+      state.crankLenA = toNum(src.crankLenA);
+      if (toNum(src.a_stemLen) !== null) state.a_stemLen = toNum(src.a_stemLen);
+      if (toNum(src.a_stemAngle) !== null) state.a_stemAngle = toNum(src.a_stemAngle);
+      if (toNum(src.a_headAngle) !== null) state.a_headAngle = toNum(src.a_headAngle);
+    } else {
+      state.bikeBName = bikeName;
+      state.b_dCS = toNum(src.dCS);
+      state.b_hC = toNum(src.hC);
+      state.b_hS = toNum(src.hS);
+      state.b_dSL = toNum(src.dSL);
+      state.b_hL = toNum(src.hL);
+      state.diagonalB = isDiag;
+      state.b_barW = barW;
+      state.measuredDCL_B = toNum(src.measuredDCL);
+      state.b_crankLen = toNum(src.crankLenA);
+      if (toNum(src.a_stemLen) !== null) state.b_stemLen = toNum(src.a_stemLen);
+      if (toNum(src.a_stemAngle) !== null) state.b_stemAngle = toNum(src.a_stemAngle);
+      if (toNum(src.a_headAngle) !== null) state.b_headAngle = toNum(src.a_headAngle);
+      showComparison = true;
+    }
+    syncInputsFromState();
+    update();
+    showBikeStatus(slot, `Loaded "${entry.name || bikeName}" into ${slot === 'A' ? 'Existing Bike (A)' : 'New Bike (B)'}.`, 'ok');
+  }
+
+  function swapBikes() {
+    const prevA = {
+      name: state.bikeAName,
+      dCS: state.dCS,
+      hC: state.hC,
+      hS: state.hS,
+      dSL: state.dSL,
+      hL: state.hL,
+      diagonal: state.diagonalA,
+      barW: state.barW,
+      measuredDCL: state.measuredDCL,
+      crankLen: state.crankLenA,
+      stemLen: state.a_stemLen,
+      stemAngle: state.a_stemAngle,
+      headAngle: state.a_headAngle,
+    };
+
+    state.bikeAName = state.bikeBName;
+    state.dCS = state.b_dCS;
+    state.hC = state.b_hC;
+    state.hS = state.b_hS;
+    state.dSL = state.b_dSL;
+    state.hL = state.b_hL;
+    state.diagonalA = state.diagonalB;
+    state.barW = state.b_barW;
+    state.measuredDCL = state.measuredDCL_B;
+    state.crankLenA = state.b_crankLen;
+    state.a_stemLen = state.b_stemLen;
+    state.a_stemAngle = state.b_stemAngle;
+    state.a_headAngle = state.b_headAngle;
+
+    state.bikeBName = prevA.name;
+    state.b_dCS = prevA.dCS;
+    state.b_hC = prevA.hC;
+    state.b_hS = prevA.hS;
+    state.b_dSL = prevA.dSL;
+    state.b_hL = prevA.hL;
+    state.diagonalB = prevA.diagonal;
+    state.b_barW = prevA.barW;
+    state.measuredDCL_B = prevA.measuredDCL;
+    state.b_crankLen = prevA.crankLen;
+    if (prevA.stemLen !== null && prevA.stemLen !== undefined) state.b_stemLen = prevA.stemLen;
+    if (prevA.stemAngle !== null && prevA.stemAngle !== undefined) state.b_stemAngle = prevA.stemAngle;
+    if (prevA.headAngle !== null && prevA.headAngle !== undefined) state.b_headAngle = prevA.headAngle;
+
+    showComparison = true;
+    syncInputsFromState();
+    update();
+
+    const labelA = state.bikeAName.trim() || 'Existing Bike';
+    const labelB = state.bikeBName.trim() || 'New Bike';
+    const msg = `Swapped bikes — Reference (A): ${labelA}, Comparison (B): ${labelB}.`;
+    showBikeStatus('A', msg, 'ok');
+    showBikeStatus('B', msg, 'ok');
+  }
+
+  function renderSavedFits() {
+    const fits = readSavedFits();
+    for (const slot of ['A', 'B']) {
+      const menu = el(slot === 'A' ? 'loadBikeAMenu' : 'loadBikeBMenu');
+      if (!menu) continue;
+      const itemsHtml = fits.length > 0
+        ? fits
+            .map((entry, idx) => {
+              const comp = entry.computedMm && entry.computedMm.existingBike;
+              const meta = comp
+                ? `setback ${formatLen(comp.setbackMm)} · reach ${formatLen(comp.leverXMm)}`
+                : 'Saved bike';
+              const safeName = escapeHtml(entry.name || 'Untitled Bike');
+              return `
+                <div class="bike-load-row">
+                  <button type="button" class="menu-item bike-load-item" data-load-slot="${slot}" data-idx="${idx}" role="menuitem">
+                    <span class="bike-load-name">${safeName}</span>
+                    <span class="bike-load-meta">${escapeHtml(meta)}</span>
+                  </button>
+                  <button type="button" class="bike-load-del" data-delete-idx="${idx}" data-slot="${slot}" title="Delete ${safeName}" aria-label="Delete ${safeName}">&times;</button>
+                </div>
+              `;
+            })
+            .join('')
+        : '<div class="menu-empty">No saved bikes yet</div>';
+      menu.innerHTML = `${itemsHtml}<div class="menu-divider" role="separator"></div><button type="button" class="menu-item" data-import-slot="${slot}" role="menuitem">Import JSON file…</button>`;
+    }
   }
 
   function downloadSvg() {
@@ -915,12 +1182,12 @@
   function syncComparisonUI() {
     const section = el('transferSection');
     const body = el('transferBody');
-    const nameInput = el('bikeBName');
     const btn = el('toggleCompareBtn');
+    const swapTopBtn = el('swapBikesTopBtn');
     const diagramTitle = el('diagramTitle');
     if (section) section.classList.toggle('is-collapsed', !showComparison);
     if (body) body.hidden = !showComparison;
-    if (nameInput) nameInput.hidden = !showComparison;
+    if (swapTopBtn) swapTopBtn.hidden = !showComparison;
     if (btn) {
       btn.textContent = showComparison ? 'Hide Comparison' : 'Compare New Bike';
       btn.setAttribute('aria-expanded', showComparison ? 'true' : 'false');
@@ -938,6 +1205,11 @@
     }
     for (const id of RAW_IDS) {
       el(id).value = state[id] === null || state[id] === undefined ? '' : String(state[id]);
+    }
+    const crankAdaptSel = el('crankAdapt');
+    if (crankAdaptSel) {
+      const pct = [0, 0.5, 0.75, 1].includes(Number(state.crankAdapt)) ? Number(state.crankAdapt) : 1;
+      crankAdaptSel.value = String(pct);
     }
     document.querySelectorAll('[data-unit-label]').forEach((node) => {
       node.textContent = currentUnit;
@@ -1031,6 +1303,12 @@
       update();
     });
 
+    el('crankAdapt').addEventListener('change', (e) => {
+      const val = Number(e.target.value);
+      state.crankAdapt = [0, 0.5, 0.75, 1].includes(val) ? val : 1;
+      update();
+    });
+
     document.querySelectorAll('.unit-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const next = btn.dataset.unit;
@@ -1072,32 +1350,145 @@
       });
     });
 
-    // Header hamburger menu toggle
+    // Header hamburger menu & per-bike save/load dropdowns
     const menuBtn = el('menuToggleBtn');
     const menuPanel = el('headerMenu');
-    const closeMenu = () => {
-      menuPanel.hidden = true;
-      menuBtn.setAttribute('aria-expanded', 'false');
+    const saveABtn = el('saveBikeABtn');
+    const saveAMenu = el('saveBikeAMenu');
+    const loadABtn = el('loadBikeABtn');
+    const loadAMenu = el('loadBikeAMenu');
+    const saveBBtn = el('saveBikeBBtn');
+    const saveBMenu = el('saveBikeBMenu');
+    const loadBBtn = el('loadBikeBBtn');
+    const loadBMenu = el('loadBikeBMenu');
+
+    const allMenus = [
+      [menuBtn, menuPanel],
+      [saveABtn, saveAMenu],
+      [loadABtn, loadAMenu],
+      [saveBBtn, saveBMenu],
+      [loadBBtn, loadBMenu],
+    ];
+
+    const closeAllMenus = () => {
+      for (const [b, p] of allMenus) {
+        if (p) p.hidden = true;
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
     };
-    menuBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const willOpen = menuPanel.hidden;
-      menuPanel.hidden = !willOpen;
-      menuBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
+
+    for (const [b, p] of allMenus) {
+      if (!b || !p) continue;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = p.hidden;
+        closeAllMenus();
+        p.hidden = !willOpen;
+        b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
+
     menuPanel.addEventListener('click', () => {
-      closeMenu();
+      closeAllMenus();
     });
+
+    for (const menu of [saveAMenu, saveBMenu]) {
+      if (!menu) continue;
+      menu.addEventListener('click', (e) => {
+        const browserBtn = e.target.closest('button[data-save-browser]');
+        if (browserBtn) {
+          const slot = browserBtn.dataset.saveBrowser;
+          closeAllMenus();
+          saveSingleBike(slot);
+          return;
+        }
+        const jsonBtn = e.target.closest('button[data-save-json]');
+        if (jsonBtn) {
+          const slot = jsonBtn.dataset.saveJson;
+          closeAllMenus();
+          downloadSingleBikeJson(slot);
+        }
+      });
+    }
+
+    let pendingImportSlot = 'A';
+    for (const menu of [loadAMenu, loadBMenu]) {
+      if (!menu) continue;
+      menu.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-delete-idx]');
+        if (delBtn) {
+          e.stopPropagation();
+          const idx = Number(delBtn.dataset.deleteIdx);
+          const slot = delBtn.dataset.slot;
+          const fits = readSavedFits();
+          const removed = fits[idx];
+          if (removed) {
+            fits.splice(idx, 1);
+            writeSavedFits(fits);
+            renderSavedFits();
+            showBikeStatus(slot, `Deleted "${removed.name || 'Saved bike'}".`, 'ok');
+          }
+          return;
+        }
+        const loadBtn = e.target.closest('button[data-load-slot]');
+        if (loadBtn) {
+          const slot = loadBtn.dataset.loadSlot;
+          const idx = Number(loadBtn.dataset.idx);
+          const entry = readSavedFits()[idx];
+          closeAllMenus();
+          if (entry) loadEntryIntoSlot(entry, slot);
+          return;
+        }
+        const impBtn = e.target.closest('button[data-import-slot]');
+        if (impBtn) {
+          pendingImportSlot = impBtn.dataset.importSlot;
+          closeAllMenus();
+          el('importBikeJsonInput').click();
+        }
+      });
+    }
+
     document.addEventListener('click', (e) => {
-      if (!menuPanel.hidden && !e.target.closest('.menu-wrap')) {
-        closeMenu();
+      if (!e.target.closest('.menu-wrap')) {
+        closeAllMenus();
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !menuPanel.hidden) {
-        closeMenu();
-        menuBtn.focus();
+      if (e.key === 'Escape') {
+        closeAllMenus();
       }
+    });
+
+    el('swapBikesBtn').addEventListener('click', swapBikes);
+    el('swapBikesTopBtn').addEventListener('click', swapBikes);
+
+    el('importBikeJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const slot = pendingImportSlot;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const incoming = parsed && typeof parsed.stateMm === 'object' ? parsed.stateMm : parsed;
+          if (!incoming || typeof incoming !== 'object') {
+            throw new Error('Invalid JSON structure');
+          }
+          const label = (typeof parsed.name === 'string' && parsed.name.trim())
+            || incoming.bikeAName
+            || file.name.replace(/\.json$/i, '');
+          loadEntryIntoSlot({ name: label, stateMm: incoming }, slot);
+        } catch (err) {
+          showBikeStatus(slot, `Could not import JSON: ${err.message || 'invalid file'}.`, 'err');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showBikeStatus(slot, 'Could not read the selected file.', 'err');
+        e.target.value = '';
+      };
+      reader.readAsText(file);
     });
 
     el('toggleCompareBtn').addEventListener('click', () => {
@@ -1126,142 +1517,11 @@
 
     el('downloadSvgBtn').addEventListener('click', downloadSvg);
 
-    const handleDownloadJson = () => {
-      const name = el('saveFitName').value.trim() || state.bikeAName.trim() || 'Bike Fit';
+    el('downloadJsonBtn').addEventListener('click', () => {
+      const name = state.bikeAName.trim() || 'Bike Fit';
       const payload = buildFitPayload(name);
       downloadJsonPayload(payload);
-      showSaveStatus(`Downloaded JSON for "${payload.name}".`, 'ok');
-    };
-    el('downloadJsonBtn').addEventListener('click', handleDownloadJson);
-    el('downloadJsonCardBtn').addEventListener('click', handleDownloadJson);
-
-    el('importJsonBtn').addEventListener('click', () => {
-      el('importJsonInput').click();
-    });
-
-    el('importJsonInput').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || ''));
-          const incoming = parsed && typeof parsed.stateMm === 'object' ? parsed.stateMm : parsed;
-          if (!incoming || typeof incoming !== 'object') {
-            throw new Error('Invalid JSON structure');
-          }
-          const validKeys = new Set(Object.keys(createEmptyState()));
-          const cleaned = createEmptyState();
-          let matched = 0;
-          for (const key of Object.keys(incoming)) {
-            if (!validKeys.has(key)) continue;
-            const val = incoming[key];
-            if (key === 'bikeAName' || key === 'bikeBName') {
-              cleaned[key] = typeof val === 'string' ? val : '';
-              matched++;
-            } else if (key === 'diagonalA' || key === 'diagonalB') {
-              cleaned[key] = Boolean(val);
-            } else if (val === null || val === '') {
-              cleaned[key] = null;
-            } else if (typeof val === 'number' && Number.isFinite(val)) {
-              cleaned[key] = val;
-              matched++;
-            }
-          }
-          if (matched === 0) {
-            throw new Error('No bike fit measurements found in file');
-          }
-          if (parsed.displayUnit && UNITS[parsed.displayUnit]) {
-            currentUnit = parsed.displayUnit;
-          }
-          state = normalizeDiagonalFlags(cleaned, incoming);
-          if (hasBikeBData(state)) showComparison = true;
-          const label = (typeof parsed.name === 'string' && parsed.name.trim()) || state.bikeAName || file.name.replace(/\.json$/i, '');
-          el('saveFitName').value = label;
-          syncInputsFromState();
-          renderSavedFits();
-          update();
-          showSaveStatus(`Imported "${label}" from ${file.name}.`, 'ok');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } catch (err) {
-          showSaveStatus(`Could not import JSON: ${err.message || 'invalid file'}.`, 'err');
-        } finally {
-          e.target.value = '';
-        }
-      };
-      reader.onerror = () => {
-        showSaveStatus('Could not read the selected file.', 'err');
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    });
-
-    el('saveFitJumpBtn').addEventListener('click', () => {
-      const input = el('saveFitName');
-      if (!input.value.trim() && state.bikeAName.trim()) {
-        input.value = state.bikeAName.trim();
-      }
-      el('savedFitsSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      setTimeout(() => input.focus(), 250);
-    });
-
-    el('loadSavedJumpBtn').addEventListener('click', () => {
-      el('savedFitsSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      const firstLoad = el('savedFitsList').querySelector('button[data-save-action="load"]');
-      if (firstLoad) {
-        setTimeout(() => firstLoad.focus(), 250);
-      }
-    });
-
-    el('saveFitForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveCurrentFitNamed();
-    });
-
-    el('savedFitsList').addEventListener('click', (e) => {
-      const btn = e.target.closest('button[data-save-action]');
-      if (!btn) return;
-      const idx = Number(btn.dataset.idx);
-      const fits = readSavedFits();
-      const entry = fits[idx];
-      if (!entry) return;
-      const action = btn.dataset.saveAction;
-      if (action === 'load') {
-        if (entry.displayUnit && UNITS[entry.displayUnit]) {
-          currentUnit = entry.displayUnit;
-        }
-        state = normalizeDiagonalFlags({ ...createEmptyState(), ...(entry.stateMm || {}) }, entry.stateMm);
-        if (hasBikeBData(state)) showComparison = true;
-        el('saveFitName').value = entry.name || '';
-        syncInputsFromState();
-        renderSavedFits();
-        update();
-        showSaveStatus(`Loaded "${entry.name}".`, 'ok');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else if (action === 'loadB') {
-        const src = entry.stateMm || {};
-        state.bikeBName = src.bikeAName || entry.name || 'Saved Bike';
-        state.b_dCS = src.dCS ?? null;
-        state.b_hC = src.hC ?? null;
-        state.b_hS = src.hS ?? null;
-        state.b_dSL = src.dSL ?? null;
-        state.b_hL = src.hL ?? null;
-        state.diagonalB = typeof src.diagonalA === 'boolean' ? src.diagonalA : Boolean(src.barW && src.barW > 0);
-        state.b_barW = src.barW ?? null;
-        state.measuredDCL_B = src.measuredDCL ?? null;
-        showComparison = true;
-        syncInputsFromState();
-        update();
-        showSaveStatus(`Loaded "${entry.name}" into New Bike (B) for comparison.`, 'ok');
-        document.querySelector('.transfer-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (action === 'json') {
-        downloadJsonPayload(entry);
-      } else if (action === 'delete') {
-        fits.splice(idx, 1);
-        writeSavedFits(fits);
-        renderSavedFits();
-        showSaveStatus(`Deleted "${entry.name}".`, 'ok');
-      }
+      showBikeStatus('A', `Downloaded full fit JSON for "${payload.name}".`, 'ok');
     });
   }
 

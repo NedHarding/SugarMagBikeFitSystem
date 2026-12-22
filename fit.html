@@ -58,9 +58,7 @@
           </button>
           <div class="menu-dropdown" id="headerMenu" role="menu" hidden>
             <button type="button" class="menu-item" id="loadSampleBtn" role="menuitem">Load Sample</button>
-            <button type="button" class="menu-item" id="saveFitJumpBtn" role="menuitem">Save Fit</button>
-            <button type="button" class="menu-item" id="loadSavedJumpBtn" role="menuitem">Load Saved</button>
-            <button type="button" class="menu-item" id="downloadJsonBtn" role="menuitem">Download JSON</button>
+            <button type="button" class="menu-item" id="downloadJsonBtn" role="menuitem">Download Full Fit JSON</button>
             <button type="button" class="menu-item" id="printBtn" role="menuitem">Print Sheet</button>
             <div class="menu-divider" role="separator"></div>
             <a class="menu-item menu-link" href="index.html" role="menuitem">Docs &amp; Links</a>
@@ -82,6 +80,9 @@
               <h2>Existing Bike (Reference)</h2>
               <p class="card-hint">All saddle measurements are taken to the <strong>80 mm width point</strong> on the saddle.</p>
             </div>
+          </div>
+
+          <div class="bike-toolbar no-print">
             <input
               type="text"
               id="bikeAName"
@@ -89,7 +90,36 @@
               placeholder="e.g. Road Bike"
               aria-label="Existing bike name"
             >
+            <div class="bike-toolbar-actions">
+              <div class="menu-wrap">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="saveBikeABtn"
+                  aria-expanded="false"
+                  aria-controls="saveBikeAMenu"
+                  title="Save Existing Bike (A)"
+                >Save &#9662;</button>
+                <div class="menu-dropdown" id="saveBikeAMenu" role="menu" hidden>
+                  <button type="button" class="menu-item" data-save-browser="A" role="menuitem">Save to Browser</button>
+                  <button type="button" class="menu-item" data-save-json="A" role="menuitem">Save to JSON</button>
+                </div>
+              </div>
+              <div class="menu-wrap">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  id="loadBikeABtn"
+                  aria-expanded="false"
+                  aria-controls="loadBikeAMenu"
+                  title="Load a saved bike into Existing Bike (A)"
+                >Load &#9662;</button>
+                <div class="menu-dropdown bike-load-menu" id="loadBikeAMenu" role="menu" hidden></div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="swapBikesTopBtn" title="Swap Existing Bike (A) and New Bike (B)" hidden>&#8644; Swap</button>
+            </div>
           </div>
+          <div id="bikeAStatus" class="bike-inline-status no-print" aria-live="polite" hidden></div>
 
           <div class="input-list">
             <label class="field" for="dCS">
@@ -175,6 +205,18 @@
                 <div id="diagNoteA" class="diag-note" aria-live="polite" hidden></div>
               </div>
             </div>
+
+            <label class="field field-optional" for="crankLenA">
+              <span class="field-num accent-crank">C</span>
+              <span class="field-text">
+                <span class="field-label">Crank length <span class="opt-inline">(optional)</span></span>
+                <span class="field-desc">Used to adapt target seat height when comparing bikes</span>
+              </span>
+              <span class="field-input-wrap">
+                <input type="number" id="crankLenA" inputmode="decimal" step="2.5" min="100" max="220" placeholder="172.5">
+                <span class="unit-suffix">mm</span>
+              </span>
+            </label>
           </div>
 
           <div id="validationBox" class="alert alert-error" role="alert" hidden></div>
@@ -309,14 +351,6 @@
           <p class="card-hint" id="transferHint">Optional — turn on to compare a second bike's 5 measurements (using the 80 mm saddle point) and get saddle, spacer, and stem recommendations.</p>
         </div>
         <div class="transfer-header-actions">
-          <input
-            type="text"
-            id="bikeBName"
-            class="bike-name-input"
-            placeholder="e.g. Gravel Bike"
-            aria-label="New bike name"
-            hidden
-          >
           <button
             type="button"
             class="btn btn-secondary btn-sm no-print"
@@ -328,6 +362,46 @@
       </div>
 
       <div id="transferBody" hidden>
+
+      <div class="bike-toolbar bike-toolbar-b no-print">
+        <input
+          type="text"
+          id="bikeBName"
+          class="bike-name-input"
+          placeholder="e.g. Gravel Bike"
+          aria-label="New bike name"
+        >
+        <div class="bike-toolbar-actions">
+          <div class="menu-wrap">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="saveBikeBBtn"
+              aria-expanded="false"
+              aria-controls="saveBikeBMenu"
+              title="Save New Bike (B)"
+            >Save &#9662;</button>
+            <div class="menu-dropdown" id="saveBikeBMenu" role="menu" hidden>
+              <button type="button" class="menu-item" data-save-browser="B" role="menuitem">Save to Browser</button>
+              <button type="button" class="menu-item" data-save-json="B" role="menuitem">Save to JSON</button>
+            </div>
+          </div>
+          <div class="menu-wrap">
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="loadBikeBBtn"
+              aria-expanded="false"
+              aria-controls="loadBikeBMenu"
+              title="Load a saved bike into New Bike (B)"
+            >Load &#9662;</button>
+            <div class="menu-dropdown bike-load-menu" id="loadBikeBMenu" role="menu" hidden></div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="swapBikesBtn" title="Swap Existing Bike (A) and New Bike (B)">&#8644; Swap Bikes</button>
+        </div>
+      </div>
+      <div id="bikeBStatus" class="bike-inline-status no-print" aria-live="polite" hidden></div>
+      <input type="file" id="importBikeJsonInput" accept="application/json,.json" hidden>
 
       <div class="transfer-table-wrap">
         <table class="transfer-table">
@@ -342,18 +416,6 @@
           </thead>
           <tbody>
             <tr>
-              <td><span class="mini-num accent-crank">2</span> Crank to ground</td>
-              <td id="tA_hC">—</td>
-              <td class="target-cell" id="tT_hC">Fixed by frame/tires</td>
-              <td>
-                <span class="table-input-wrap">
-                  <input type="number" id="b_hC" inputmode="decimal" step="any" min="0" placeholder="27.8" aria-label="New bike crank to ground">
-                  <span class="unit-suffix" data-unit-label>cm</span>
-                </span>
-              </td>
-              <td id="tD_hC" class="delta-cell">—</td>
-            </tr>
-            <tr>
               <td><span class="mini-num accent-saddle">1</span> Saddle to crank (80 mm pt)</td>
               <td id="tA_dCS">—</td>
               <td class="target-cell" id="tT_dCS">—</td>
@@ -364,6 +426,18 @@
                 </span>
               </td>
               <td id="tD_dCS" class="delta-cell">—</td>
+            </tr>
+            <tr>
+              <td><span class="mini-num accent-crank">2</span> Crank to ground</td>
+              <td id="tA_hC">—</td>
+              <td class="target-cell" id="tT_hC">Fixed by frame/tires</td>
+              <td>
+                <span class="table-input-wrap">
+                  <input type="number" id="b_hC" inputmode="decimal" step="any" min="0" placeholder="27.8" aria-label="New bike crank to ground">
+                  <span class="unit-suffix" data-unit-label>cm</span>
+                </span>
+              </td>
+              <td id="tD_hC" class="delta-cell">—</td>
             </tr>
             <tr>
               <td><span class="mini-num accent-saddle">3</span> Saddle to ground (80 mm pt)</td>
@@ -423,11 +497,27 @@
         </table>
       </div>
 
-      <!-- Optional New Bike Cross-Check & Cockpit Geometry -->
+      <!-- Optional New Bike Cross-Check, Crank Length & Cockpit Geometry -->
       <div class="bikeb-extras">
         <div class="extra-group">
-          <span class="extra-title">New bike stem &amp; head tube (for spacer / stem advice)</span>
+          <span class="extra-title">New bike crank length &amp; cockpit (optional)</span>
           <div class="cockpit-inputs">
+            <label class="mini-field" for="b_crankLen">
+              <span>Crank length</span>
+              <span class="table-input-wrap compact">
+                <input type="number" id="b_crankLen" inputmode="decimal" step="2.5" min="100" max="220" placeholder="170">
+                <span class="unit-suffix">mm</span>
+              </span>
+            </label>
+            <label class="mini-field" for="crankAdapt" id="crankAdaptWrap" hidden>
+              <span>Adapt seat height</span>
+              <select id="crankAdapt" class="crank-select" aria-label="Adapt seat height to crank length">
+                <option value="0">None</option>
+                <option value="0.5">50%</option>
+                <option value="0.75">75%</option>
+                <option value="1" selected>100%</option>
+              </select>
+            </label>
             <label class="mini-field" for="b_stemLen">
               <span>Current stem</span>
               <span class="table-input-wrap compact">
@@ -450,6 +540,7 @@
               </span>
             </label>
           </div>
+          <div id="crankAdaptNote" class="crank-adapt-note" aria-live="polite" hidden></div>
         </div>
 
         <div class="extra-group" id="bikeBVerifyGroup" hidden>
@@ -487,35 +578,6 @@
         <p class="rail-note" id="railNote" hidden></p>
       </div>
       </div>
-    </section>
-
-    <!-- Saved Fits & JSON Export -->
-    <section class="card saved-card no-print" id="savedFitsSection">
-      <div class="card-header">
-        <div>
-          <h2>Saved Fits &amp; Export</h2>
-          <p class="card-hint">Save your current fit in this browser, load a saved fit below, or import/download a JSON file.</p>
-        </div>
-      </div>
-
-      <form class="save-bar" id="saveFitForm">
-        <input
-          type="text"
-          id="saveFitName"
-          class="save-name-input"
-          placeholder="Fit name (e.g. Lauf Road - Dec)"
-          aria-label="Name for saved fit"
-          maxlength="80"
-        >
-        <button type="submit" class="btn btn-primary" id="saveFitBtn">Save to Browser</button>
-        <button type="button" class="btn btn-secondary" id="downloadJsonCardBtn">Download JSON</button>
-        <button type="button" class="btn btn-secondary" id="importJsonBtn">Import JSON</button>
-        <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
-      </form>
-
-      <div id="saveStatus" class="save-status" aria-live="polite" hidden></div>
-
-      <div id="savedFitsList" class="saved-list"></div>
     </section>
 
     <!-- Measurement Notes / 3D Printed Tools -->

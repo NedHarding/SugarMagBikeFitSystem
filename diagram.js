@@ -217,13 +217,20 @@
 
     // Directional move arrows + compact delta callouts when comparing
     if (hasBanner && sadB && levB) {
-      drawMoveArrow(parts, sadB, sadA);
+      const crankShift = advice.crankSadShiftMm || 0;
+      const sadTarget = Math.abs(crankShift) >= 0.5
+        ? { x: sadA.x, y: sy(fitA.hS + crankShift) }
+        : sadA;
+      drawMoveArrow(parts, sadB, sadTarget);
       drawMoveArrow(parts, levB, levA);
+      if (Math.abs(crankShift) >= 0.5) {
+        parts.push(`<circle cx="${sadTarget.x}" cy="${sadTarget.y}" r="4.2" fill="#fff1f2" stroke="#be123c" stroke-width="1.8"/>`);
+      }
 
       const sadMoveText = formatMoveBadge(advice.dSadY, advice.dSadX, formatLen);
       const levMoveText = formatMoveBadge(advice.dLevY, advice.dLevX, formatLen);
 
-      parts.push(pillLabel(Math.min(sadA.x, sadB.x) - 24, (sadA.y + sadB.y) / 2 + 22, `Saddle: ${sadMoveText}`, '#be123c', 'end', '#fff1f2', W));
+      parts.push(pillLabel(Math.min(sadTarget.x, sadB.x) - 24, (sadTarget.y + sadB.y) / 2 + 22, `Saddle: ${sadMoveText}`, '#be123c', 'end', '#fff1f2', W));
       parts.push(pillLabel(Math.max(levA.x, levB.x) + 24, (levA.y + levB.y) / 2 - 14, `Levers: ${levMoveText}`, '#be123c', 'start', '#fff1f2', W));
     }
 
