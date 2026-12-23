@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forefoot Varus Wedges — SugarMag Bike Fit System</title>
+  <meta name="description" content="Why cyclists use forefoot varus wedges, CAD diagram, downloadable 3D-printable STEP files, trimming notes, and how to prompt AI for custom insole wedges.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/sugarmag-mark.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-home">
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/sugarmag-mark.svg" alt="" width="42" height="42">
+        </div>
+        <div class="brand-copy">
+          <h1>SugarMag</h1>
+          <p class="subtitle">BIKE FIT SYSTEM</p>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="index.html"><span class="nav-idx">01</span> Docs &amp; Links</a>
+          <a class="nav-link" href="fit.html"><span class="nav-idx">02</span> Fit Calculator</a>
+        </nav>
+        <a class="btn btn-primary" href="fit.html">Launch Calculator &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container home-container">
+    <!-- Intro Banner -->
+    <section class="editorial-section">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">EXT</span>
+          <div>
+            <h2>Forefoot Varus Wedges</h2>
+            <p class="section-sub">A side note on in-shoe forefoot canting, 3D-printable STEP files, and generating a custom pair for your own insoles.</p>
+          </div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="index.html#links">&larr; Back to Docs &amp; Links</a>
+      </div>
+
+      <div class="guide-ledger">
+        <div class="guide-cell">
+          <span class="guide-kicker">THE BIOMECHANICS</span>
+          <h3>Why Cyclists Use Varus Wedges</h3>
+          <p>
+            Most human feet naturally exhibit a few degrees of <strong>forefoot varus</strong>—meaning when your foot is
+            relaxed and unweighted, the big-toe (medial) side of the forefoot sits slightly higher than the little-toe
+            (lateral) side. On a stiff, flat cycling shoe sole, pushing down forces the big-toe side to collapse inward
+            to meet the pedal, which can pull the arch and knee inward on every downstroke.
+          </p>
+        </div>
+        <div class="guide-cell">
+          <span class="guide-kicker">WHAT A WEDGE DOES</span>
+          <h3>Meet the Foot Where It Naturally Sits</h3>
+          <p>
+            A thin <strong>varus wedge</strong> sits under the forefoot of your insole with the <strong>thickest edge
+            under the big toe</strong> and tapers down to paper-thin under the little toe. Bringing the sole up to meet
+            the medial forefoot helps distribute pressure evenly across the ball of the foot, can straighten inward knee
+            tracking, and often reduces hot-foot or inner/outer knee irritation.
+          </p>
+        </div>
+      </div>
+
+      <div class="trim-callout" style="margin-top: 16px;">
+        <strong>Start small &amp; test gradually:</strong> Even a single <strong>1&deg;</strong> wedge makes a noticeable
+        difference over thousands of pedal revolutions. Try it on a few shorter rides first, pay attention to knee
+        tracking and foot comfort, and consult a professional bike fitter if you're chasing persistent pain.
+      </div>
+    </section>
+
+    <!-- CAD Diagram -->
+    <section class="editorial-section" id="cad-diagram">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">01</span>
+          <div>
+            <h2>CAD Geometry &amp; Profile</h2>
+            <p class="section-sub">Flat bottom rests on the shoe footbed (and 3D-printer build plate); 1.0&deg; top slope supports the underside of the insole.</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="cad-diagram-frame">
+        <div class="blueprint-bar">
+          <span>CAD // VARUS WEDGE 1.0&deg;</span>
+          <span>TOP PLAN &amp; TRUE 1:1 PROFILE</span>
+        </div>
+        <img
+          src="assets/varus-wedge-cad-diagram.png"
+          alt="CAD technical drawing of the right-foot 1-degree forefoot varus wedge showing top plan view (93.4 x 115.0 mm) and true 1:1 scale profile tapering from 1.87 mm on the medial big-toe side to 0.24 mm on the lateral little-toe side"
+          class="cad-diagram-img"
+        >
+      </figure>
+
+      <div class="wedge-specs-row">
+        <div class="wedge-spec-pill"><span>Angle</span><strong>1.0&deg; medial (varus)</strong></div>
+        <div class="wedge-spec-pill"><span>Thickness</span><strong>0.24 &rarr; 1.87 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Footprint</span><strong>93.4 &times; 115.0 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Placement</span><strong>In front of arch shell</strong></div>
+      </div>
+    </section>
+
+    <!-- Downloads & Trimming -->
+    <section class="editorial-section" id="downloads">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">02</span>
+          <div>
+            <h2>STEP Files for 3D Printing</h2>
+            <p class="section-sub">Watertight solids ready for Bambu Studio, PrusaSlicer, OrcaSlicer, or direct CAD editing.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="trim-callout trim-callout-warn">
+        <strong>Sizing &amp; Trimming Note:</strong> These STEP files were modeled to fit a
+        <strong>Men's US 11&ndash;11.5 (EU 44&ndash;44.5)</strong> insole (in front of a Tread Labs carbon arch support).
+        If your shoes are smaller or have a narrower toe box, you can either <strong>trim or scale them in CAD / your
+        slicer</strong> before printing—or simply print them as-is and <strong>cut them down to match your insole with
+        a pair of sharp scissors</strong> (at 0.24&ndash;1.87 mm thick, they trim cleanly).
+      </div>
+
+      <div class="directory-grid" style="margin-top: 16px;">
+        <a class="dir-card" href="downloads/varus_wedge_1deg_RIGHT.step" download>
+          <div class="dir-meta">
+            <span class="dir-code">STEP // RIGHT</span>
+            <span class="dir-arrow" aria-hidden="true">&darr;</span>
+          </div>
+          <h4>Right Foot — 1&deg; Varus Wedge</h4>
+          <p>Men's US 11&ndash;11.5 footprint (93.4 &times; 115.0 mm). Thickest (1.87 mm) under the right big toe, tapering to 0.24 mm on the outer edge.</p>
+        </a>
+
+        <a class="dir-card" href="downloads/varus_wedge_1deg_LEFT.step" download>
+          <div class="dir-meta">
+            <span class="dir-code">STEP // LEFT</span>
+            <span class="dir-arrow" aria-hidden="true">&darr;</span>
+          </div>
+          <h4>Left Foot — 1&deg; Varus Wedge</h4>
+          <p>Exact mirrored pair for the left shoe. Thickest (1.87 mm) under the left big toe, tapering to 0.24 mm on the outer edge.</p>
+        </a>
+      </div>
+
+      <div class="print-tips-box">
+        <h3>Recommended 3D Print Settings</h3>
+        <ul class="notes-list">
+          <li><strong>Orientation:</strong> Place the <strong>flat bottom face (Z = 0)</strong> directly on the build plate—zero supports required.</li>
+          <li><strong>Layer height:</strong> Use your printer's finest layers (<strong>0.06 mm or 0.08 mm</strong>) so the 1.0&deg; ramp is smooth and the 0.24 mm thin edge slices cleanly on Layer 1.</li>
+          <li><strong>Infill &amp; material:</strong> Print at <strong>100% infill / solid</strong>. PLA or PETG gives a crisp, firm shim; 95A TPU works well if you want a slightly more flexible toe box (and is even easier to trim with scissors).</li>
+          <li><strong>Installation:</strong> Slide under your removable insole with the <strong>flat side down</strong> against the shoe footbed and the <strong>thickest edge on the big-toe side</strong>, resting cleanly in front of any arch support shell.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- How to Ask AI for a Custom Pair -->
+    <section class="editorial-section" id="custom-ai">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">03</span>
+          <div>
+            <h2>Make a Custom Pair for Your Insoles with AI</h2>
+            <p class="section-sub">Want an exact fit for a different shoe size, toe shape, arch shell, or wedge angle? Here is how to generate your own in a couple of minutes.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="protocol-layout">
+        <aside class="shop-rules">
+          <h3>Before You Prompt</h3>
+          <ol class="rules-list">
+            <li><strong>Pull out one insole</strong> and lay it <strong>bottom-side up</strong> on a contrasting flat surface.</li>
+            <li><strong>Place a ruler or tape measure</strong> right alongside it (metric cm/mm is easiest to calibrate).</li>
+            <li><strong>Shoot straight overhead</strong> from ~2&ndash;3 feet up to minimize perspective distortion.</li>
+            <li><strong>State the foot &amp; angle clearly:</strong> tell the AI whether the photo shows your <em>left</em> or <em>right</em> insole, which side is thicker, and whether you want a mirrored pair.</li>
+          </ol>
+        </aside>
+
+        <div class="ai-prompt-col">
+          <p class="doc-para">
+            Upload your overhead insole photo to a CAD-capable AI assistant (the pair on this page was generated using
+            <strong>Google Antigravity</strong> with the <strong>CAD and Simulation</strong> plugin, though any tool that can output
+            FreeCAD, Build123d, or OpenSCAD STEP/STL geometry will work) and paste a prompt like this—swapping the
+            bracketed values for your setup:
+          </p>
+
+          <div class="prompt-box">
+            <div class="prompt-box-bar">
+              <span>EXAMPLE PROMPT TEMPLATE</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="copyPromptBtn">Copy Prompt</button>
+            </div>
+            <pre class="prompt-code" id="aiPromptText">Design a [1.0]-degree forefoot varus wedge for my cycling insole based on the attached overhead photo of the BOTTOM of my [RIGHT] insole (with a tape measure for scale).
+
+Requirements:
+- Calibrate the exact mm scale from the tape measure in the photo and trace the forefoot contour (inset by ~1 mm so it sits cleanly inside the shoe).
+- Fit cleanly in front of [the carbon arch support / heel cup — or full forefoot length if flat], with smoothly rounded rear corners.
+- Flat bottom (Z = 0) for 3D printing without supports; top face sloped at exactly [1.0] degrees.
+- Thickest under the big toe (medial) side and tapering to [0.24 mm] minimum thickness at the little toe (lateral) side so it prints cleanly at 0.08 mm layers.
+- Double-check left/right mirroring since the photo shows the bottom of the insole.
+- Export watertight STEP and STL files for both the Right foot and a mirrored Left foot, and show me an overlay of the traced footprint on my photo to verify the fit.</pre>
+          </div>
+
+          <p class="card-hint" style="margin-top: 10px;">
+            <strong>Tip:</strong> Always ask for the <strong>footprint overlay on your photo</strong> first—it takes seconds to verify that the AI didn't mirror the foot backwards or overlap your arch support before you send it to the printer.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>SugarMag Bike Fit System</strong> &middot; Local-first geometry tools. Nothing leaves your browser.</p>
+      <div class="footer-links">
+        <a href="index.html">Docs &amp; Links</a>
+        <a href="fit.html">Fit Calculator</a>
+        <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const btn = document.getElementById('copyPromptBtn');
+      const pre = document.getElementById('aiPromptText');
+      if (!btn || !pre) return;
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent.trim());
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy Prompt'; }, 2000);
+        } catch {
+          btn.textContent = 'Select & Copy';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
