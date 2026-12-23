@@ -3,6 +3,13 @@
 
   const STORAGE_KEY = 'sugarmag_bike_fit_v2';
   const SAVED_FITS_KEY = 'sugarmag_bike_fit_saved_v1';
+  const VIEW_MODE_KEY = 'sugarmag_bike_fit_view_mode_v1';
+
+  const MOBILE_MEDIA = window.matchMedia('(max-width: 760px)');
+  const CORE_A_IDS = ['dCS', 'hC', 'hS', 'dSL', 'hL'];
+  const CORE_B_IDS = ['b_dCS', 'b_hC', 'b_hS', 'b_dSL', 'b_hL'];
+  const SEQ_A_IDS = ['dCS', 'hC', 'hS', 'dSL', 'hL', 'barW', 'crankLenA', 'measuredDCL'];
+  const SEQ_B_IDS = ['b_dCS', 'b_hC', 'b_hS', 'b_dSL', 'b_hL', 'b_barW', 'b_crankLen', 'b_stemLen', 'b_stemAngle', 'b_headAngle', 'measuredDCL_B'];
 
   const UNITS = {
     mm: { factor: 1, decimals: 1, inputDecimals: 1, tolOk: 3, tolWarn: 8 },
@@ -54,6 +61,9 @@
   let currentUnit = 'cm';
   let diagramMode = 'coords'; // 'coords' | 'inputs'
   let showComparison = false;
+  let viewModeOverride = null; // 'mobile' | 'desktop' | null (auto)
+  let mobileMode = false;
+  let activeMobileTab = 'bikeA'; // 'bikeA' | 'fit' | 'bikeB'
   let state = createEmptyState();
 
   function hasBikeBData(st) {
@@ -633,6 +643,7 @@
 
     const adjBox = el('adjustmentsBox');
     let advice = null;
+    let printAdjData = null;
 
     if (validA && fitB.complete && fitB.valid) {
       adjBox.hidden = false;
@@ -660,21 +671,24 @@
         ? capitalize(sadParts.join(' and '))
         : 'Saddle position already matches';
 
-      el('adjSummary').textContent = `${saddleSentence}. For the handlebars, ${topStemDesc.headline.charAt(0).toLowerCase() + topStemDesc.headline.slice(1)}.`;
+      const adjSummaryText = `${saddleSentence}. For the handlebars, ${topStemDesc.headline.charAt(0).toLowerCase() + topStemDesc.headline.slice(1)}.`;
+      el('adjSummary').textContent = adjSummaryText;
 
       const sadYSub = Math.abs(sadShift) >= 0.5
         ? `${formatLen(fitB.saddleY)} → ${formatLen(targetSadY)} (${formatLen(sadShift, { signed: true })} crank)`
         : `${formatLen(fitB.saddleY)} → ${formatLen(targetSadY)}`;
 
-      el('adjustmentsList').innerHTML = [
+      const adjItemsHtml = [
         buildAdj('Saddle height (vertical)', dSadY, 'Raise', 'Lower', 'adj-saddle', sadYSub),
         buildAdj('Saddle fore / aft', dSadX, 'Push forward', 'Slide back', 'adj-saddle', `Setback ${formatLen(fitB.setback)} → ${formatLen(fitA.setback)}`),
         buildAdj('Lever height (stack)', dLevY, 'Raise', 'Lower', 'adj-lever', `${formatLen(fitB.leverY)} → ${formatLen(fitA.leverY)}`),
         buildAdj('Lever reach (from BB)', dLevX, 'Extend forward', 'Bring back', 'adj-lever', `${formatLen(fitB.leverX)} → ${formatLen(fitA.leverX)}`),
       ].join('');
+      el('adjustmentsList').innerHTML = adjItemsHtml;
 
       // Seatpost angle tip when saddle height changes significantly
       const railNote = el('railNote');
+      let railTipHtml = '';
       if (Math.abs(dSadY) >= 3) {
         const seatAngDeg = 73;
         const postShift = dSadY / Math.sin(deg2rad(seatAngDeg));
@@ -682,21 +696,23 @@
         const netRail = dSadX + inducedBack; // + = slide forward on rails
         const postVerb = postShift > 0 ? 'Raise' : 'Lower';
         const railVerb = netRail >= 0 ? 'forward' : 'back';
-        railNote.hidden = false;
-        railNote.innerHTML =
+        railTipHtml =
           `<strong>Seatpost &amp; rail tip (~${seatAngDeg}° seat tube):</strong> ${postVerb} the seatpost about <strong>${formatLen(Math.abs(postShift))}</strong> along the tube. ` +
           `Because the seat tube is angled, that also shifts the saddle ${formatLen(Math.abs(inducedBack))} ${inducedBack > 0 ? 'back' : 'forward'}—so slide the saddle ` +
           `${Math.abs(netRail) < 0.5 ? '<strong>0 (leave centered)</strong>' : `about <strong>${formatLen(Math.abs(netRail))} ${railVerb}</strong>`} on the rails to hit the exact setback, then re-check.`;
+        railNote.hidden = false;
+        railNote.innerHTML = railTipHtml;
       } else {
         railNote.hidden = true;
       }
 
       // Stem options UI
       const usingDefaults = state.b_stemLen === null || state.b_stemAngle === null || state.b_headAngle === null;
-      el('stemAssumptionNote').textContent =
+      const stemNoteText =
         `Based on a ${curLen} mm (${formatAngle(curAngle)}) stem and ${headAngle}° head tube angle${usingDefaults ? ' (defaults used for blank fields)' : ''}.`;
+      el('stemAssumptionNote').textContent = stemNoteText;
 
-      el('stemOptions').innerHTML = stemOptions
+      const stemCardsHtml = stemOptions
         .map((opt, idx) => {
           const desc = describeStemOption(opt, curLen, curAngle);
           const tag = idx === 0 ? 'Best match' : opt.kind === 'keep' ? 'Spacers only' : opt.kind === 'flip' ? 'Flip stem' : 'Alternative';
@@ -719,6 +735,7 @@
           `;
         })
         .join('');
+      el('stemOptions').innerHTML = stemCardsHtml;
 
       advice = {
         dSadY,
@@ -731,11 +748,23 @@
         topStemHeadline: topStemDesc.headline,
         topStemErr: topStem.totalErr,
       };
+
+      printAdjData = {
+        adjSummaryText,
+        adjItemsHtml,
+        railTipHtml,
+        stemNoteText,
+        stemCardsHtml,
+        curLen,
+        curAngle,
+        headAngle,
+        usingDefaults,
+      };
     } else {
       adjBox.hidden = true;
     }
 
-    return { fitB, advice };
+    return { fitB, advice, targets, crankInfo, effBarWA, effBarWB, bbDiff, printAdjData };
   }
 
   function capitalize(s) {
@@ -1146,6 +1175,12 @@
         ? '80 mm saddle point diagonally to one lever (corrected using bar width below)'
         : "80 mm saddle point to levers along the bike's centerline";
     }
+    const dSLMobileHint = el('dSLMobileHint');
+    if (dSLMobileHint) {
+      dSLMobileHint.textContent = state.diagonalA
+        ? 'Diagonal from 80 mm saddle pt to 1 lever'
+        : '80 mm saddle pt to levers (centerline)';
+    }
     const barWWrap = el('barWWrap');
     if (barWWrap) barWWrap.hidden = !state.diagonalA;
     const bBarWWrap = el('bBarWWrap');
@@ -1226,14 +1261,393 @@
     syncLeverModeUI();
   }
 
+  function renderPrintSheet(fitA, transfer) {
+    const sheet = el('printSheet');
+    if (!sheet) return;
+
+    const { fitB, advice, crankInfo, effBarWA, effBarWB, printAdjData } = transfer;
+    const validA = fitA.complete && fitA.valid;
+    const validB = Boolean(fitB && fitB.complete && fitB.valid);
+    const hasNewBike = Boolean(showComparison && hasBikeBData(state));
+
+    const nameA = state.bikeAName.trim() || 'Existing Bike';
+    const nameB = state.bikeBName.trim() || 'New Bike';
+    const headAngle = state.b_headAngle && state.b_headAngle > 60 ? state.b_headAngle : 72.5;
+    const dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+    // ---------- Page 1: Current / Existing Bike Fit ----------
+    el('printBikeAName').textContent = nameA;
+    const metaAParts = [`Units: ${currentUnit.toUpperCase()}`, dateStr];
+    if (state.crankLenA && state.crankLenA > 0) metaAParts.unshift(`Cranks: ${state.crankLenA} mm`);
+    el('printMetaA').innerHTML = metaAParts.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+    el('printPageNum1').textContent = hasNewBike ? 'Page 1 of 2' : 'Page 1 of 1';
+
+    // Pure current bike diagram on Page 1
+    window.SugarMagDiagram.render({
+      svg: el('printDiagramA'),
+      fitA,
+      fitB: null,
+      advice: null,
+      mode: diagramMode,
+      nameA,
+      nameB,
+      headAngle,
+      formatLen,
+      idPrefix: 'p1_',
+    });
+
+    const methodTagA = state.diagonalA
+      ? (effBarWA > 0 ? `Diagonal · ${formatLen(effBarWA)} bars` : 'Diagonal (enter bar width)')
+      : 'Centerline (tool)';
+    el('printMethodTagA').textContent = methodTagA;
+
+    const measureItems = [
+      { num: '1', cls: 'accent-saddle', label: 'Saddle to crank', val: formatLen(state.dCS) },
+      { num: '2', cls: 'accent-crank', label: 'Crank to ground', val: formatLen(state.hC) },
+      { num: '3', cls: 'accent-saddle', label: 'Saddle to ground', val: formatLen(state.hS) },
+      { num: '4', cls: 'accent-lever', label: 'Saddle to levers', val: formatLen(state.dSL) },
+      { num: '5', cls: 'accent-lever', label: 'Levers to ground', val: formatLen(state.hL) },
+    ];
+    if (state.diagonalA) {
+      let sub = '';
+      if (effBarWA > 0 && state.dSL && state.dSL > effBarWA / 2) {
+        const cEq = Math.sqrt(state.dSL * state.dSL - (effBarWA / 2) ** 2);
+        sub = `centerline eq. ${formatLen(cEq)}`;
+      }
+      measureItems.push({ num: 'W', cls: 'accent-width', label: 'Handlebar width', val: formatLen(state.barW), sub });
+    }
+    if (state.crankLenA && state.crankLenA > 0) {
+      measureItems.push({ num: 'C', cls: 'accent-crank', label: 'Crank length', val: `${state.crankLenA} mm` });
+    }
+    el('printMeasuresA').innerHTML = measureItems
+      .map(
+        (m) => `
+          <div class="print-measure-item">
+            <span class="mini-num ${m.cls}">${m.num}</span>
+            <span class="print-measure-label">${escapeHtml(m.label)}${m.sub ? ` <em>(${escapeHtml(m.sub)})</em>` : ''}</span>
+            <strong class="print-measure-val">${escapeHtml(m.val)}</strong>
+          </div>
+        `
+      )
+      .join('');
+
+    // Verification bar for Bike A
+    const calcAStr = validA ? formatLen(fitA.crankToLever) : '—';
+    const hasMeasA = state.measuredDCL !== null && state.measuredDCL > 0;
+    const measAStr = hasMeasA ? formatLen(state.measuredDCL) : '—';
+    let verifyPillHtml = '';
+    if (validA && hasMeasA) {
+      const res = evalVerifyMessage(fitA.crankToLever, state.measuredDCL);
+      verifyPillHtml = `<span class="print-pill ${res.cls}">${escapeHtml(res.text)}</span>`;
+    }
+    el('printVerifyA').innerHTML = `
+      <div class="print-verify-left">
+        <span class="mini-num accent-check">M</span>
+        <span class="print-verify-label">Crank-to-lever check (2D):</span>
+        <strong class="print-verify-val">${escapeHtml(calcAStr)}</strong>
+        ${hasMeasA
+          ? `<span class="print-verify-meas">Measured: <strong>${escapeHtml(measAStr)}</strong></span>`
+          : `<span class="print-verify-meas">Measured: __________</span>`}
+      </div>
+      ${verifyPillHtml}
+    `;
+
+    // 8 Calculated Fit Statistics
+    const dropIsRise = validA && fitA.drop < -0.05;
+    const statTiles = [
+      { label: 'Saddle setback', val: validA ? formatLen(fitA.setback) : '—', note: 'Behind crank (X)' },
+      { label: 'Saddle vertical height', val: validA ? formatLen(fitA.saddleY) : '—', note: 'Above crank (Y)' },
+      { label: 'Effective seat angle', val: validA ? `${fitA.seatAngle.toFixed(1)}°` : '—', note: 'To 80 mm point' },
+      { label: 'Saddle-to-lever reach', val: validA ? formatLen(fitA.saddleToLeverX) : '—', note: 'Horizontal from 80 mm pt' },
+      {
+        label: dropIsRise ? 'Saddle-to-lever rise' : 'Saddle-to-lever drop',
+        val: validA ? formatLen(dropIsRise ? Math.abs(fitA.drop) : Math.max(0, fitA.drop)) : '—',
+        note: dropIsRise ? 'Levers above saddle' : validA && fitA.drop <= 0.05 ? 'Level with saddle' : 'Levers below saddle',
+      },
+      { label: 'Lever reach', val: validA ? formatLen(fitA.leverX) : '—', note: 'Forward of crank (X)' },
+      { label: 'Lever stack', val: validA ? formatLen(fitA.leverY) : '—', note: 'Above crank (Y)' },
+      { label: 'Crank-to-lever check', val: validA ? formatLen(fitA.crankToLever) : '—', note: '2D side-plane direct' },
+    ];
+    el('printStatsA').innerHTML = statTiles
+      .map(
+        (s) => `
+          <div class="print-stat-tile">
+            <span class="print-stat-label">${escapeHtml(s.label)}</span>
+            <strong class="print-stat-val">${escapeHtml(s.val)}</strong>
+            <span class="print-stat-note">${escapeHtml(s.note)}</span>
+          </div>
+        `
+      )
+      .join('');
+
+    // ---------- Page 2: New Bike Comparison (ONLY if there is a new bike) ----------
+    const page2 = el('printPage2');
+    if (!hasNewBike) {
+      page2.hidden = true;
+      el('printDiagramB').innerHTML = '';
+      return;
+    }
+
+    page2.hidden = false;
+    el('printBikeBTitle').textContent = `${nameB} vs. ${nameA}`;
+    el('printColA').textContent = nameA;
+    el('printColB').textContent = `${nameB} (Current)`;
+
+    const metaBParts = [`Units: ${currentUnit.toUpperCase()}`];
+    if (state.b_crankLen && state.b_crankLen > 0) {
+      metaBParts.push(
+        state.crankLenA && state.crankLenA > 0
+          ? `Cranks: ${state.crankLenA} → ${state.b_crankLen} mm`
+          : `Cranks: ${state.b_crankLen} mm`
+      );
+    }
+    const curStemL = state.b_stemLen && state.b_stemLen > 0 ? state.b_stemLen : 100;
+    const curStemA = state.b_stemAngle !== null && !Number.isNaN(state.b_stemAngle) ? state.b_stemAngle : -6;
+    metaBParts.push(`Stem: ${curStemL} mm (${formatAngle(curStemA)}) · HT ${headAngle}°`);
+    el('printMetaB').innerHTML = metaBParts.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+
+    const methodTagB = state.diagonalB
+      ? (effBarWB > 0 ? `${nameB}: Diagonal (${formatLen(effBarWB)} bars)` : `${nameB}: Diagonal`)
+      : `${nameB}: Centerline`;
+    el('printMethodTagB').textContent = methodTagB;
+
+    // Comparison Diagram (only when both Bike A & Bike B are complete & valid)
+    const diagBWrap = el('printDiagramBWrap');
+    if (validA && validB) {
+      diagBWrap.hidden = false;
+      window.SugarMagDiagram.render({
+        svg: el('printDiagramB'),
+        fitA,
+        fitB,
+        advice,
+        mode: diagramMode,
+        nameA,
+        nameB,
+        headAngle,
+        formatLen,
+        idPrefix: 'p2_',
+      });
+    } else {
+      diagBWrap.hidden = true;
+      el('printDiagramB').innerHTML = '';
+    }
+
+    // Transfer Table rows (mirroring live computed table cells)
+    const rowDefs = [
+      { num: '1', cls: 'accent-saddle', name: 'Saddle to crank', aId: 'tA_dCS', tId: 'tT_dCS', bVal: formatLen(state.b_dCS), dId: 'tD_dCS' },
+      { num: '2', cls: 'accent-crank', name: 'Crank to ground', aId: 'tA_hC', tId: 'tT_hC', bVal: formatLen(state.b_hC), dId: 'tD_hC' },
+      { num: '3', cls: 'accent-saddle', name: 'Saddle to ground', aId: 'tA_hS', tId: 'tT_hS', bVal: formatLen(state.b_hS), dId: 'tD_hS' },
+      { num: '4', cls: 'accent-lever', name: 'Saddle to levers', aId: 'tA_dSL', tId: 'tT_dSL', bVal: formatLen(state.b_dSL), dId: 'tD_dSL' },
+      { num: '5', cls: 'accent-lever', name: 'Levers height to ground', aId: 'tA_hL', tId: 'tT_hL', bVal: formatLen(state.b_hL), dId: 'tD_hL' },
+    ];
+    if (state.diagonalA || state.diagonalB) {
+      const bBarVal = state.diagonalB
+        ? (state.b_barW !== null && state.b_barW > 0 ? formatLen(state.b_barW) : effBarWA > 0 ? `${formatLen(effBarWA)} (same as A)` : '—')
+        : 'Centerline';
+      rowDefs.push({ num: 'W', cls: 'accent-width', name: 'Handlebar width', aId: 'tA_barW', tId: 'tT_barW', bVal: bBarVal, dId: 'tD_barW' });
+    }
+    el('printTransferBody').innerHTML = rowDefs
+      .map((r) => {
+        const dCell = el(r.dId);
+        return `
+          <tr>
+            <td><span class="mini-num ${r.cls}">${r.num}</span> ${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(el(r.aId).textContent)}</td>
+            <td class="print-target-cell">${el(r.tId).innerHTML}</td>
+            <td class="print-mono">${escapeHtml(r.bVal)}</td>
+            <td class="${escapeHtml(dCell.className)}">${escapeHtml(dCell.textContent)}</td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    // Subbar: New Bike crank-to-lever check & crank adaptation note
+    const subParts = [];
+    if (validB) {
+      let chk = `<strong>${escapeHtml(nameB)} crank-to-lever check (2D):</strong> ${escapeHtml(formatLen(fitB.crankToLever))}`;
+      if (state.measuredDCL_B !== null && state.measuredDCL_B > 0) {
+        const resB = evalVerifyMessage(fitB.crankToLever, state.measuredDCL_B);
+        chk += ` · Measured ${escapeHtml(formatLen(state.measuredDCL_B))} <span class="print-pill ${resB.cls}">${escapeHtml(resB.text)}</span>`;
+      }
+      subParts.push(`<div>${chk}</div>`);
+    }
+    if (crankInfo && crankInfo.bothSet) {
+      const adaptEl = el('crankAdaptNote');
+      if (adaptEl && !adaptEl.hidden) {
+        subParts.push(`<div>${adaptEl.innerHTML}</div>`);
+      }
+    }
+    const subbar = el('printBikeBSubbar');
+    if (subParts.length > 0) {
+      subbar.hidden = false;
+      subbar.innerHTML = subParts.join('');
+    } else {
+      subbar.hidden = true;
+      subbar.innerHTML = '';
+    }
+
+    // Adjustments & Stem Recommendations
+    const adjWrap = el('printAdjWrap');
+    const partialNote = el('printPartialBNote');
+    if (validA && validB && printAdjData) {
+      adjWrap.hidden = false;
+      partialNote.hidden = true;
+      el('printAdjTitle').textContent = `How to Adjust ${nameB}`;
+      el('printCockpitTag').textContent = `${printAdjData.curLen} mm (${formatAngle(printAdjData.curAngle)}) · ${printAdjData.headAngle}° HT`;
+      el('printAdjSummary').textContent = printAdjData.adjSummaryText;
+      el('printAdjGrid').innerHTML = printAdjData.adjItemsHtml;
+
+      const pRail = el('printRailNote');
+      if (printAdjData.railTipHtml) {
+        pRail.hidden = false;
+        pRail.innerHTML = printAdjData.railTipHtml;
+      } else {
+        pRail.hidden = true;
+        pRail.innerHTML = '';
+      }
+
+      el('printStemNote').textContent = printAdjData.stemNoteText;
+      el('printStemGrid').innerHTML = printAdjData.stemCardsHtml;
+    } else {
+      adjWrap.hidden = true;
+      partialNote.hidden = false;
+      if (fitB && fitB.complete && !fitB.valid && fitB.errors.length > 0) {
+        partialNote.textContent = `${nameB} measurement check error: ${fitB.errors.join(' ')}`;
+      } else {
+        partialNote.textContent = validA
+          ? `Enter all 5 current measurements for ${nameB} to calculate saddle, spacer, and stem adjustments.`
+          : `Complete all 5 measurements for both ${nameA} and ${nameB} to calculate comparison adjustments.`;
+      }
+    }
+  }
+
+  function loadViewModePref() {
+    try {
+      const saved = localStorage.getItem(VIEW_MODE_KEY);
+      if (saved === 'mobile' || saved === 'desktop') {
+        viewModeOverride = saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function saveViewModePref() {
+    try {
+      if (viewModeOverride === 'mobile' || viewModeOverride === 'desktop') {
+        localStorage.setItem(VIEW_MODE_KEY, viewModeOverride);
+      } else {
+        localStorage.removeItem(VIEW_MODE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function syncMobileModeUI() {
+    mobileMode = viewModeOverride ? viewModeOverride === 'mobile' : MOBILE_MEDIA.matches;
+    document.body.classList.toggle('mobile-mode', mobileMode);
+    document.body.dataset.mobileTab = activeMobileTab;
+
+    const menuItem = el('mobileModeMenuBtn');
+    if (menuItem) {
+      menuItem.textContent = mobileMode ? 'Switch to Desktop View' : 'Switch to Mobile Mode';
+    }
+
+    document.querySelectorAll('.mobile-tab[data-mobile-tab]').forEach((tab) => {
+      const isActive = tab.dataset.mobileTab === activeMobileTab;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
+
+  function setMobileTab(tabName, opts = {}) {
+    if (!['bikeA', 'fit', 'bikeB'].includes(tabName)) return;
+    activeMobileTab = tabName;
+    syncMobileModeUI();
+    if (opts.scroll !== false && mobileMode) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function updateMobileTabBadges(fitA, fitB) {
+    const countEntered = (ids) => ids.filter((id) => state[id] !== null && !Number.isNaN(state[id]) && state[id] > 0).length;
+    const nA = countEntered(CORE_A_IDS);
+    const nB = countEntered(CORE_B_IDS);
+    const validA = Boolean(fitA && fitA.complete && fitA.valid);
+    const validB = Boolean(fitB && fitB.complete && fitB.valid);
+
+    const lblA = el('mobileTabLabelA');
+    const lblB = el('mobileTabLabelB');
+    const badgeA = el('mobileTabBadgeA');
+    const badgeFit = el('mobileTabBadgeFit');
+    const badgeB = el('mobileTabBadgeB');
+
+    const shortName = (raw, fallback) => {
+      const s = (raw || '').trim();
+      if (!s) return fallback;
+      return s.length > 12 ? `${s.slice(0, 11)}…` : s;
+    };
+
+    if (lblA) lblA.textContent = shortName(state.bikeAName, 'Bike A');
+    if (lblB) lblB.textContent = shortName(state.bikeBName, 'New Bike');
+
+    if (badgeA) {
+      badgeA.textContent = validA ? '✓ 5/5' : `${nA}/5`;
+      badgeA.classList.toggle('is-done', validA);
+    }
+    if (badgeFit) {
+      badgeFit.textContent = validA ? (showComparison && validB ? 'A vs B' : 'Ready') : '—';
+      badgeFit.classList.toggle('is-done', validA);
+    }
+    if (badgeB) {
+      if (!showComparison) {
+        badgeB.textContent = 'Off';
+        badgeB.classList.remove('is-done');
+      } else {
+        badgeB.textContent = validB ? '✓ 5/5' : `${nB}/5`;
+        badgeB.classList.toggle('is-done', validB);
+      }
+    }
+  }
+
+  function bindNextKeySequence(ids) {
+    ids.forEach((id, idx) => {
+      const input = el(id);
+      if (!input) return;
+      input.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        for (let j = idx + 1; j < ids.length; j += 1) {
+          const nextEl = el(ids[j]);
+          if (nextEl && !nextEl.disabled && nextEl.offsetParent !== null) {
+            e.preventDefault();
+            nextEl.focus();
+            if (typeof nextEl.select === 'function') nextEl.select();
+            if (mobileMode) {
+              nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+          }
+        }
+        // Last visible field in sequence: dismiss mobile keyboard cleanly
+        if (mobileMode) {
+          e.preventDefault();
+          input.blur();
+        }
+      });
+    });
+  }
+
   function update() {
     const fitA = computeFit(state.dCS, state.hC, state.hS, state.dSL, state.hL, getEffectiveBarWA());
     renderValidation(el('validationBox'), fitA.complete && !fitA.valid ? fitA.errors : []);
     renderDiagonalNote();
     renderStats(fitA);
     renderVerification(fitA);
-    const { fitB, advice } = renderTransfer(fitA);
-    renderDiagram(fitA, showComparison ? fitB : null, showComparison ? advice : null);
+    const transfer = renderTransfer(fitA);
+    renderDiagram(fitA, showComparison ? transfer.fitB : null, showComparison ? transfer.advice : null);
+    renderPrintSheet(fitA, transfer);
+    updateMobileTabBadges(fitA, transfer.fitB);
     saveState();
   }
 
@@ -1512,8 +1926,106 @@
     });
 
     el('printBtn').addEventListener('click', () => {
+      update();
       window.print();
     });
+
+    window.addEventListener('beforeprint', () => {
+      update();
+    });
+
+    // Mobile Mode toggle & tab navigation
+    const toggleMobileMode = () => {
+      viewModeOverride = mobileMode ? 'desktop' : 'mobile';
+      saveViewModePref();
+      syncMobileModeUI();
+      if (mobileMode) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    const mobileModeMenuBtn = el('mobileModeMenuBtn');
+    if (mobileModeMenuBtn) mobileModeMenuBtn.addEventListener('click', toggleMobileMode);
+
+    if (typeof MOBILE_MEDIA.addEventListener === 'function') {
+      MOBILE_MEDIA.addEventListener('change', () => {
+        if (!viewModeOverride) syncMobileModeUI();
+      });
+    }
+
+    document.querySelectorAll('.mobile-tab[data-mobile-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        setMobileTab(tab.dataset.mobileTab);
+      });
+    });
+
+    const goFitBtn = el('mobileGoFitBtn');
+    if (goFitBtn) goFitBtn.addEventListener('click', () => setMobileTab('fit'));
+
+    const goABtn = el('mobileGoABtn');
+    if (goABtn) goABtn.addEventListener('click', () => setMobileTab('bikeA'));
+
+    const goBBtn = el('mobileGoBBtn');
+    if (goBBtn) {
+      goBBtn.addEventListener('click', () => {
+        if (!showComparison) {
+          showComparison = true;
+          syncComparisonUI();
+          update();
+        }
+        setMobileTab('bikeB');
+      });
+    }
+
+    const startCompareBtn = el('mobileStartCompareBtn');
+    if (startCompareBtn) {
+      startCompareBtn.addEventListener('click', () => {
+        showComparison = true;
+        syncComparisonUI();
+        update();
+      });
+    }
+
+    const goFitFromBBtn = el('mobileGoFitFromBBtn');
+    if (goFitFromBBtn) goFitFromBBtn.addEventListener('click', () => setMobileTab('fit'));
+
+    const printFromBBtn = el('mobilePrintFromBBtn');
+    if (printFromBBtn) {
+      printFromBBtn.addEventListener('click', () => {
+        update();
+        window.print();
+      });
+    }
+
+    // Mobile expand/contract info panels
+    document.querySelectorAll('.mobile-expand-btn[data-expand-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const panel = el(btn.dataset.expandTarget);
+        if (!panel) return;
+        const willOpen = panel.hidden;
+        panel.hidden = !willOpen;
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        btn.textContent = willOpen
+          ? (btn.dataset.labelOpen || 'Hide ▴')
+          : (btn.dataset.labelClosed || 'Info ▾');
+      });
+    });
+
+    const notesToggleBtn = el('mobileNotesToggleBtn');
+    const notesCard = el('notesCard');
+    if (notesToggleBtn && notesCard) {
+      notesToggleBtn.addEventListener('click', () => {
+        const willOpen = !notesCard.classList.contains('is-mobile-open');
+        notesCard.classList.toggle('is-mobile-open', willOpen);
+        notesToggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        notesToggleBtn.textContent = willOpen
+          ? (notesToggleBtn.dataset.labelOpen || 'Hide ▴')
+          : (notesToggleBtn.dataset.labelClosed || 'Show ▾');
+      });
+    }
+
+    bindNextKeySequence(SEQ_A_IDS);
+    bindNextKeySequence(SEQ_B_IDS);
 
     el('downloadSvgBtn').addEventListener('click', downloadSvg);
 
@@ -1525,8 +2037,10 @@
     });
   }
 
+  loadViewModePref();
   loadState();
   bindEvents();
+  syncMobileModeUI();
   syncInputsFromState();
   renderSavedFits();
   update();

@@ -9,6 +9,15 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
   }
+  const DEF_IDS = 'bgGrad|floorGrad|tireShadow|frameGrad|draftGrid|pillShadow|pinkLegGrad|arrowHead|arrowHeadHalo';
+
+  function scopeSvgIds(markup, prefix) {
+    if (!prefix) return markup;
+    return markup
+      .replace(new RegExp(`\\bid="(${DEF_IDS})"`, 'g'), `id="${prefix}$1"`)
+      .replace(new RegExp(`url\\(#(${DEF_IDS})\\)`, 'g'), `url(#${prefix}$1)`);
+  }
+
   function renderDiagram({
     svg,
     fitA,
@@ -19,6 +28,7 @@
     nameB = 'New Bike',
     headAngle = 72.5,
     formatLen,
+    idPrefix = '',
   }) {
     const W = 760;
     const validA = fitA.complete && fitA.valid;
@@ -75,7 +85,7 @@
       const pOffX = W / 2 - 40;
       const psx = (x) => pOffX + x * pScale;
       const psy = (y) => pGround - y * pScale;
-      svg.innerHTML = `
+      svg.innerHTML = scopeSvgIds(`
         ${sharedDefs}
         <rect width="${W}" height="${H}" fill="url(#bgGrad)"/>
         <rect width="${W}" height="${H}" fill="url(#draftGrid)"/>
@@ -90,7 +100,7 @@
         <text x="${W / 2}" y="212" text-anchor="middle" fill="#64748b" font-family="system-ui, -apple-system, sans-serif" font-size="12.5">
           Or click "Load Sample" above for a road-to-gravel comparison
         </text>
-      `;
+      `, idPrefix);
       return;
     }
 
@@ -264,7 +274,7 @@
       `);
     }
 
-    svg.innerHTML = parts.join('');
+    svg.innerHTML = scopeSvgIds(parts.join(''), idPrefix);
   }
 
   function renderRealisticBike(fit, sx, sy, scale, groundY) {

@@ -51,6 +51,8 @@
             </svg>
           </button>
           <div class="menu-dropdown" id="headerMenu" role="menu" hidden>
+            <button type="button" class="menu-item" id="mobileModeMenuBtn" role="menuitem">Switch to Mobile Mode</button>
+            <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-item" id="loadSampleBtn" role="menuitem">Load Sample</button>
             <button type="button" class="menu-item" id="downloadJsonBtn" role="menuitem">Download Full Fit JSON</button>
             <button type="button" class="menu-item" id="printBtn" role="menuitem">Print Sheet</button>
@@ -65,9 +67,24 @@
   </header>
 
   <main class="container">
+    <nav class="mobile-tabbar no-print" id="mobileTabbar" role="tablist" aria-label="Fit calculator views">
+      <button type="button" class="mobile-tab active" role="tab" data-mobile-tab="bikeA" aria-selected="true">
+        <span class="mobile-tab-title" id="mobileTabLabelA">Bike A</span>
+        <span class="mobile-tab-badge" id="mobileTabBadgeA">0/5</span>
+      </button>
+      <button type="button" class="mobile-tab" role="tab" data-mobile-tab="fit" aria-selected="false">
+        <span class="mobile-tab-title">Fit &amp; Chart</span>
+        <span class="mobile-tab-badge" id="mobileTabBadgeFit">—</span>
+      </button>
+      <button type="button" class="mobile-tab" role="tab" data-mobile-tab="bikeB" aria-selected="false">
+        <span class="mobile-tab-title" id="mobileTabLabelB">New Bike</span>
+        <span class="mobile-tab-badge" id="mobileTabBadgeB">Off</span>
+      </button>
+    </nav>
+
     <div class="workspace-grid">
       <!-- Left column: Reference Bike Inputs + Verification -->
-      <section class="stack">
+      <section class="stack mobile-panel-a">
         <div class="card">
           <div class="card-header">
             <div class="title-with-info">
@@ -77,6 +94,19 @@
                 <span class="info-bubble" role="tooltip">All saddle measurements are taken to the <strong>80 mm width point</strong> on the saddle.</span>
               </span>
             </div>
+            <button
+              type="button"
+              class="mobile-expand-btn no-print"
+              data-expand-target="mobileBikeAGuide"
+              data-label-closed="Guide ▾"
+              data-label-open="Guide ▴"
+              aria-expanded="false"
+              aria-controls="mobileBikeAGuide"
+            >Guide &#9662;</button>
+          </div>
+          <div class="mobile-expand-panel no-print" id="mobileBikeAGuide" hidden>
+            <p><strong>80 mm saddle pt:</strong> Take all 3 saddle measurements (#1, #3, #4) to the 80 mm width point on the saddle.</p>
+            <p><strong>Setup:</strong> Bike vertical on a flat, hard floor with tires inflated and bars straight.</p>
           </div>
 
           <div class="bike-toolbar no-print">
@@ -121,75 +151,90 @@
           <div class="input-list">
             <label class="field" for="dCS">
               <span class="field-num accent-saddle">1</span>
-              <span class="field-label-row">
-                <span class="field-label">Saddle to crank</span>
-                <span class="info-tip no-print" tabindex="0">
-                  <span class="info-dot" aria-hidden="true">i</span>
-                  <span class="info-bubble" role="tooltip">Crank center (BB) to the 80 mm point on the saddle.</span>
+              <span class="field-copy">
+                <span class="field-label-row">
+                  <span class="field-label">Saddle to crank</span>
+                  <span class="info-tip no-print" tabindex="0">
+                    <span class="info-dot" aria-hidden="true">i</span>
+                    <span class="info-bubble" role="tooltip">Crank center (BB) to the 80 mm point on the saddle.</span>
+                  </span>
                 </span>
+                <span class="field-mobile-hint">BB center to 80 mm saddle pt</span>
               </span>
               <span class="field-input-wrap">
-                <input type="number" id="dCS" inputmode="decimal" step="any" min="0" placeholder="71.1">
+                <input type="number" id="dCS" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="71.1">
                 <span class="unit-suffix" data-unit-label>cm</span>
               </span>
             </label>
 
             <label class="field" for="hC">
               <span class="field-num accent-crank">2</span>
-              <span class="field-label-row">
-                <span class="field-label">Crank to ground</span>
-                <span class="info-tip no-print" tabindex="0">
-                  <span class="info-dot" aria-hidden="true">i</span>
-                  <span class="info-bubble" role="tooltip">Vertical height from ground to crank center (BB).</span>
+              <span class="field-copy">
+                <span class="field-label-row">
+                  <span class="field-label">Crank to ground</span>
+                  <span class="info-tip no-print" tabindex="0">
+                    <span class="info-dot" aria-hidden="true">i</span>
+                    <span class="info-bubble" role="tooltip">Vertical height from ground to crank center (BB).</span>
+                  </span>
                 </span>
+                <span class="field-mobile-hint">Floor to crank center (BB)</span>
               </span>
               <span class="field-input-wrap">
-                <input type="number" id="hC" inputmode="decimal" step="any" min="0" placeholder="27">
+                <input type="number" id="hC" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="27">
                 <span class="unit-suffix" data-unit-label>cm</span>
               </span>
             </label>
 
             <label class="field" for="hS">
               <span class="field-num accent-saddle">3</span>
-              <span class="field-label-row">
-                <span class="field-label">Saddle to ground</span>
-                <span class="info-tip no-print" tabindex="0">
-                  <span class="info-dot" aria-hidden="true">i</span>
-                  <span class="info-bubble" role="tooltip">Vertical height from ground to the 80 mm point on the saddle.</span>
+              <span class="field-copy">
+                <span class="field-label-row">
+                  <span class="field-label">Saddle to ground</span>
+                  <span class="info-tip no-print" tabindex="0">
+                    <span class="info-dot" aria-hidden="true">i</span>
+                    <span class="info-bubble" role="tooltip">Vertical height from ground to the 80 mm point on the saddle.</span>
+                  </span>
                 </span>
+                <span class="field-mobile-hint">Floor to 80 mm saddle pt</span>
               </span>
               <span class="field-input-wrap">
-                <input type="number" id="hS" inputmode="decimal" step="any" min="0" placeholder="95.5">
+                <input type="number" id="hS" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="95.5">
                 <span class="unit-suffix" data-unit-label>cm</span>
               </span>
             </label>
 
             <label class="field" for="dSL">
               <span class="field-num accent-lever">4</span>
-              <span class="field-label-row">
-                <span class="field-label">Saddle to levers</span>
-                <span class="info-tip no-print" tabindex="0">
-                  <span class="info-dot" aria-hidden="true">i</span>
-                  <span class="info-bubble" id="dSLDesc" role="tooltip">80 mm saddle point to levers along the bike's centerline</span>
+              <span class="field-copy">
+                <span class="field-label-row">
+                  <span class="field-label">Saddle to levers</span>
+                  <span class="info-tip no-print" tabindex="0">
+                    <span class="info-dot" aria-hidden="true">i</span>
+                    <span class="info-bubble" id="dSLDesc" role="tooltip">80 mm saddle point to levers along the bike's centerline</span>
+                  </span>
                 </span>
+                <span class="field-mobile-hint" id="dSLMobileHint">80 mm saddle pt to levers (centerline)</span>
               </span>
               <span class="field-input-wrap">
-                <input type="number" id="dSL" inputmode="decimal" step="any" min="0" placeholder="69.8">
+                <input type="number" id="dSL" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="69.8">
                 <span class="unit-suffix" data-unit-label>cm</span>
               </span>
             </label>
 
             <label class="field" for="hL">
               <span class="field-num accent-lever">5</span>
-              <span class="field-label-row">
-                <span class="field-label">Levers height to ground</span>
-                <span class="info-tip no-print" tabindex="0">
-                  <span class="info-dot" aria-hidden="true">i</span>
-                  <span class="info-bubble" role="tooltip">Vertical height from ground to the levers reference point.</span>
+              <span class="field-copy">
+                <span class="field-label-row">
+                  <span class="field-label">Levers height to ground</span>
+                  <span class="info-tip no-print" tabindex="0">
+                    <span class="info-dot" aria-hidden="true">i</span>
+                    <span class="info-bubble" role="tooltip">Vertical height from ground to the levers reference point.</span>
+                  </span>
                 </span>
+                <span class="field-mobile-hint">Floor to levers reference pt</span>
               </span>
               <span class="field-input-wrap">
-                <input type="number" id="hL" inputmode="decimal" step="any" min="0" placeholder="89">
+                <input type="number" id="hL" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="89">
                 <span class="unit-suffix" data-unit-label>cm</span>
               </span>
             </label>
@@ -205,15 +250,18 @@
               <div id="barWWrap" hidden>
                 <label class="field field-width" for="barW">
                   <span class="field-num accent-width">W</span>
-                  <span class="field-label-row">
-                    <span class="field-label">Handlebar width</span>
-                    <span class="info-tip no-print" tabindex="0">
-                      <span class="info-dot" aria-hidden="true">i</span>
-                      <span class="info-bubble" role="tooltip">Center-to-center width between left &amp; right lever points.</span>
+                  <span class="field-copy">
+                    <span class="field-label-row">
+                      <span class="field-label">Handlebar width</span>
+                      <span class="info-tip no-print" tabindex="0">
+                        <span class="info-dot" aria-hidden="true">i</span>
+                        <span class="info-bubble" role="tooltip">Center-to-center width between left &amp; right lever points.</span>
+                      </span>
                     </span>
+                    <span class="field-mobile-hint">Center-to-center between levers</span>
                   </span>
                   <span class="field-input-wrap">
-                    <input type="number" id="barW" inputmode="decimal" step="any" min="0" placeholder="40">
+                    <input type="number" id="barW" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="40">
                     <span class="unit-suffix" data-unit-label>cm</span>
                   </span>
                 </label>
@@ -223,15 +271,18 @@
 
             <label class="field field-optional" for="crankLenA">
               <span class="field-num accent-crank">C</span>
-              <span class="field-label-row">
-                <span class="field-label">Crank length</span>
-                <span class="info-tip no-print" tabindex="0">
-                  <span class="info-dot" aria-hidden="true">i</span>
-                  <span class="info-bubble" role="tooltip">Optional crank arm length in mm. When set on both bikes, target seat height can adapt automatically.</span>
+              <span class="field-copy">
+                <span class="field-label-row">
+                  <span class="field-label">Crank length</span>
+                  <span class="info-tip no-print" tabindex="0">
+                    <span class="info-dot" aria-hidden="true">i</span>
+                    <span class="info-bubble" role="tooltip">Optional crank arm length in mm. When set on both bikes, target seat height can adapt automatically.</span>
+                  </span>
                 </span>
+                <span class="field-mobile-hint">Optional — adapts target seat height</span>
               </span>
               <span class="field-input-wrap">
-                <input type="number" id="crankLenA" inputmode="decimal" step="2.5" min="100" max="220" placeholder="172.5">
+                <input type="number" id="crankLenA" inputmode="decimal" enterkeyhint="next" step="2.5" min="100" max="220" placeholder="172.5">
                 <span class="unit-suffix">mm</span>
               </span>
             </label>
@@ -249,6 +300,18 @@
                   <span class="info-bubble" role="tooltip">Make sure the <strong>handlebars are perfectly straight</strong> and the bike is vertical, then measure straight (2D) from the outside of the crank to the inside of the lever to compare against the calculated value.</span>
                 </span>
               </div>
+              <button
+                type="button"
+                class="mobile-expand-btn no-print"
+                data-expand-target="mobileVerifyATip"
+                data-label-closed="How ▾"
+                data-label-open="How ▴"
+                aria-expanded="false"
+                aria-controls="mobileVerifyATip"
+              >How &#9662;</button>
+            </div>
+            <div class="mobile-expand-panel mobile-expand-panel-inline no-print" id="mobileVerifyATip" hidden>
+              Keep <strong>handlebars straight</strong> and bike vertical, then measure straight (2D) from the outside of the crank to the inside of the lever.
             </div>
 
             <div class="verify-grid">
@@ -264,9 +327,12 @@
               </div>
 
               <label class="verify-input-block" for="measuredDCL">
-                <span class="stat-label">Your measured value (optional)</span>
+                <span class="field-copy">
+                  <span class="field-label">Your measured value <span class="opt-inline">(optional)</span></span>
+                  <span class="field-mobile-hint">2D straight crank to lever</span>
+                </span>
                 <span class="field-input-wrap">
-                  <input type="number" id="measuredDCL" inputmode="decimal" step="any" min="0" placeholder="78.1">
+                  <input type="number" id="measuredDCL" inputmode="decimal" enterkeyhint="done" step="any" min="0" placeholder="78.1">
                   <span class="unit-suffix" data-unit-label>cm</span>
                 </span>
               </label>
@@ -274,11 +340,15 @@
 
             <div id="verifyStatus" class="verify-status" aria-live="polite" hidden></div>
           </div>
+
+          <div class="mobile-step-actions no-print">
+            <button type="button" class="btn btn-primary mobile-step-btn" id="mobileGoFitBtn">View Fit &amp; Chart &rarr;</button>
+          </div>
         </div>
       </section>
 
       <!-- Right column: Diagram + Stats -->
-      <section class="stack">
+      <section class="stack mobile-panel-fit">
         <div class="card diagram-card">
           <div class="card-header">
             <div>
@@ -362,12 +432,17 @@
               <span class="stat-note">2D side-plane direct</span>
             </div>
           </div>
+
+          <div class="mobile-step-actions mobile-step-actions-split no-print">
+            <button type="button" class="btn mobile-step-btn" id="mobileGoABtn">&larr; Edit Bike A</button>
+            <button type="button" class="btn btn-primary mobile-step-btn" id="mobileGoBBtn">Compare New Bike &rarr;</button>
+          </div>
         </div>
       </section>
     </div>
 
     <!-- Transfer to Second Bike -->
-    <section class="card transfer-card is-collapsed" id="transferSection">
+    <section class="card transfer-card is-collapsed mobile-panel-b" id="transferSection">
       <div class="card-header">
         <div class="title-with-info">
           <h2>New Bike Comparison &amp; Adjustments</h2>
@@ -385,6 +460,11 @@
             aria-controls="transferBody"
           >Compare New Bike</button>
         </div>
+      </div>
+
+      <div class="mobile-compare-prompt no-print" id="mobileComparePrompt">
+        <p>Transfer your current fit to a second bike. Enter its crank height for instant target numbers, or all 5 measurements for saddle, spacer, and stem recommendations.</p>
+        <button type="button" class="btn btn-primary mobile-step-btn" id="mobileStartCompareBtn">Start New Bike Comparison</button>
       </div>
 
       <div id="transferBody" hidden>
@@ -453,7 +533,7 @@
               <td class="target-cell" id="tT_dCS">—</td>
               <td>
                 <span class="table-input-wrap">
-                  <input type="number" id="b_dCS" inputmode="decimal" step="any" min="0" placeholder="—" aria-label="New bike current saddle to crank">
+                  <input type="number" id="b_dCS" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="—" aria-label="New bike current saddle to crank">
                   <span class="unit-suffix" data-unit-label>cm</span>
                 </span>
               </td>
@@ -471,7 +551,7 @@
               <td class="target-cell" id="tT_hC">Fixed by frame/tires</td>
               <td>
                 <span class="table-input-wrap">
-                  <input type="number" id="b_hC" inputmode="decimal" step="any" min="0" placeholder="27.8" aria-label="New bike crank to ground">
+                  <input type="number" id="b_hC" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="27.8" aria-label="New bike crank to ground">
                   <span class="unit-suffix" data-unit-label>cm</span>
                 </span>
               </td>
@@ -489,7 +569,7 @@
               <td class="target-cell" id="tT_hS">—</td>
               <td>
                 <span class="table-input-wrap">
-                  <input type="number" id="b_hS" inputmode="decimal" step="any" min="0" placeholder="—" aria-label="New bike current saddle to ground">
+                  <input type="number" id="b_hS" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="—" aria-label="New bike current saddle to ground">
                   <span class="unit-suffix" data-unit-label>cm</span>
                 </span>
               </td>
@@ -507,7 +587,7 @@
               <td class="target-cell" id="tT_dSL">—</td>
               <td>
                 <span class="table-input-wrap">
-                  <input type="number" id="b_dSL" inputmode="decimal" step="any" min="0" placeholder="—" aria-label="New bike current saddle to levers">
+                  <input type="number" id="b_dSL" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="—" aria-label="New bike current saddle to levers">
                   <span class="unit-suffix" data-unit-label>cm</span>
                 </span>
               </td>
@@ -525,7 +605,7 @@
               <td class="target-cell" id="tT_hL">—</td>
               <td>
                 <span class="table-input-wrap">
-                  <input type="number" id="b_hL" inputmode="decimal" step="any" min="0" placeholder="—" aria-label="New bike current levers height to ground">
+                  <input type="number" id="b_hL" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="—" aria-label="New bike current levers height to ground">
                   <span class="unit-suffix" data-unit-label>cm</span>
                 </span>
               </td>
@@ -548,7 +628,7 @@
                     <button type="button" class="mode-btn" data-bike="B" data-lever-mode="diagonal" aria-pressed="false">Diagonal</button>
                   </div>
                   <span class="table-input-wrap" id="bBarWWrap" hidden>
-                    <input type="number" id="b_barW" inputmode="decimal" step="any" min="0" placeholder="Same as A" aria-label="New bike handlebar width at levers">
+                    <input type="number" id="b_barW" inputmode="decimal" enterkeyhint="next" step="any" min="0" placeholder="Same as A" aria-label="New bike handlebar width at levers">
                     <span class="unit-suffix" data-unit-label>cm</span>
                   </span>
                 </div>
@@ -606,19 +686,33 @@
         </div>
 
         <div class="extra-group" id="bikeBVerifyGroup" hidden>
-          <span class="extra-title title-with-info">
-            <span class="mini-num accent-check">M</span>
-            <span>New bike crank-to-lever check: <strong id="calcDCL_B" class="text-check">—</strong></span>
-            <span class="info-tip info-tip-align-right no-print" tabindex="0" aria-label="New bike measurement check instructions">
-              <span class="info-dot" aria-hidden="true">i</span>
-              <span class="info-bubble" role="tooltip">Make sure the <strong>handlebars are perfectly straight</strong> and the bike is vertical, then measure straight (2D) from the outside of the crank to the inside of the lever to compare against the calculated value.</span>
+          <div class="verify-b-head">
+            <span class="extra-title title-with-info">
+              <span class="mini-num accent-check">M</span>
+              <span>New bike crank-to-lever check: <strong id="calcDCL_B" class="text-check">—</strong></span>
+              <span class="info-tip info-tip-align-right no-print" tabindex="0" aria-label="New bike measurement check instructions">
+                <span class="info-dot" aria-hidden="true">i</span>
+                <span class="info-bubble" role="tooltip">Make sure the <strong>handlebars are perfectly straight</strong> and the bike is vertical, then measure straight (2D) from the outside of the crank to the inside of the lever to compare against the calculated value.</span>
+              </span>
             </span>
-          </span>
+            <button
+              type="button"
+              class="mobile-expand-btn no-print"
+              data-expand-target="mobileVerifyBTip"
+              data-label-closed="How ▾"
+              data-label-open="How ▴"
+              aria-expanded="false"
+              aria-controls="mobileVerifyBTip"
+            >How &#9662;</button>
+          </div>
+          <div class="mobile-expand-panel mobile-expand-panel-inline no-print" id="mobileVerifyBTip" hidden>
+            Keep <strong>handlebars straight</strong> and bike vertical, then measure straight (2D) from outside of crank to inside of lever.
+          </div>
           <div class="cockpit-inputs">
             <label class="mini-field" for="measuredDCL_B">
               <span>Measured (optional)</span>
               <span class="table-input-wrap compact">
-                <input type="number" id="measuredDCL_B" inputmode="decimal" step="any" min="0" placeholder="—">
+                <input type="number" id="measuredDCL_B" inputmode="decimal" enterkeyhint="done" step="any" min="0" placeholder="—">
                 <span class="unit-suffix" data-unit-label>cm</span>
               </span>
             </label>
@@ -646,18 +740,35 @@
 
         <p class="rail-note" id="railNote" hidden></p>
       </div>
+
+      <div class="mobile-step-actions mobile-step-actions-split no-print">
+        <button type="button" class="btn mobile-step-btn" id="mobileGoFitFromBBtn">&larr; Comparison Chart</button>
+        <button type="button" class="btn btn-primary mobile-step-btn" id="mobilePrintFromBBtn">Print Fit Sheet</button>
+      </div>
       </div>
     </section>
 
     <!-- Measurement Notes / 3D Printed Tools -->
-    <section class="card notes-card">
+    <section class="card notes-card mobile-panel-fit" id="notesCard">
       <div class="card-header">
         <div>
           <h2>Measurement Notes &amp; 3D-Printed Tools</h2>
           <p class="card-hint">Quick reminders for consistent results across both bikes.</p>
         </div>
-        <a class="btn btn-secondary btn-sm no-print" href="index.html#how-to-measure">Full Protocol &amp; Links &rarr;</a>
+        <div class="notes-header-actions no-print">
+          <button
+            type="button"
+            class="mobile-expand-btn"
+            id="mobileNotesToggleBtn"
+            data-label-closed="Show ▾"
+            data-label-open="Hide ▴"
+            aria-expanded="false"
+            aria-controls="notesListBody"
+          >Show &#9662;</button>
+          <a class="btn btn-secondary btn-sm notes-full-link" href="index.html#how-to-measure">Full Protocol &amp; Links &rarr;</a>
+        </div>
       </div>
+      <div class="notes-body" id="notesListBody">
       <ul class="notes-list">
         <li><strong>80 mm saddle reference point:</strong> Place your 80 mm saddle gauge across the saddle until it sits snugly. Use that exact point for all three saddle measurements: saddle to crank, saddle to ground, and saddle to levers.</li>
         <li><strong>Level &amp; upright:</strong> Keep both tires inflated to riding pressure on a flat, <strong>hard floor</strong> (carpet can compress a couple of millimeters unevenly), with the bike vertical and the handlebars straight ahead.</li>
@@ -665,6 +776,8 @@
         <li><strong>Measurement check (crank to levers):</strong> This is a <strong>2D side-plane</strong> check—keep the <strong>handlebars straight</strong> and measure roughly parallel to the bike (e.g., from the outside of the crank to the inside of the lever), even when using the diagonal saddle-to-lever option.</li>
         <li><strong>Spacers &amp; stems:</strong> Spacer and stem recommendations assume both bikes have similar handlebar reach and lever placement, and account for how adding spacers along an angled steerer tube moves the bars slightly back as well as up.</li>
       </ul>
+      <a class="btn btn-secondary btn-sm mobile-notes-link no-print" href="index.html#how-to-measure">Full Protocol &amp; Links &rarr;</a>
+      </div>
     </section>
   </main>
 
@@ -678,6 +791,125 @@
       </div>
     </div>
   </footer>
+
+  <!-- Dedicated Print Sheet: Page 1 = Current Bike Fit, Page 2 = New Bike (only if present) -->
+  <section id="printSheet" class="print-sheet" aria-hidden="true">
+    <div class="print-page" id="printPage1">
+      <header class="print-header">
+        <div class="print-brand">
+          <img class="print-logo" src="assets/sugarmag-mark.svg" alt="" width="34" height="34">
+          <div class="print-brand-text">
+            <span class="print-kicker">SugarMag Bike Fit Sheet</span>
+            <h1 class="print-title" id="printBikeAName">Existing Bike</h1>
+          </div>
+        </div>
+        <div class="print-meta" id="printMetaA"></div>
+      </header>
+
+      <div class="print-diagram-block">
+        <div class="print-diagram-stage print-diagram-stage-a">
+          <svg id="printDiagramA" viewBox="0 0 760 415" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Current bike fit graphic"></svg>
+        </div>
+        <div class="print-legend">
+          <span><i class="dot dot-saddle"></i> Saddle (80 mm pt)</span>
+          <span><i class="dot dot-crank"></i> Crank (BB)</span>
+          <span><i class="dot dot-lever"></i> Levers</span>
+          <span><i class="line-swatch line-check"></i> Crank-to-lever check (2D)</span>
+        </div>
+      </div>
+
+      <div class="print-section">
+        <div class="print-section-head">
+          <h2>Core Measurements &amp; Check</h2>
+          <span class="print-section-tag" id="printMethodTagA">Centerline</span>
+        </div>
+        <div class="print-measures-grid" id="printMeasuresA"></div>
+        <div class="print-verify-bar" id="printVerifyA"></div>
+      </div>
+
+      <div class="print-section">
+        <div class="print-section-head">
+          <h2>Calculated Fit Geometry</h2>
+          <span class="print-section-tag">Origin: Crank Center (BB)</span>
+        </div>
+        <div class="print-stats-grid" id="printStatsA"></div>
+      </div>
+
+      <footer class="print-footer">
+        <span>All saddle measurements taken to the 80 mm saddle width point &middot; SugarMag Bike Fit System</span>
+        <span id="printPageNum1">Page 1 of 1</span>
+      </footer>
+    </div>
+
+    <div class="print-page print-page-break" id="printPage2" hidden>
+      <header class="print-header">
+        <div class="print-brand">
+          <img class="print-logo" src="assets/sugarmag-mark.svg" alt="" width="34" height="34">
+          <div class="print-brand-text">
+            <span class="print-kicker">New Bike Comparison &amp; Adjustments</span>
+            <h1 class="print-title" id="printBikeBTitle">New Bike vs. Existing Bike</h1>
+          </div>
+        </div>
+        <div class="print-meta" id="printMetaB"></div>
+      </header>
+
+      <div class="print-diagram-block" id="printDiagramBWrap">
+        <div class="print-diagram-stage print-diagram-stage-b">
+          <svg id="printDiagramB" viewBox="0 0 760 495" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="New bike comparison graphic"></svg>
+        </div>
+        <div class="print-legend">
+          <span><i class="dot dot-saddle"></i> Existing fit (solid)</span>
+          <span><i class="line-swatch line-bikeb"></i> New bike current (dashed)</span>
+          <span><i class="line-swatch line-arrow"></i> Move to match</span>
+          <span><i class="line-swatch line-check"></i> Crank-to-lever check</span>
+        </div>
+      </div>
+
+      <div class="print-section">
+        <div class="print-section-head">
+          <h2>Measurement Transfer</h2>
+          <span class="print-section-tag" id="printMethodTagB"></span>
+        </div>
+        <table class="print-table">
+          <thead>
+            <tr>
+              <th>Measurement</th>
+              <th id="printColA">Existing Bike</th>
+              <th>Target for New Bike</th>
+              <th id="printColB">New Bike Current</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody id="printTransferBody"></tbody>
+        </table>
+        <div class="print-subbar" id="printBikeBSubbar" hidden></div>
+      </div>
+
+      <div class="print-section print-adj-section" id="printAdjWrap" hidden>
+        <div class="print-section-head">
+          <h2 id="printAdjTitle">How to Adjust New Bike</h2>
+          <span class="print-section-tag" id="printCockpitTag"></span>
+        </div>
+        <p class="print-adj-summary" id="printAdjSummary"></p>
+        <div class="print-adj-grid" id="printAdjGrid"></div>
+        <p class="print-rail-note" id="printRailNote" hidden></p>
+        <div class="print-stem-wrap" id="printStemWrap">
+          <div class="print-stem-head">
+            <strong>Handlebar Spacers &amp; Stem Recommendations</strong>
+            <span id="printStemNote"></span>
+          </div>
+          <div class="print-stem-grid" id="printStemGrid"></div>
+        </div>
+      </div>
+
+      <div class="print-partial-note" id="printPartialBNote" hidden></div>
+
+      <footer class="print-footer">
+        <span>Targets aligned at crank center (BB) &middot; SugarMag Bike Fit System</span>
+        <span>Page 2 of 2</span>
+      </footer>
+    </div>
+  </section>
 
   <script src="diagram.js"></script>
   <script src="app.js"></script>

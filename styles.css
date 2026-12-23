@@ -1724,7 +1724,7 @@ input[type="number"] {
 /* Verification Block (inside Existing Bike card) */
 .verify-block {
   margin-top: 14px;
-  padding: 13px 14px;
+  padding: 12px 12px 12px 13px;
   background: var(--surface-muted);
   border: 1.5px solid var(--rule);
   border-left: 3.5px solid var(--check);
@@ -1764,26 +1764,28 @@ input[type="number"] {
 }
 
 .verify-grid {
-  display: grid;
-  grid-template-columns: 1fr 148px;
-  gap: 14px;
-  align-items: end;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .verify-calc {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 122px;
+  gap: 12px;
+  align-items: center;
 }
 
 .verify-value {
   font-family: var(--font-mono);
-  font-size: 1.7rem;
+  font-size: 1.32rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--check);
   letter-spacing: -0.02em;
   line-height: 1.15;
+  text-align: right;
+  white-space: nowrap;
 }
 
 .verify-sub {
@@ -1792,9 +1794,11 @@ input[type="number"] {
 }
 
 .verify-input-block {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 122px;
+  gap: 12px;
+  align-items: center;
+  cursor: pointer;
 }
 
 .verify-status, .inline-pill {
@@ -2666,8 +2670,10 @@ input[type="number"] {
     gap: 8px;
   }
 
-  .verify-grid {
-    grid-template-columns: 1fr;
+  .verify-calc,
+  .verify-input-block {
+    grid-template-columns: minmax(0, 1fr) 106px;
+    gap: 8px;
   }
 
   .tol-row {
@@ -2677,28 +2683,1317 @@ input[type="number"] {
 }
 
 /* ==========================================================================
-   Print
+   Mobile Mode (clean, zero-zoom, card-based entry for phones & garage use)
    ========================================================================== */
+.field-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.field-mobile-hint {
+  display: none;
+}
+
+.mobile-tabbar,
+.mobile-step-actions,
+.mobile-compare-prompt,
+.mobile-expand-btn,
+.mobile-expand-panel,
+.mobile-notes-link {
+  display: none;
+}
+
+.notes-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.verify-b-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Mobile Mode Active Layout */
+body.mobile-mode .top-stripe {
+  height: 3px;
+}
+
+body.mobile-mode .site-header {
+  border-bottom-width: 1.5px;
+}
+
+body.mobile-mode .header-inner {
+  max-width: 540px;
+  padding: 6px 12px;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+body.mobile-mode .brand {
+  gap: 8px;
+  min-width: 0;
+}
+
+body.mobile-mode .brand-mark {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+body.mobile-mode .brand-copy h1 {
+  font-size: 1.08rem;
+}
+
+body.mobile-mode .subtitle,
+body.mobile-mode .site-nav {
+  display: none;
+}
+
+body.mobile-mode .header-controls {
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+body.mobile-mode .unit-btn {
+  padding: 5px 8px;
+  min-height: 32px;
+  font-size: 0.72rem;
+}
+
+body.mobile-mode .btn-icon {
+  width: 34px;
+  height: 32px;
+}
+
+body.mobile-mode .container {
+  max-width: 540px;
+  padding: 8px 10px 36px;
+  gap: 8px;
+}
+
+/* Sticky 3-Tab Switcher */
+body.mobile-mode .mobile-tabbar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  position: sticky;
+  top: 48px;
+  z-index: 24;
+  padding: 4px;
+  background: rgba(245, 239, 227, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 2px 2px 0 rgba(36, 18, 41, 0.14);
+}
+
+body.mobile-mode .mobile-tab {
+  border: 1.5px solid transparent;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border-radius: var(--radius-sm);
+  padding: 5px 4px;
+  min-height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+body.mobile-mode .mobile-tab-title {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.mobile-mode .mobile-tab-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border: 1px solid var(--rule);
+  line-height: 1.3;
+}
+
+body.mobile-mode .mobile-tab-badge.is-done {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok-border);
+}
+
+body.mobile-mode .mobile-tab.active {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+}
+
+body.mobile-mode .mobile-tab.active .mobile-tab-badge {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f698c8;
+  border-color: rgba(246, 152, 200, 0.4);
+}
+
+body.mobile-mode .mobile-tab.active .mobile-tab-badge.is-done {
+  background: #1a7a47;
+  color: #ffffff;
+  border-color: #6fe0a4;
+}
+
+/* Show only the active tab panel in Mobile Mode */
+body.mobile-mode .workspace-grid {
+  display: block;
+}
+
+body.mobile-mode .stack {
+  gap: 14px;
+}
+
+body.mobile-mode[data-mobile-tab="bikeA"] .mobile-panel-fit,
+body.mobile-mode[data-mobile-tab="bikeA"] .mobile-panel-b {
+  display: none;
+}
+
+body.mobile-mode[data-mobile-tab="fit"] .mobile-panel-a,
+body.mobile-mode[data-mobile-tab="fit"] .mobile-panel-b {
+  display: none;
+}
+
+body.mobile-mode[data-mobile-tab="bikeB"] .mobile-panel-a,
+body.mobile-mode[data-mobile-tab="bikeB"] .mobile-panel-fit {
+  display: none;
+}
+
+/* Card Refinement in Mobile Mode */
+body.mobile-mode .card {
+  padding: 11px 12px;
+  box-shadow: 2px 2px 0 rgba(36, 18, 41, 0.1);
+}
+
+body.mobile-mode .card-header {
+  margin-bottom: 8px;
+  padding-bottom: 7px;
+  gap: 8px;
+}
+
+body.mobile-mode .card-header h2 {
+  font-size: 1rem;
+}
+
+/* Hide all hover tooltips & repetitive sub-hints in Mobile Mode; use clean expand buttons instead */
+body.mobile-mode .info-tip,
+body.mobile-mode .field-mobile-hint {
+  display: none !important;
+}
+
+body.mobile-mode .mobile-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--rule);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  min-height: 26px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+body.mobile-mode .mobile-expand-btn[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+
+body.mobile-mode .mobile-expand-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: var(--surface-muted);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--pink);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--ink-soft);
+}
+
+body.mobile-mode .mobile-expand-panel p {
+  margin: 0;
+}
+
+body.mobile-mode .mobile-expand-panel strong {
+  color: var(--ink);
+}
+
+body.mobile-mode .mobile-expand-panel-inline {
+  margin: 0 0 8px;
+  border-left-color: var(--check);
+  background: var(--surface);
+}
+
+body.mobile-mode .mobile-expand-panel[hidden] {
+  display: none !important;
+}
+
+/* Collapse Measurement Notes card by default in Mobile Mode */
+body.mobile-mode .notes-card .card-hint,
+body.mobile-mode .notes-card .notes-full-link {
+  display: none;
+}
+
+body.mobile-mode .notes-card .card-header {
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+body.mobile-mode .notes-card.is-mobile-open .card-header {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+body.mobile-mode .notes-card .notes-body {
+  display: none;
+}
+
+body.mobile-mode .notes-card.is-mobile-open .notes-body {
+  display: block;
+}
+
+body.mobile-mode .notes-card.is-mobile-open .mobile-notes-link {
+  display: inline-flex;
+  margin-top: 12px;
+}
+
+/* Bike Toolbar in Mobile Mode */
+body.mobile-mode .bike-toolbar {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+body.mobile-mode .bike-toolbar .bike-name-input,
+body.mobile-mode .bike-toolbar-b .bike-name-input {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  font-size: 16px;
+  height: 38px;
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+body.mobile-mode .bike-toolbar-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  flex: 0 0 auto;
+  min-height: 0;
+  gap: 6px;
+}
+
+body.mobile-mode .bike-toolbar-actions > .menu-wrap,
+body.mobile-mode .bike-toolbar-actions > .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+body.mobile-mode .bike-toolbar-actions > .menu-wrap {
+  padding: 0;
+}
+
+body.mobile-mode .bike-toolbar-actions .btn {
+  width: 100%;
+  min-height: 34px;
+  padding: 4px 8px;
+}
+
+.btn[hidden] {
+  display: none;
+}
+
+body.mobile-mode .bike-toolbar-actions .menu-dropdown {
+  left: 0;
+  right: auto;
+  min-width: 195px;
+  max-width: calc(100vw - 32px);
+}
+
+body.mobile-mode .bike-toolbar-actions .bike-load-menu {
+  left: auto;
+  right: 0;
+  min-width: 225px;
+  max-width: calc(100vw - 32px);
+}
+
+/* Zero-Zoom Large Measurement Fields (Bike A) */
+body.mobile-mode .input-list {
+  gap: 7px;
+}
+
+body.mobile-mode .field {
+  grid-template-columns: 28px minmax(0, 1fr) 120px;
+  gap: 9px;
+  padding: 7px 10px;
+  min-height: 48px;
+}
+
+@media (max-width: 375px) {
+  body.mobile-mode .field {
+    grid-template-columns: 26px minmax(0, 1fr) 108px;
+    gap: 8px;
+    padding: 7px 9px;
+  }
+}
+
+body.mobile-mode .field-num {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}
+
+body.mobile-mode .field-label {
+  font-size: 0.88rem;
+  line-height: 1.15;
+}
+
+body.mobile-mode .field-input-wrap input,
+body.mobile-mode .table-input-wrap input,
+body.mobile-mode .crank-select {
+  font-size: 16px;
+  min-height: 38px;
+  padding: 6px 7px;
+}
+
+body.mobile-mode .unit-suffix {
+  font-size: 0.78rem;
+  padding: 0 9px 0 3px;
+}
+
+body.mobile-mode .lever-mode-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+
+body.mobile-mode .mode-toggle {
+  width: 100%;
+}
+
+body.mobile-mode .mode-btn {
+  flex: 1 1 50%;
+  min-height: 38px;
+  padding: 7px 8px;
+  font-size: 0.76rem;
+}
+
+body.mobile-mode .verify-block {
+  margin-top: 10px;
+  padding: 10px 10px 10px 11px;
+}
+
+body.mobile-mode .verify-grid {
+  gap: 8px;
+}
+
+body.mobile-mode .verify-calc,
+body.mobile-mode .verify-input-block {
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 9px;
+}
+
+@media (max-width: 375px) {
+  body.mobile-mode .verify-block {
+    padding: 9px 9px 9px 10px;
+  }
+
+  body.mobile-mode .verify-calc,
+  body.mobile-mode .verify-input-block {
+    grid-template-columns: minmax(0, 1fr) 108px;
+    gap: 8px;
+  }
+}
+
+body.mobile-mode .verify-value {
+  font-size: 1.24rem;
+}
+
+/* Mobile Step Action Buttons */
+body.mobile-mode .mobile-step-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+}
+
+body.mobile-mode .mobile-step-actions-split .mobile-step-btn {
+  flex: 1 1 50%;
+}
+
+body.mobile-mode .mobile-step-btn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.8rem;
+}
+
+/* Fit & Chart Tab */
+body.mobile-mode .diagram-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+
+body.mobile-mode .chip {
+  min-height: 34px;
+  padding: 6px 12px;
+}
+
+body.mobile-mode .stats-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.mobile-mode .stat-tile {
+  padding: 11px 10px;
+}
+
+body.mobile-mode .stat-value {
+  font-size: 1.08rem;
+}
+
+/* New Bike Tab: Start Comparison Prompt */
+body.mobile-mode .transfer-card.is-collapsed #toggleCompareBtn {
+  display: none;
+}
+
+body.mobile-mode .transfer-card.is-collapsed .mobile-compare-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--surface-muted);
+  border: 1.5px dashed var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+body.mobile-mode .mobile-compare-prompt p {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+body.mobile-mode .transfer-card.is-collapsed .card-header {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* New Bike Transfer Table -> Clean Stacked Cards (Zero Horizontal Scroll) */
+body.mobile-mode .transfer-table-wrap {
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+body.mobile-mode .transfer-table,
+body.mobile-mode .transfer-table tbody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+body.mobile-mode .transfer-table thead {
+  display: none;
+}
+
+body.mobile-mode .transfer-table tbody tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface-muted);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+}
+
+body.mobile-mode .transfer-table tbody tr td {
+  display: block;
+  padding: 0;
+  border: none;
+  background: transparent;
+  white-space: normal;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(1) {
+  grid-column: 1 / 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--ink);
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(5) {
+  grid-column: 2 / 3;
+  grid-row: 1;
+  text-align: right;
+  align-self: center;
+  font-size: 0.74rem;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(2) {
+  grid-column: 1 / 2;
+  grid-row: 2;
+  padding: 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(2)::before {
+  content: "EXISTING";
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  margin-bottom: 2px;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(3) {
+  grid-column: 2 / 3;
+  grid-row: 2;
+  padding: 6px 8px;
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(3)::before {
+  content: "TARGET";
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pink-dark);
+  margin-bottom: 2px;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(4) {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(4)::before {
+  content: "NEW BIKE CURRENT";
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+body.mobile-mode .transfer-table tbody tr:last-child td:nth-child(4)::before {
+  content: "NEW BIKE METHOD & BAR WIDTH";
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(4) .table-input-wrap {
+  width: 100%;
+}
+
+body.mobile-mode .transfer-table tbody tr td:nth-child(4) .table-input-wrap input {
+  text-align: left;
+  padding-left: 10px;
+}
+
+body.mobile-mode .table-mode-cell {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+body.mobile-mode .mode-toggle-sm .mode-btn {
+  min-height: 36px;
+  font-size: 0.75rem;
+}
+
+/* Bike B Extras, Cockpit & Adjustments in Mobile Mode */
+body.mobile-mode .bikeb-extras {
+  padding: 12px;
+  gap: 14px;
+}
+
+body.mobile-mode .extra-group {
+  width: 100%;
+}
+
+body.mobile-mode .cockpit-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+body.mobile-mode .mini-field .table-input-wrap.compact,
+body.mobile-mode .mini-field .crank-select {
+  width: 100%;
+}
+
+body.mobile-mode .mini-field .table-input-wrap.compact input {
+  text-align: left;
+  padding-left: 10px;
+}
+
+body.mobile-mode .adjustments-box {
+  padding: 14px;
+}
+
+body.mobile-mode .adjustments-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 360px) {
+  body.mobile-mode .adjustments-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.mobile-mode .stem-options {
+  grid-template-columns: 1fr;
+}
+
+body.mobile-mode .site-footer {
+  margin-top: 8px;
+}
+
+body.mobile-mode .footer-inner {
+  max-width: 540px;
+  padding: 14px 16px;
+}
+
+/* ==========================================================================
+   Print Sheet (dedicated 1-or-2-page workshop print layout for fit.html)
+   ========================================================================== */
+.print-sheet {
+  display: none;
+}
+
+@page {
+  size: auto;
+  margin: 0.35in 0.42in;
+}
+
 @media print {
   body {
-    background: #ffffff;
-    background-image: none;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #1c1522;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
   .site-header {
     position: static;
     border-bottom: 1.5px solid #000;
   }
+
   .no-print,
   .transfer-card.is-collapsed {
     display: none !important;
   }
+
   .card,
   .editorial-section {
     box-shadow: none;
     break-inside: avoid;
     border-color: #333;
   }
-  .workspace-grid {
-    grid-template-columns: 1fr 1.25fr;
+
+  /* Fit calculator: replace interactive UI with clean 1-or-2-page print sheet */
+  body.page-fit > *:not(#printSheet) {
+    display: none !important;
+  }
+
+  body.page-fit #printSheet {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: #1c1522;
+  }
+
+  .print-page {
+    display: block;
+    width: 100%;
+  }
+
+  .print-page[hidden] {
+    display: none !important;
+  }
+
+  .print-page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  /* Header */
+  .print-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+    border-bottom: 2px solid #241229;
+  }
+
+  .print-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .print-logo {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .print-brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .print-kicker {
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #9e2a66;
+    line-height: 1.1;
+  }
+
+  .print-title {
+    margin: 1px 0 0;
+    font-family: var(--font-display);
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: #241229;
+    line-height: 1.12;
+  }
+
+  .print-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    font-family: var(--font-mono);
+    font-size: 7.5pt;
+    font-weight: 500;
+    color: #4b4352;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* Diagrams */
+  .print-diagram-block {
+    display: block;
+    margin-bottom: 8px;
+    break-inside: avoid;
+  }
+
+  .print-diagram-block[hidden] {
+    display: none !important;
+  }
+
+  .print-diagram-stage {
+    display: block;
+    background: #faf6ee;
+    border: 1.25px solid #241229;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .print-diagram-stage svg {
+    display: block;
+    width: 100%;
+  }
+
+  .print-diagram-stage-a svg {
+    height: 3.7in;
+  }
+
+  .print-diagram-stage-b svg {
+    height: 3.1in;
+  }
+
+  .print-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    color: #4b4352;
+    padding: 0 2px;
+  }
+
+  .print-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Sections */
+  .print-section {
+    border: 1.25px solid #241229;
+    border-radius: 3px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+
+  .print-section[hidden] {
+    display: none !important;
+  }
+
+  .print-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid #d7cfc2;
+  }
+
+  .print-section-head h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #241229;
+  }
+
+  .print-section-tag {
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #5b5263;
+  }
+
+  /* Page 1: Core Measurements Grid */
+  .print-measures-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 14px;
+  }
+
+  .print-measure-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3.5px 0;
+    border-bottom: 1px dotted #d7cfc2;
+    font-size: 8.5pt;
+  }
+
+  .print-measure-label {
+    flex: 1 1 auto;
+    color: #2c2333;
+    min-width: 0;
+  }
+
+  .print-measure-label em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    color: #5b5263;
+  }
+
+  .print-measure-val {
+    font-family: var(--font-mono);
+    font-size: 9pt;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #1c1522;
+    white-space: nowrap;
+  }
+
+  .print-verify-bar {
+    margin-top: 7px;
+    padding: 5px 8px;
+    background: #f7f3eb;
+    border: 1px solid #d7cfc2;
+    border-left: 3px solid var(--check);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 8pt;
+  }
+
+  .print-verify-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .print-verify-label {
+    font-weight: 600;
+    color: #3a3142;
+  }
+
+  .print-verify-val {
+    font-family: var(--font-mono);
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--check);
+  }
+
+  .print-verify-meas {
+    font-family: var(--font-mono);
+    font-size: 7.8pt;
+    color: #4b4352;
+    padding-left: 6px;
+    border-left: 1px solid #cfc7b8;
+  }
+
+  .print-pill {
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 2px;
+    border: 1px solid transparent;
+  }
+
+  /* Page 1: 4x2 Fit Statistics Grid */
+  .print-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: #241229;
+    border: 1px solid #241229;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .print-stat-tile {
+    background: #ffffff;
+    padding: 7px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .print-stat-label {
+    font-family: var(--font-mono);
+    font-size: 6.4pt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #5b5263;
+  }
+
+  .print-stat-val {
+    font-family: var(--font-mono);
+    font-size: 10.5pt;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #1c1522;
+    line-height: 1.2;
+  }
+
+  .print-stat-note {
+    font-size: 6.8pt;
+    color: #5b5263;
+  }
+
+  /* Page 2: Transfer Table */
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.8pt;
+  }
+
+  .print-table th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 6.6pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    background: #241229;
+    padding: 4.5px 7px;
+  }
+
+  .print-table td {
+    padding: 4px 7px;
+    border-bottom: 1px solid #e1d9cb;
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+  }
+
+  .print-table tbody tr:nth-child(even) td {
+    background: #faf7f1;
+  }
+
+  .print-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .print-target-cell {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #1c1522;
+  }
+
+  .print-target-cell .target-note {
+    font-size: 6.2pt;
+    font-weight: 500;
+    color: #5b5263;
+    display: inline;
+    margin-left: 4px;
+  }
+
+  .print-mono {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .print-table .delta-cell {
+    font-size: 7.2pt;
+  }
+
+  .print-subbar {
+    margin-top: 5px;
+    padding: 4px 7px;
+    background: #f7f3eb;
+    border-left: 3px solid #9e2a66;
+    font-family: var(--font-mono);
+    font-size: 7pt;
+    color: #3a3142;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .print-subbar[hidden] {
+    display: none !important;
+  }
+
+  /* Page 2: Adjustments & Stem Options */
+  .print-adj-section {
+    background: #fcfaf5;
+  }
+
+  .print-adj-summary {
+    margin: 0 0 6px;
+    font-size: 8.3pt;
+    font-weight: 600;
+    color: #1c1522;
+    line-height: 1.3;
+  }
+
+  .print-adj-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .print-adj-grid .adj-item {
+    padding: 5px 7px;
+    border: 1px solid #241229;
+    border-radius: 2px;
+    gap: 1px;
+    background: #ffffff;
+  }
+
+  .print-adj-grid .adj-item.adj-saddle {
+    border-top: 3px solid var(--saddle);
+  }
+
+  .print-adj-grid .adj-item.adj-lever {
+    border-top: 3px solid var(--lever);
+  }
+
+  .print-adj-grid .adj-title {
+    font-size: 6.2pt;
+  }
+
+  .print-adj-grid .adj-action {
+    font-size: 8.2pt;
+  }
+
+  .print-adj-grid .adj-sub {
+    font-size: 6.3pt;
+  }
+
+  .print-rail-note {
+    margin: 6px 0 0;
+    padding: 4.5px 7px;
+    background: #ffffff;
+    border: 1px solid #d7cfc2;
+    border-left: 3px solid var(--saddle);
+    font-size: 7.2pt;
+    line-height: 1.32;
+    color: #2c2333;
+  }
+
+  .print-rail-note[hidden] {
+    display: none !important;
+  }
+
+  .print-stem-wrap {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed #cfc7b8;
+  }
+
+  .print-stem-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .print-stem-head strong {
+    font-family: var(--font-display);
+    font-size: 8.8pt;
+    color: #241229;
+  }
+
+  .print-stem-head span {
+    font-family: var(--font-mono);
+    font-size: 6.6pt;
+    color: #5b5263;
+  }
+
+  .print-stem-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .print-stem-grid .stem-card {
+    padding: 6px 7px;
+    gap: 2px;
+    border: 1px solid #c6beb0;
+    border-radius: 2px;
+    box-shadow: none;
+  }
+
+  .print-stem-grid .stem-card.best {
+    border: 1.25px solid #146c5c;
+    background: #eef8f5;
+    box-shadow: none;
+  }
+
+  .print-stem-grid .stem-tag {
+    font-size: 6pt;
+    padding: 1px 5px;
+  }
+
+  .print-stem-grid .stem-err {
+    font-size: 6.2pt;
+  }
+
+  .print-stem-grid .stem-headline {
+    font-size: 7.6pt;
+    line-height: 1.22;
+  }
+
+  .print-stem-grid .stem-detail {
+    font-size: 6.8pt;
+    line-height: 1.25;
+  }
+
+  .print-stem-grid .stem-warn {
+    font-size: 6.4pt;
+    line-height: 1.2;
+  }
+
+  .print-partial-note {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border: 1px dashed #9a9186;
+    border-radius: 3px;
+    font-size: 8.2pt;
+    color: #4b4352;
+    background: #faf7f1;
+  }
+
+  .print-partial-note[hidden] {
+    display: none !important;
+  }
+
+  /* Footer */
+  .print-footer {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px solid #d7cfc2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 6.8pt;
+    color: #5b5263;
   }
 }
