@@ -544,11 +544,50 @@ a.brand:hover .brand-mark {
   color: #f698c8;
 }
 
+.blueprint-toggles {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.bp-chip {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 253, 248, 0.28);
+  background: transparent;
+  color: rgba(255, 253, 248, 0.78);
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.bp-chip:hover {
+  color: #fffdf8;
+  border-color: rgba(255, 253, 248, 0.6);
+}
+
+.bp-chip.active {
+  background: var(--pink);
+  border-color: var(--pink);
+  color: #ffffff;
+}
+
 .blueprint-svg {
   display: block;
   width: 100%;
   height: auto;
   margin: auto 0;
+}
+
+.blueprint-legend {
+  margin-top: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 0.7rem;
 }
 
 .workflow-strip {

@@ -71,135 +71,27 @@
             </div>
             <div>
               <dt>Storage</dt>
-              <dd>100% local + JSON</dd>
+              <dd>In Browser or JSON Download &ndash; No Login, No Cloud</dd>
             </div>
           </dl>
         </div>
 
-        <!-- Custom Drafting Blueprint Diagram -->
-        <figure class="blueprint-frame" aria-label="Technical drafting schematic showing the 5 SugarMag measurements">
+        <!-- Live Bike Fit Graphic (shared with Fit Calculator) -->
+        <figure class="blueprint-frame" aria-label="Scaled side-profile bike fit graphic showing measurements 1 through 5">
           <div class="blueprint-bar">
-            <span>DWG // SM-01</span>
-            <span>5-MEASUREMENT SCHEMATIC</span>
+            <span>DWG // SM-01 &middot; SAMPLE FIT</span>
+            <div class="blueprint-toggles" role="group" aria-label="Diagram labels">
+              <button type="button" class="bp-chip active" data-home-mode="inputs">5 Inputs</button>
+              <button type="button" class="bp-chip" data-home-mode="coords">Fit X/Y</button>
+            </div>
           </div>
-          <svg class="blueprint-svg" viewBox="0 0 520 335" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Side-profile bicycle drafting diagram illustrating measurements 1 through 5 relative to the bottom bracket and floor">
-            <defs>
-              <pattern id="homeGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e4dccb" stroke-width="0.75"/>
-              </pattern>
-            </defs>
-            <rect width="520" height="335" fill="#faf6ee"/>
-            <rect width="520" height="335" fill="url(#homeGrid)"/>
-
-            <!-- Registration crop marks -->
-            <g stroke="#241229" stroke-width="1" opacity="0.35">
-              <path d="M12 22V12H22M498 12H508V22M12 313V323H22M498 323H508V313" fill="none"/>
-            </g>
-
-            <!-- Floor line -->
-            <line x1="22" y1="278" x2="498" y2="278" stroke="#241229" stroke-width="1.6"/>
-            <text x="26" y="294" fill="#6f6275" font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="600" letter-spacing="0.08em">HARD LEVEL FLOOR (Y = 0)</text>
-
-            <!-- BB axes -->
-            <line x1="220" y1="26" x2="220" y2="278" stroke="#241229" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.3"/>
-            <line x1="36" y1="214" x2="486" y2="214" stroke="#241229" stroke-width="0.9" stroke-dasharray="4 4" opacity="0.25"/>
-
-            <!-- Minimalist drafting wheels -->
-            <g fill="none" stroke="#241229" opacity="0.24">
-              <circle cx="116" cy="196" r="81" stroke-width="5"/>
-              <circle cx="116" cy="196" r="71" stroke-width="1"/>
-              <circle cx="116" cy="196" r="8" stroke-width="1.5"/>
-              <circle cx="386" cy="196" r="81" stroke-width="5"/>
-              <circle cx="386" cy="196" r="71" stroke-width="1"/>
-              <circle cx="386" cy="196" r="8" stroke-width="1.5"/>
-            </g>
-
-            <!-- Stylized SugarMag pink frame silhouette -->
-            <g stroke-linecap="round" stroke-linejoin="round">
-              <!-- Chainstay / seatstay -->
-              <line x1="116" y1="196" x2="220" y2="214" stroke="#cf2e7e" stroke-width="4.2"/>
-              <line x1="116" y1="196" x2="188" y2="122" stroke="#cf2e7e" stroke-width="2.6"/>
-              <!-- Main triangle -->
-              <line x1="220" y1="214" x2="177" y2="92" stroke="#cf2e7e" stroke-width="5.2"/>
-              <line x1="220" y1="214" x2="338" y2="118" stroke="#cf2e7e" stroke-width="6.2"/>
-              <!-- Plum downtube accent band -->
-              <line x1="291" y1="156" x2="310" y2="141" stroke="#3c1444" stroke-width="6.8"/>
-              <line x1="184" y1="108" x2="331" y2="96" stroke="#cf2e7e" stroke-width="4.4"/>
-              <!-- Head tube & fork -->
-              <line x1="329" y1="88" x2="342" y2="126" stroke="#cf2e7e" stroke-width="6.6"/>
-              <line x1="342" y1="126" x2="386" y2="196" stroke="#cf2e7e" stroke-width="4.6"/>
-              <!-- Seatpost & saddle -->
-              <line x1="177" y1="92" x2="164" y2="58" stroke="#241229" stroke-width="3.6"/>
-              <path d="M134 55 Q164 59 196 57" stroke="#241229" stroke-width="4.5" fill="none"/>
-              <!-- Stem & drop bars -->
-              <line x1="327" y1="82" x2="357" y2="75" stroke="#241229" stroke-width="4"/>
-              <path d="M357 75 C374 75 381 79 381 92 C381 107 371 114 353 114" stroke="#241229" stroke-width="3.8" fill="none"/>
-              <path d="M373 75 L381 63 L386 79" stroke="#241229" stroke-width="4" fill="none"/>
-            </g>
-
-            <!-- Measurement Vectors -->
-            <!-- Check: BB to Lever -->
-            <line x1="220" y1="214" x2="379" y2="75" stroke="#4a3fc4" stroke-width="1.6" stroke-dasharray="5 4"/>
-            <!-- 1: Saddle to Crank -->
-            <line x1="220" y1="214" x2="164" y2="57" stroke="#c84718" stroke-width="2.4"/>
-            <!-- 4: Saddle to Levers -->
-            <line x1="164" y1="57" x2="379" y2="75" stroke="#146c5c" stroke-width="2.4"/>
-            <!-- 2: Crank to Ground -->
-            <line x1="220" y1="214" x2="220" y2="278" stroke="#241229" stroke-width="1.6" stroke-dasharray="3 2"/>
-            <!-- 3: Saddle to Ground -->
-            <line x1="164" y1="57" x2="164" y2="278" stroke="#c84718" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.8"/>
-            <!-- 5: Levers to Ground -->
-            <line x1="379" y1="75" x2="379" y2="278" stroke="#146c5c" stroke-width="1.3" stroke-dasharray="3 3" opacity="0.8"/>
-
-            <!-- Contact Point Pins -->
-            <circle cx="220" cy="214" r="5.5" fill="#241229" stroke="#faf6ee" stroke-width="2"/>
-            <circle cx="164" cy="57" r="5.5" fill="#c84718" stroke="#faf6ee" stroke-width="2"/>
-            <circle cx="379" cy="75" r="5.5" fill="#146c5c" stroke="#faf6ee" stroke-width="2"/>
-
-            <!-- Numbered Callout Chips -->
-            <!-- 1 -->
-            <g transform="translate(186 132)">
-              <circle r="10.5" fill="#faf6ee" stroke="#c84718" stroke-width="1.8"/>
-              <text y="3.5" text-anchor="middle" fill="#c84718" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">1</text>
-            </g>
-            <!-- 2 -->
-            <g transform="translate(238 247)">
-              <circle r="10.5" fill="#faf6ee" stroke="#241229" stroke-width="1.8"/>
-              <text y="3.5" text-anchor="middle" fill="#241229" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">2</text>
-            </g>
-            <!-- 3 -->
-            <g transform="translate(145 180)">
-              <circle r="10.5" fill="#faf6ee" stroke="#c84718" stroke-width="1.8"/>
-              <text y="3.5" text-anchor="middle" fill="#c84718" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">3</text>
-            </g>
-            <!-- 4 -->
-            <g transform="translate(274 52)">
-              <circle r="10.5" fill="#faf6ee" stroke="#146c5c" stroke-width="1.8"/>
-              <text y="3.5" text-anchor="middle" fill="#146c5c" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">4</text>
-            </g>
-            <!-- 5 -->
-            <g transform="translate(400 176)">
-              <circle r="10.5" fill="#faf6ee" stroke="#146c5c" stroke-width="1.8"/>
-              <text y="3.5" text-anchor="middle" fill="#146c5c" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="700">5</text>
-            </g>
-
-            <!-- Annotations -->
-            <text x="164" y="38" text-anchor="middle" fill="#c84718" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">80 MM BRP</text>
-            <text x="383" y="54" text-anchor="middle" fill="#146c5c" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">LEVERS (W)</text>
-            <text x="232" y="218" fill="#241229" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">BB (0,0)</text>
-            <g transform="translate(296 156)">
-              <rect x="-28" y="-9" width="56" height="17" rx="2" fill="#faf6ee" stroke="#4a3fc4" stroke-width="1"/>
-              <text y="2.5" text-anchor="middle" fill="#4a3fc4" font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="700">2D CHECK</text>
-            </g>
-
-            <!-- Title Block -->
-            <g transform="translate(340 295)">
-              <rect width="164" height="30" fill="#faf6ee" stroke="#241229" stroke-width="1"/>
-              <line x1="0" y1="15" x2="164" y2="15" stroke="#241229" stroke-width="0.8"/>
-              <text x="6" y="10.5" fill="#241229" font-family="'IBM Plex Mono', monospace" font-size="7.5" font-weight="700">SUGARMAG FIT SYSTEM</text>
-              <text x="6" y="25" fill="#6f6275" font-family="'IBM Plex Mono', monospace" font-size="7.2">ORIGIN: BB // UNITS: MM·CM·IN</text>
-            </g>
-          </svg>
+          <svg id="homeDiagram" class="blueprint-svg" viewBox="0 0 760 415" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaled side-profile bicycle fit diagram illustrating measurements 1 through 5 relative to the bottom bracket and floor"></svg>
+          <div class="diagram-legend blueprint-legend">
+            <span><i class="dot dot-saddle"></i> Saddle (80 mm)</span>
+            <span><i class="dot dot-crank"></i> Crank (BB)</span>
+            <span><i class="dot dot-lever"></i> Levers</span>
+            <span><i class="line-swatch line-check"></i> Crank-to-lever check</span>
+          </div>
         </figure>
       </div>
 
@@ -259,7 +151,7 @@
             <li><strong>Hard, level floor:</strong> Measure on concrete, tile, or wood—carpet compresses unevenly by several millimeters.</li>
             <li><strong>Riding tire pressure:</strong> Inflate both tires before taking any height-to-ground readings.</li>
             <li><strong>Vertical &amp; dead straight:</strong> Hold the bike upright with the handlebars squared straight ahead.</li>
-            <li><strong>80 mm saddle point:</strong> Slide your 80 mm saddle gauge forward from the tail until it sits snugly. Use that single spot for all three saddle readings so different saddle nose lengths never skew your fit.</li>
+            <li><strong>80 mm saddle point:</strong> Slide your 80 mm saddle gauge back from the nose until it sits snugly at the 80 mm width point. Use that single spot for all three saddle readings so different saddle shapes never skew your fit.</li>
           </ol>
         </aside>
 
@@ -327,6 +219,40 @@
                 <span class="ledger-code">barW</span>
               </div>
               <p>Center-to-center width between the left and right lever points. Needed only when measuring <strong>#4 diagonally</strong>; removes lateral 3D distortion between narrow road bars and flared gravel bars.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row ledger-row-optional">
+            <span class="field-num accent-crank">C</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Crank length <span class="opt-tag">OPTIONAL</span></h3>
+                <span class="ledger-code">crank</span>
+              </div>
+              <p>
+                Center-to-center length from the <strong>crank spindle (BB center)</strong> to the <strong>pedal axle</strong>
+                in millimeters (when entered on both bikes, the calculator can automatically adapt target seat height).
+                You rarely need a tape measure—check the <strong>inside (back) of the crank arm</strong> first:
+                <strong>Shimano</strong> stamps or laser-etches it near the pedal hole beside the model code (e.g. <em>172.5</em>),
+                and <strong>SRAM</strong> prints it on the back of the arm right around the pedal bore or metal pedal insert.
+              </p>
+            </div>
+          </article>
+
+          <article class="ledger-row ledger-row-optional">
+            <span class="field-num accent-check">M</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Measurement check <span class="opt-tag">OPTIONAL</span></h3>
+                <span class="ledger-code">dCL</span>
+              </div>
+              <p>
+                With the bike vertical and handlebars squared <strong>dead straight</strong>, measure the straight
+                <strong>2D side-plane distance</strong> from the <strong>outside of the crank spindle</strong> to the
+                <strong>inside of the lever hood</strong> (parallel to the bike's centerline). Compare against the
+                calculator's predicted value to verify your 5 readings before transferring the fit (see
+                <a href="#cross-check">2D Cross-Check</a> below).
+              </p>
             </div>
           </article>
         </div>
@@ -592,5 +518,61 @@
       </div>
     </div>
   </footer>
+  <script src="diagram.js"></script>
+  <script>
+    (() => {
+      const svg = document.getElementById('homeDiagram');
+      if (!svg || !window.SugarMagDiagram) return;
+
+      // Sample bike matching fit.html's Road Bike sample (mm)
+      const dCS = 711, hC = 270, hS = 955, dSL = 698, hL = 890, barW = 400;
+      const saddleY = hS - hC;
+      const setback = Math.sqrt(Math.max(0, dCS * dCS - saddleY * saddleY));
+      const saddleX = -setback;
+      const drop = hS - hL;
+      const saddleToLeverX = Math.sqrt(Math.max(0, dSL * dSL - drop * drop - (barW / 2) * (barW / 2)));
+      const leverX = saddleX + saddleToLeverX;
+      const leverY = hL - hC;
+      const crankToLever = Math.hypot(leverX, leverY);
+
+      const sampleFit = {
+        complete: true,
+        valid: true,
+        dCS, hC, hS, dSL, hL, barW,
+        saddleX, saddleY, setback,
+        leverX, leverY, crankToLever,
+      };
+
+      const formatCm = (mm) => {
+        const v = Number((mm / 10).toFixed(1));
+        return `${v.toFixed(1).replace(/\.0+$/, '')} cm`;
+      };
+
+      let mode = 'inputs';
+      const draw = () => {
+        window.SugarMagDiagram.render({
+          svg,
+          fitA: sampleFit,
+          fitB: null,
+          advice: null,
+          mode,
+          headAngle: 72.5,
+          formatLen: formatCm,
+        });
+      };
+
+      document.querySelectorAll('[data-home-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.homeMode;
+          document.querySelectorAll('[data-home-mode]').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          draw();
+        });
+      });
+
+      draw();
+    })();
+  </script>
 </body>
 </html>
