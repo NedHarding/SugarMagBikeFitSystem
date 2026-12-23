@@ -51,6 +51,7 @@
             </svg>
           </button>
           <div class="menu-dropdown" id="headerMenu" role="menu" hidden>
+            <button type="button" class="menu-item" id="shareFitMenuBtn" role="menuitem">Share Fit</button>
             <button type="button" class="menu-item" id="bookmarkQrMenuBtn" role="menuitem">Bookmark &amp; QR Code</button>
             <button type="button" class="menu-item" id="mobileModeMenuBtn" role="menuitem">Switch to Mobile Mode</button>
             <div class="menu-divider" role="separator"></div>
@@ -129,6 +130,7 @@
                   title="Save Existing Bike (A)"
                 >Save &#9662;</button>
                 <div class="menu-dropdown" id="saveBikeAMenu" role="menu" hidden>
+                  <button type="button" class="menu-item" data-save-share="A" role="menuitem">Share Fit</button>
                   <button type="button" class="menu-item" data-save-bookmark="A" role="menuitem">Bookmark / QR Code</button>
                   <button type="button" class="menu-item" data-save-browser="A" role="menuitem">Save to Browser</button>
                   <button type="button" class="menu-item" data-save-json="A" role="menuitem">Save to JSON</button>
@@ -436,7 +438,7 @@
           </div>
 
           <div class="mobile-step-actions mobile-step-actions-split no-print">
-            <button type="button" class="btn mobile-step-btn" id="mobileGoABtn">&larr; Edit Bike A</button>
+            <button type="button" class="btn mobile-step-btn" id="mobileShareFitBtn">Share Fit</button>
             <button type="button" class="btn btn-primary mobile-step-btn" id="mobileGoBBtn">Compare New Bike &rarr;</button>
           </div>
         </div>
@@ -490,6 +492,7 @@
               title="Save New Bike (B)"
             >Save &#9662;</button>
             <div class="menu-dropdown" id="saveBikeBMenu" role="menu" hidden>
+              <button type="button" class="menu-item" data-save-share="B" role="menuitem">Share Fit</button>
               <button type="button" class="menu-item" data-save-bookmark="B" role="menuitem">Bookmark / QR Code</button>
               <button type="button" class="menu-item" data-save-browser="B" role="menuitem">Save to Browser</button>
               <button type="button" class="menu-item" data-save-json="B" role="menuitem">Save to JSON</button>
@@ -745,7 +748,7 @@
       </div>
 
       <div class="mobile-step-actions mobile-step-actions-split no-print">
-        <button type="button" class="btn mobile-step-btn" id="mobileGoFitFromBBtn">&larr; Comparison Chart</button>
+        <button type="button" class="btn mobile-step-btn" id="mobileShareFromBBtn">Share Fit</button>
         <button type="button" class="btn btn-primary mobile-step-btn" id="mobilePrintFromBBtn">Print Fit Sheet</button>
       </div>
       </div>

@@ -1991,6 +1991,61 @@
     return DEFAULT_PAGE_TITLE;
   }
 
+  function buildSharePayload(includeB) {
+    const withB = Boolean(includeB && showComparison && hasBikeBData(state));
+    const hash = encodeFitHash(withB);
+    const url = hash ? `${PUBLIC_FIT_URL}${hash}` : PUBLIC_FIT_URL;
+    const nameA = (state.bikeAName || '').trim();
+    const nameB = (state.bikeBName || '').trim();
+    let label = '';
+    if (withB) {
+      label = `${nameB || 'New Bike'} vs ${nameA || 'Existing Bike'}`;
+    } else if (nameA) {
+      label = nameA;
+    }
+    const text = label ? `SugarMag bike fit - ${label}` : 'SugarMag bike fit';
+    return { title: text, text, url };
+  }
+
+  async function shareFitLink(includeB, opts = {}) {
+    const payload = buildSharePayload(includeB);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: payload.title, text: payload.text, url: payload.url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // Fall through to copy/modal if native share fails
+      }
+    }
+
+    const shareText = `${payload.text}\n${payload.url}`;
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(shareText);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (copied) {
+      if (opts.button) {
+        const prev = opts.button.textContent;
+        opts.button.textContent = 'Copied Link!';
+        setTimeout(() => {
+          opts.button.textContent = prev;
+        }, 1800);
+      } else {
+        showBikeStatus(includeB ? 'B' : 'A', `Copied: ${payload.text}`, 'ok');
+      }
+      return;
+    }
+
+    openShareModal(includeB ? 'AB' : 'A');
+  }
+
   function applyUrlAndTitle(includeB) {
     document.title = buildBookmarkTitle(includeB);
     const hash = encodeFitHash(includeB);
@@ -2310,6 +2365,13 @@
     for (const menu of [saveAMenu, saveBMenu]) {
       if (!menu) continue;
       menu.addEventListener('click', (e) => {
+        const shareBtn = e.target.closest('button[data-save-share]');
+        if (shareBtn) {
+          const slot = shareBtn.dataset.saveShare;
+          closeAllMenus();
+          shareFitLink(slot === 'B');
+          return;
+        }
         const bookmarkBtn = e.target.closest('button[data-save-bookmark]');
         if (bookmarkBtn) {
           const slot = bookmarkBtn.dataset.saveBookmark;
@@ -2383,6 +2445,13 @@
     });
 
     // Bookmark & QR modal events
+    const shareFitMenuBtn = el('shareFitMenuBtn');
+    if (shareFitMenuBtn) {
+      shareFitMenuBtn.addEventListener('click', () => {
+        shareFitLink(Boolean(showComparison && hasBikeBData(state)));
+      });
+    }
+
     const bookmarkQrBtn = el('bookmarkQrMenuBtn');
     if (bookmarkQrBtn) {
       bookmarkQrBtn.addEventListener('click', () => openShareModal());
@@ -2442,15 +2511,9 @@
 
     const shareNativeBtn = el('shareNativeBtn');
     if (shareNativeBtn) {
-      shareNativeBtn.addEventListener('click', async () => {
-        const url = el('shareUrlInput') ? el('shareUrlInput').value : PUBLIC_FIT_URL;
-        const title = el('shareBookmarkTitle') ? el('shareBookmarkTitle').textContent : DEFAULT_PAGE_TITLE;
-        if (typeof navigator.share !== 'function') return;
-        try {
-          await navigator.share({ title, url });
-        } catch {
-          // User cancelled share sheet
-        }
+      shareNativeBtn.addEventListener('click', () => {
+        const includeB = Boolean(showComparison && hasBikeBData(state) && shareScope === 'AB');
+        shareFitLink(includeB, { button: shareNativeBtn });
       });
     }
 
@@ -2547,8 +2610,12 @@
     const goFitBtn = el('mobileGoFitBtn');
     if (goFitBtn) goFitBtn.addEventListener('click', () => setMobileTab('fit'));
 
-    const goABtn = el('mobileGoABtn');
-    if (goABtn) goABtn.addEventListener('click', () => setMobileTab('bikeA'));
+    const mobileShareFitBtn = el('mobileShareFitBtn');
+    if (mobileShareFitBtn) {
+      mobileShareFitBtn.addEventListener('click', () => {
+        shareFitLink(Boolean(showComparison && hasBikeBData(state)), { button: mobileShareFitBtn });
+      });
+    }
 
     const goBBtn = el('mobileGoBBtn');
     if (goBBtn) {
@@ -2571,8 +2638,12 @@
       });
     }
 
-    const goFitFromBBtn = el('mobileGoFitFromBBtn');
-    if (goFitFromBBtn) goFitFromBBtn.addEventListener('click', () => setMobileTab('fit'));
+    const mobileShareFromBBtn = el('mobileShareFromBBtn');
+    if (mobileShareFromBBtn) {
+      mobileShareFromBBtn.addEventListener('click', () => {
+        shareFitLink(true, { button: mobileShareFromBBtn });
+      });
+    }
 
     const printFromBBtn = el('mobilePrintFromBBtn');
     if (printFromBBtn) {
