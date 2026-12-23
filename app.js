@@ -1283,8 +1283,20 @@
     el('printBikeAName').textContent = nameA;
     const metaAParts = [`Units: ${currentUnit.toUpperCase()}`, dateStr];
     if (state.crankLenA && state.crankLenA > 0) metaAParts.unshift(`Cranks: ${state.crankLenA} mm`);
+    metaAParts.push('Scan to open fit →');
     el('printMetaA').innerHTML = metaAParts.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
     el('printPageNum1').textContent = hasNewBike ? 'Page 1 of 2' : 'Page 1 of 1';
+
+    const printQrA = el('printQrA');
+    if (printQrA && window.SugarMagQR) {
+      try {
+        const hashA = encodeFitHash(false);
+        const urlA = hashA ? `${PUBLIC_FIT_URL}${hashA}` : PUBLIC_FIT_URL;
+        printQrA.innerHTML = window.SugarMagQR.renderSvg(urlA, { fg: '#241229', bg: '#ffffff', quiet: 2 }).svg;
+      } catch {
+        printQrA.innerHTML = '';
+      }
+    }
 
     // Pure current bike diagram on Page 1
     window.SugarMagDiagram.render({
@@ -1386,9 +1398,11 @@
 
     // ---------- Page 2: New Bike Comparison (ONLY if there is a new bike) ----------
     const page2 = el('printPage2');
+    const printQrB = el('printQrB');
     if (!hasNewBike) {
       page2.hidden = true;
       el('printDiagramB').innerHTML = '';
+      if (printQrB) printQrB.innerHTML = '';
       return;
     }
 
@@ -1408,7 +1422,18 @@
     const curStemL = state.b_stemLen && state.b_stemLen > 0 ? state.b_stemLen : 100;
     const curStemA = state.b_stemAngle !== null && !Number.isNaN(state.b_stemAngle) ? state.b_stemAngle : -6;
     metaBParts.push(`Stem: ${curStemL} mm (${formatAngle(curStemA)}) · HT ${headAngle}°`);
+    metaBParts.push('Scan to open comparison →');
     el('printMetaB').innerHTML = metaBParts.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
+
+    if (printQrB && window.SugarMagQR) {
+      try {
+        const hashB = encodeFitHash(true);
+        const urlB = hashB ? `${PUBLIC_FIT_URL}${hashB}` : PUBLIC_FIT_URL;
+        printQrB.innerHTML = window.SugarMagQR.renderSvg(urlB, { fg: '#241229', bg: '#ffffff', quiet: 2 }).svg;
+      } catch {
+        printQrB.innerHTML = '';
+      }
+    }
 
     const methodTagB = state.diagonalB
       ? (effBarWB > 0 ? `${nameB}: Diagonal (${formatLen(effBarWB)} bars)` : `${nameB}: Diagonal`)

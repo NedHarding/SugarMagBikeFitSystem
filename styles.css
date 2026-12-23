@@ -3757,17 +3757,46 @@ body.mobile-mode .share-url-input {
     line-height: 1.12;
   }
 
+  .print-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
   .print-meta {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 1px;
     font-family: var(--font-mono);
-    font-size: 7.5pt;
+    font-size: 7.3pt;
     font-weight: 500;
     color: #4b4352;
     text-align: right;
     white-space: nowrap;
+  }
+
+  .print-meta span:last-child {
+    color: #9e2a66;
+    font-weight: 700;
+  }
+
+  .print-qr-box {
+    width: 0.72in;
+    height: 0.72in;
+    padding: 2px;
+    background: #ffffff;
+    border: 1.25px solid #241229;
+    border-radius: 2px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .print-qr-box svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   /* Diagrams */
@@ -3795,11 +3824,11 @@ body.mobile-mode .share-url-input {
   }
 
   .print-diagram-stage-a svg {
-    height: 3.7in;
+    height: 3.6in;
   }
 
   .print-diagram-stage-b svg {
-    height: 3.1in;
+    height: 2.9in;
   }
 
   .print-legend {
