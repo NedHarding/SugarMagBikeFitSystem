@@ -51,6 +51,7 @@
             </svg>
           </button>
           <div class="menu-dropdown" id="headerMenu" role="menu" hidden>
+            <button type="button" class="menu-item" id="bookmarkQrMenuBtn" role="menuitem">Bookmark &amp; QR Code</button>
             <button type="button" class="menu-item" id="mobileModeMenuBtn" role="menuitem">Switch to Mobile Mode</button>
             <div class="menu-divider" role="separator"></div>
             <button type="button" class="menu-item" id="loadSampleBtn" role="menuitem">Load Sample</button>
@@ -128,6 +129,7 @@
                   title="Save Existing Bike (A)"
                 >Save &#9662;</button>
                 <div class="menu-dropdown" id="saveBikeAMenu" role="menu" hidden>
+                  <button type="button" class="menu-item" data-save-bookmark="A" role="menuitem">Bookmark / QR Code</button>
                   <button type="button" class="menu-item" data-save-browser="A" role="menuitem">Save to Browser</button>
                   <button type="button" class="menu-item" data-save-json="A" role="menuitem">Save to JSON</button>
                 </div>
@@ -488,6 +490,7 @@
               title="Save New Bike (B)"
             >Save &#9662;</button>
             <div class="menu-dropdown" id="saveBikeBMenu" role="menu" hidden>
+              <button type="button" class="menu-item" data-save-bookmark="B" role="menuitem">Bookmark / QR Code</button>
               <button type="button" class="menu-item" data-save-browser="B" role="menuitem">Save to Browser</button>
               <button type="button" class="menu-item" data-save-json="B" role="menuitem">Save to JSON</button>
             </div>
@@ -792,6 +795,46 @@
     </div>
   </footer>
 
+  <!-- Bookmark & QR Code Modal -->
+  <div class="share-modal-backdrop no-print" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle" hidden>
+    <div class="share-modal">
+      <div class="share-modal-head">
+        <div>
+          <span class="share-kicker">Sync via Bookmark or Phone Camera</span>
+          <h2 id="shareModalTitle">Bookmark &amp; QR Code</h2>
+        </div>
+        <button type="button" class="btn btn-icon share-close-btn" id="shareModalCloseBtn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="share-scope-wrap" id="shareScopeWrap" hidden>
+        <div class="mode-toggle share-scope-toggle" role="group" aria-label="Included bike data">
+          <button type="button" class="mode-btn active" data-share-scope="A" aria-pressed="true" id="shareScopeBtnA">Existing Bike Only</button>
+          <button type="button" class="mode-btn" data-share-scope="AB" aria-pressed="false" id="shareScopeBtnAB">Full Comparison (A + B)</button>
+        </div>
+      </div>
+
+      <div class="share-qr-card">
+        <div class="share-qr-stage" id="shareQrBox" aria-live="polite"></div>
+        <p class="share-qr-caption">Point your phone camera here to open this fit on <strong>sugarmagbike.com</strong></p>
+      </div>
+
+      <div class="share-bookmark-box">
+        <div class="share-bookmark-title-row">
+          <span class="share-bookmark-label">Bookmark name</span>
+          <strong class="share-bookmark-name" id="shareBookmarkTitle">SugarMag Fit</strong>
+        </div>
+        <p class="share-bookmark-tip" id="shareBookmarkTip"></p>
+      </div>
+
+      <div class="share-url-row">
+        <input type="text" class="share-url-input" id="shareUrlInput" readonly aria-label="Shareable bike fit URL">
+        <button type="button" class="btn btn-primary btn-sm" id="shareCopyBtn">Copy Link</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="shareNativeBtn" hidden>Share&hellip;</button>
+      </div>
+      <div class="share-copy-status" id="shareCopyStatus" aria-live="polite" hidden></div>
+    </div>
+  </div>
+
   <!-- Dedicated Print Sheet: Page 1 = Current Bike Fit, Page 2 = New Bike (only if present) -->
   <section id="printSheet" class="print-sheet" aria-hidden="true">
     <div class="print-page" id="printPage1">
@@ -911,6 +954,7 @@
     </div>
   </section>
 
+  <script src="qr.js"></script>
   <script src="diagram.js"></script>
   <script src="app.js"></script>
 </body>
