@@ -345,6 +345,17 @@
             <div id="verifyStatus" class="verify-status" aria-live="polite" hidden></div>
           </div>
 
+          <div class="setup-notes-block" id="notesSectionA">
+            <div class="setup-notes-header">
+              <div class="setup-notes-title">
+                <h3>Setup Notes</h3>
+                <span class="setup-notes-hint">Shock pressure, saddle angle, tire PSI&hellip;</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm no-print" id="addNoteABtn">+ Add</button>
+            </div>
+            <div class="setup-notes-list" id="notesListA"></div>
+          </div>
+
           <div class="mobile-step-actions no-print">
             <button type="button" class="btn btn-primary mobile-step-btn" id="mobileGoFitBtn">View Fit &amp; Chart &rarr;</button>
           </div>
@@ -727,6 +738,17 @@
         </div>
       </div>
 
+      <div class="setup-notes-block setup-notes-block-b" id="notesSectionB">
+        <div class="setup-notes-header">
+          <div class="setup-notes-title">
+            <h3>New Bike Setup Notes</h3>
+            <span class="setup-notes-hint">Shock pressure, saddle angle, tire PSI&hellip;</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm no-print" id="addNoteBBtn">+ Add</button>
+        </div>
+        <div class="setup-notes-list" id="notesListB"></div>
+      </div>
+
       <div id="bikeBValidation" class="alert alert-error" role="alert" hidden></div>
 
       <!-- Plain-English Recommendations -->
@@ -884,6 +906,13 @@
         <div class="print-stats-grid" id="printStatsA"></div>
       </div>
 
+      <div class="print-section print-notes-section" id="printNotesAWrap" hidden>
+        <div class="print-section-head">
+          <h2>Setup Notes</h2>
+        </div>
+        <div class="print-notes-grid" id="printNotesAGrid"></div>
+      </div>
+
       <footer class="print-footer">
         <span>All saddle measurements taken to the 80 mm saddle width point &middot; SugarMag Bike Fit System</span>
         <span id="printPageNum1">Page 1 of 1</span>
@@ -956,6 +985,13 @@
 
       <div class="print-partial-note" id="printPartialBNote" hidden></div>
 
+      <div class="print-section print-notes-section" id="printNotesBWrap" hidden>
+        <div class="print-section-head">
+          <h2 id="printNotesBTitle">New Bike Setup Notes</h2>
+        </div>
+        <div class="print-notes-grid" id="printNotesBGrid"></div>
+      </div>
+
       <footer class="print-footer">
         <span>Targets aligned at crank center (BB) &middot; SugarMag Bike Fit System</span>
         <span>Page 2 of 2</span>
@@ -963,6 +999,10 @@
     </div>
   </section>
 
+  <datalist id="noteKeySuggestions"></datalist>
+
+  <script src="fit-tables.js"></script>
+  <script src="fit-codec.js"></script>
   <script src="qr.js"></script>
   <script src="diagram.js"></script>
   <script src="app.js"></script>

@@ -70,9 +70,26 @@
   let hashSyncTimer = null;
   let state = createEmptyState();
 
+  function normalizeNotes(arr) {
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => ({
+        k: typeof item.k === 'string' ? item.k : '',
+        v: typeof item.v === 'string' ? item.v : '',
+      }));
+  }
+
+  function getNonEmptyNotes(arr) {
+    return normalizeNotes(arr)
+      .map((n) => ({ k: n.k.trim(), v: n.v.trim() }))
+      .filter((n) => n.k !== '' || n.v !== '');
+  }
+
   function hasBikeBData(st) {
     if (!st) return false;
     if (typeof st.bikeBName === 'string' && st.bikeBName.trim() !== '') return true;
+    if (getNonEmptyNotes(st.notesB).length > 0) return true;
     return BIKE_B_IDS.some((id) => st[id] !== null && st[id] !== undefined);
   }
 
@@ -130,6 +147,8 @@
       crankLenA: null,
       b_crankLen: null,
       crankAdapt: 1,
+      notesA: [],
+      notesB: [],
     };
   }
 
@@ -919,6 +938,7 @@
         a_stemLen: state.a_stemLen,
         a_stemAngle: state.a_stemAngle,
         a_headAngle: state.a_headAngle,
+        notesA: getNonEmptyNotes(state.notesA),
       };
     }
     return {
@@ -935,6 +955,7 @@
       a_stemLen: state.b_stemLen,
       a_stemAngle: state.b_stemAngle,
       a_headAngle: state.b_headAngle,
+      notesA: getNonEmptyNotes(state.notesB),
     };
   }
 
@@ -1049,6 +1070,7 @@
       if (toNum(src.a_stemLen) !== null) state.a_stemLen = toNum(src.a_stemLen);
       if (toNum(src.a_stemAngle) !== null) state.a_stemAngle = toNum(src.a_stemAngle);
       if (toNum(src.a_headAngle) !== null) state.a_headAngle = toNum(src.a_headAngle);
+      state.notesA = normalizeNotes(src.notesA);
     } else {
       state.bikeBName = bikeName;
       state.b_dCS = toNum(src.dCS);
@@ -1063,6 +1085,7 @@
       if (toNum(src.a_stemLen) !== null) state.b_stemLen = toNum(src.a_stemLen);
       if (toNum(src.a_stemAngle) !== null) state.b_stemAngle = toNum(src.a_stemAngle);
       if (toNum(src.a_headAngle) !== null) state.b_headAngle = toNum(src.a_headAngle);
+      state.notesB = normalizeNotes(src.notesA);
       showComparison = true;
     }
     syncInputsFromState();
@@ -1085,6 +1108,7 @@
       stemLen: state.a_stemLen,
       stemAngle: state.a_stemAngle,
       headAngle: state.a_headAngle,
+      notes: normalizeNotes(state.notesA),
     };
 
     state.bikeAName = state.bikeBName;
@@ -1100,6 +1124,7 @@
     state.a_stemLen = state.b_stemLen;
     state.a_stemAngle = state.b_stemAngle;
     state.a_headAngle = state.b_headAngle;
+    state.notesA = normalizeNotes(state.notesB);
 
     state.bikeBName = prevA.name;
     state.b_dCS = prevA.dCS;
@@ -1114,6 +1139,7 @@
     if (prevA.stemLen !== null && prevA.stemLen !== undefined) state.b_stemLen = prevA.stemLen;
     if (prevA.stemAngle !== null && prevA.stemAngle !== undefined) state.b_stemAngle = prevA.stemAngle;
     if (prevA.headAngle !== null && prevA.headAngle !== undefined) state.b_headAngle = prevA.headAngle;
+    state.notesB = prevA.notes;
 
     showComparison = true;
     syncInputsFromState();
@@ -1263,6 +1289,67 @@
     }
     syncComparisonUI();
     syncLeverModeUI();
+    renderNotesEditor('A');
+    renderNotesEditor('B');
+  }
+
+  function renderNotesEditor(slot) {
+    const isA = slot === 'A';
+    const listEl = el(isA ? 'notesListA' : 'notesListB');
+    if (!listEl) return;
+    const key = isA ? 'notesA' : 'notesB';
+    const notes = normalizeNotes(state[key]);
+    state[key] = notes;
+
+    if (notes.length === 0) {
+      listEl.innerHTML = `<p class="setup-notes-empty">No setup notes yet — tap <strong>+ Add</strong> for shock pressure, saddle angle, tire PSI, etc.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = notes
+      .map(
+        (item, idx) => `
+          <div class="setup-note-row" data-note-slot="${slot}" data-note-idx="${idx}">
+            <input
+              type="text"
+              class="setup-note-key"
+              list="noteKeySuggestions"
+              placeholder="Name (e.g. Saddle angle)"
+              value="${escapeHtml(item.k).replace(/"/g, '&quot;')}"
+              enterkeyhint="next"
+              aria-label="Note name"
+            >
+            <input
+              type="text"
+              class="setup-note-val"
+              placeholder="Value (e.g. -1.5°)"
+              value="${escapeHtml(item.v).replace(/"/g, '&quot;')}"
+              enterkeyhint="done"
+              aria-label="Note value"
+            >
+            <button type="button" class="setup-note-del no-print" data-del-note="${idx}" aria-label="Remove note" title="Remove">&times;</button>
+          </div>
+        `
+      )
+      .join('');
+  }
+
+  function addNoteRow(slot, focusNew = true) {
+    const key = slot === 'A' ? 'notesA' : 'notesB';
+    state[key] = normalizeNotes(state[key]);
+    if (state[key].length >= 15) return; // Cap at 15 pairs per bike for compact QR/print
+    state[key].push({ k: '', v: '' });
+    renderNotesEditor(slot);
+    if (focusNew) {
+      const listEl = el(slot === 'A' ? 'notesListA' : 'notesListB');
+      const inputs = listEl ? listEl.querySelectorAll('.setup-note-key') : [];
+      const last = inputs[inputs.length - 1];
+      if (last) {
+        last.focus();
+        if (mobileMode) last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+    saveState();
   }
 
   function renderPrintSheet(fitA, transfer) {
@@ -1395,6 +1482,29 @@
         `
       )
       .join('');
+
+    // Page 1 Setup Notes (only printed when present)
+    const notesA = getNonEmptyNotes(state.notesA);
+    const printNotesAWrap = el('printNotesAWrap');
+    const printNotesAGrid = el('printNotesAGrid');
+    if (printNotesAWrap && printNotesAGrid) {
+      if (notesA.length > 0) {
+        printNotesAWrap.hidden = false;
+        printNotesAGrid.innerHTML = notesA
+          .map(
+            (n) => `
+              <div class="print-note-tile">
+                <span class="print-note-k">${escapeHtml(n.k || 'Note')}</span>
+                <strong class="print-note-v">${escapeHtml(n.v || '—')}</strong>
+              </div>
+            `
+          )
+          .join('');
+      } else {
+        printNotesAWrap.hidden = true;
+        printNotesAGrid.innerHTML = '';
+      }
+    }
 
     // ---------- Page 2: New Bike Comparison (ONLY if there is a new bike) ----------
     const page2 = el('printPage2');
@@ -1548,6 +1658,31 @@
           : `Complete all 5 measurements for both ${nameA} and ${nameB} to calculate comparison adjustments.`;
       }
     }
+
+    // Page 2 Setup Notes (only printed when present)
+    const notesB = getNonEmptyNotes(state.notesB);
+    const printNotesBWrap = el('printNotesBWrap');
+    const printNotesBGrid = el('printNotesBGrid');
+    const printNotesBTitle = el('printNotesBTitle');
+    if (printNotesBWrap && printNotesBGrid) {
+      if (notesB.length > 0) {
+        printNotesBWrap.hidden = false;
+        if (printNotesBTitle) printNotesBTitle.textContent = `${nameB} Setup Notes`;
+        printNotesBGrid.innerHTML = notesB
+          .map(
+            (n) => `
+              <div class="print-note-tile">
+                <span class="print-note-k">${escapeHtml(n.k || 'Note')}</span>
+                <strong class="print-note-v">${escapeHtml(n.v || '—')}</strong>
+              </div>
+            `
+          )
+          .join('');
+      } else {
+        printNotesBWrap.hidden = true;
+        printNotesBGrid.innerHTML = '';
+      }
+    }
   }
 
   function loadViewModePref() {
@@ -1670,6 +1805,7 @@
   function hasBikeAData(st) {
     if (!st) return false;
     if (typeof st.bikeAName === 'string' && st.bikeAName.trim() !== '') return true;
+    if (getNonEmptyNotes(st.notesA).length > 0) return true;
     return ['dCS', 'hC', 'hS', 'dSL', 'hL', 'barW', 'measuredDCL', 'crankLenA'].some(
       (id) => st[id] !== null && st[id] !== undefined
     );
@@ -1679,300 +1815,23 @@
     return hasBikeAData(st) || hasBikeBData(st);
   }
 
-  function bytesToBase64Url(bytes) {
-    let bin = '';
-    for (let i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  }
-
-  function base64UrlToBytes(b64url) {
-    const padded = b64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64url.length + 3) % 4);
-    const bin = atob(padded);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-    return bytes;
-  }
-
-  function fromBase64Url(b64url) {
-    return new TextDecoder().decode(base64UrlToBytes(b64url));
-  }
-
-  // Ultra-compact bit-packed binary format (#f=2.<base64url>):
-  // Stores ONLY raw user inputs (no calculated geometry):
-  // - Lengths: 12-bit unsigned in 0.5 mm units (0 = blank, max 2047.5 mm)
-  // - Crank length: 8-bit unsigned in 0.5 mm units offset from 100 mm (0 = blank, 100.0–227.0 mm)
-  // - Optional fields & Bike B cockpit omitted entirely when blank/default
-  const UNIT_LIST = ['mm', 'cm', 'in'];
-  const ADAPT_LIST = [0, 0.5, 0.75, 1];
-
-  function createBitWriter() {
-    const bits = [];
-    return {
-      write(val, len) {
-        const v = val >>> 0;
-        for (let i = len - 1; i >= 0; i -= 1) bits.push((v >>> i) & 1);
-      },
-      writeBytes(arr) {
-        for (let i = 0; i < arr.length; i += 1) this.write(arr[i], 8);
-      },
-      toBytes() {
-        const out = new Uint8Array(Math.ceil(bits.length / 8));
-        for (let i = 0; i < bits.length; i += 1) {
-          if (bits[i]) out[i >>> 3] |= 1 << (7 - (i & 7));
-        }
-        return out;
-      },
-    };
-  }
-
-  function createBitReader(bytes) {
-    let pos = 0;
-    const total = bytes.length * 8;
-    return {
-      read(len) {
-        if (pos + len > total) throw new Error('Truncated fit payload');
-        let v = 0;
-        for (let i = 0; i < len; i += 1) {
-          const b = (bytes[pos >>> 3] >>> (7 - (pos & 7))) & 1;
-          v = (v << 1) | b;
-          pos += 1;
-        }
-        return v;
-      },
-      readBytes(n) {
-        const out = new Uint8Array(n);
-        for (let i = 0; i < n; i += 1) out[i] = this.read(8);
-        return out;
-      },
-    };
-  }
-
-  function encLen12(mm) {
-    if (mm === null || mm === undefined || Number.isNaN(mm) || mm <= 0) return 0;
-    return Math.max(1, Math.min(4095, Math.round(mm * 2)));
-  }
-
-  function decLen12(raw) {
-    return raw === 0 ? null : raw / 2;
-  }
-
-  function encCrank8(mm) {
-    if (mm === null || mm === undefined || Number.isNaN(mm) || mm < 100) return 0;
-    return Math.max(1, Math.min(255, Math.round((mm - 100) * 2) + 1));
-  }
-
-  function decCrank8(raw) {
-    return raw === 0 ? null : 100 + (raw - 1) / 2;
-  }
-
-  function truncUtf8(str, maxBytes) {
-    const clean = (str || '').trim();
-    if (!clean) return new Uint8Array(0);
-    const enc = new TextEncoder().encode(clean);
-    if (enc.length <= maxBytes) return enc;
-    // Avoid splitting multi-byte UTF-8 sequence
-    let end = maxBytes;
-    while (end > 0 && (enc[end] & 0xc0) === 0x80) end -= 1;
-    return enc.slice(0, end);
-  }
-
+  // URL / QR binary encoding & compression live in fit-codec.js + fit-tables.js
   function encodeFitHash(includeB) {
-    const withB = Boolean(includeB && showComparison && hasBikeBData(state));
-    if (!hasBikeAData(state) && !withB) return '';
-
-    const bw = createBitWriter();
-    const uIdx = Math.max(0, UNIT_LIST.indexOf(currentUnit));
-    const adIdx = ADAPT_LIST.includes(Number(state.crankAdapt)) ? ADAPT_LIST.indexOf(Number(state.crankAdapt)) : 3;
-
-    const sL = state.b_stemLen;
-    const sA = state.b_stemAngle;
-    const hA = state.b_headAngle;
-    const hasCockpitB = Boolean(
-      withB && (
-        (sL !== null && Math.round(sL) !== 100) ||
-        (sA !== null && Math.round(sA * 2) !== -12) ||
-        (hA !== null && Math.round(hA * 4) !== 290) ||
-        sL === null || sA === null || hA === null
-      )
-    );
-
-    // 8-bit header
-    bw.write(uIdx, 2);
-    bw.write(state.diagonalA ? 1 : 0, 1);
-    bw.write(withB ? 1 : 0, 1);
-    bw.write(withB && state.diagonalB ? 1 : 0, 1);
-    bw.write(adIdx, 2);
-    bw.write(hasCockpitB ? 1 : 0, 1);
-
-    // Bike A: 3-bit optional mask + 5 x 12-bit lengths + optional fields + name
-    const barWA = state.diagonalA ? encLen12(state.barW) : 0;
-    const crankA = encCrank8(state.crankLenA);
-    const measA = encLen12(state.measuredDCL);
-    bw.write(barWA > 0 ? 1 : 0, 1);
-    bw.write(crankA > 0 ? 1 : 0, 1);
-    bw.write(measA > 0 ? 1 : 0, 1);
-    bw.write(encLen12(state.dCS), 12);
-    bw.write(encLen12(state.hC), 12);
-    bw.write(encLen12(state.hS), 12);
-    bw.write(encLen12(state.dSL), 12);
-    bw.write(encLen12(state.hL), 12);
-    if (barWA > 0) bw.write(barWA, 12);
-    if (crankA > 0) bw.write(crankA, 8);
-    if (measA > 0) bw.write(measA, 12);
-
-    const nameABytes = truncUtf8(state.bikeAName, 31);
-    bw.write(nameABytes.length, 5);
-    bw.writeBytes(nameABytes);
-
-    if (withB) {
-      const barWB = state.diagonalB ? encLen12(state.b_barW) : 0;
-      const crankB = encCrank8(state.b_crankLen);
-      const measB = encLen12(state.measuredDCL_B);
-      bw.write(barWB > 0 ? 1 : 0, 1);
-      bw.write(crankB > 0 ? 1 : 0, 1);
-      bw.write(measB > 0 ? 1 : 0, 1);
-      bw.write(encLen12(state.b_dCS), 12);
-      bw.write(encLen12(state.b_hC), 12);
-      bw.write(encLen12(state.b_hS), 12);
-      bw.write(encLen12(state.b_dSL), 12);
-      bw.write(encLen12(state.b_hL), 12);
-      if (barWB > 0) bw.write(barWB, 12);
-      if (crankB > 0) bw.write(crankB, 8);
-      if (measB > 0) bw.write(measB, 12);
-
-      if (hasCockpitB) {
-        const eSL = sL !== null && sL > 20 ? Math.max(1, Math.min(255, Math.round(sL - 20))) : 0;
-        const eSA = sA !== null && !Number.isNaN(sA) ? Math.max(1, Math.min(255, Math.round((sA + 60) * 2) + 1)) : 0;
-        const eHA = hA !== null && hA >= 50 ? Math.max(1, Math.min(255, Math.round((hA - 50) * 4) + 1)) : 0;
-        bw.write(eSL, 8);
-        bw.write(eSA, 8);
-        bw.write(eHA, 8);
-      }
-
-      const nameBBytes = truncUtf8(state.bikeBName, 31);
-      bw.write(nameBBytes.length, 5);
-      bw.writeBytes(nameBBytes);
-    }
-
-    return `#f=2.${bytesToBase64Url(bw.toBytes())}`;
+    return window.SugarMagCodec.encodeFitHash({
+      state,
+      unit: currentUnit,
+      showComparison,
+      includeB,
+    });
   }
 
   function decodeFitHash(rawHash) {
-    if (!rawHash || typeof rawHash !== 'string') return null;
-
-    // v2 compact binary format (#f=2.<base64url>)
-    const m2 = rawHash.match(/#f=2\.([A-Za-z0-9_-]+)/);
-    if (m2) {
-      try {
-        const br = createBitReader(base64UrlToBytes(m2[1]));
-        const uIdx = br.read(2);
-        const diagonalA = br.read(1) === 1;
-        const withB = br.read(1) === 1;
-        const diagonalB = br.read(1) === 1;
-        const adIdx = br.read(2);
-        const hasCockpitB = br.read(1) === 1;
-
-        const next = createEmptyState();
-        next.diagonalA = diagonalA;
-        next.diagonalB = diagonalB;
-        next.crankAdapt = ADAPT_LIST[adIdx] !== undefined ? ADAPT_LIST[adIdx] : 1;
-
-        const hasBarWA = br.read(1) === 1;
-        const hasCrankA = br.read(1) === 1;
-        const hasMeasA = br.read(1) === 1;
-        next.dCS = decLen12(br.read(12));
-        next.hC = decLen12(br.read(12));
-        next.hS = decLen12(br.read(12));
-        next.dSL = decLen12(br.read(12));
-        next.hL = decLen12(br.read(12));
-        if (hasBarWA) next.barW = decLen12(br.read(12));
-        if (hasCrankA) next.crankLenA = decCrank8(br.read(8));
-        if (hasMeasA) next.measuredDCL = decLen12(br.read(12));
-
-        const nameALen = br.read(5);
-        if (nameALen > 0) next.bikeAName = new TextDecoder().decode(br.readBytes(nameALen));
-
-        if (withB) {
-          const hasBarWB = br.read(1) === 1;
-          const hasCrankB = br.read(1) === 1;
-          const hasMeasB = br.read(1) === 1;
-          next.b_dCS = decLen12(br.read(12));
-          next.b_hC = decLen12(br.read(12));
-          next.b_hS = decLen12(br.read(12));
-          next.b_dSL = decLen12(br.read(12));
-          next.b_hL = decLen12(br.read(12));
-          if (hasBarWB) next.b_barW = decLen12(br.read(12));
-          if (hasCrankB) next.b_crankLen = decCrank8(br.read(8));
-          if (hasMeasB) next.measuredDCL_B = decLen12(br.read(12));
-
-          if (hasCockpitB) {
-            const rSL = br.read(8);
-            const rSA = br.read(8);
-            const rHA = br.read(8);
-            next.b_stemLen = rSL === 0 ? null : rSL + 20;
-            next.b_stemAngle = rSA === 0 ? null : (rSA - 1) / 2 - 60;
-            next.b_headAngle = rHA === 0 ? null : 50 + (rHA - 1) / 4;
-          }
-
-          const nameBLen = br.read(5);
-          if (nameBLen > 0) next.bikeBName = new TextDecoder().decode(br.readBytes(nameBLen));
-        }
-
-        const unit = UNIT_LIST[uIdx] && UNITS[UNIT_LIST[uIdx]] ? UNIT_LIST[uIdx] : 'cm';
-        return { state: next, unit, hasB: withB || hasBikeBData(next) };
-      } catch {
-        return null;
-      }
-    }
-
-    // Legacy v1 JSON format (#fit=1.<base64url>)
-    const match = rawHash.match(/#fit=1\.([A-Za-z0-9_-]+)/);
-    if (!match) return null;
-    try {
-      const parsed = JSON.parse(fromBase64Url(match[1]));
-      if (!parsed || typeof parsed !== 'object') return null;
-      const next = createEmptyState();
-      const toNum = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-
-      if (typeof parsed.an === 'string') next.bikeAName = parsed.an;
-      if (Array.isArray(parsed.a)) {
-        next.dCS = toNum(parsed.a[0]);
-        next.hC = toNum(parsed.a[1]);
-        next.hS = toNum(parsed.a[2]);
-        next.dSL = toNum(parsed.a[3]);
-        next.hL = toNum(parsed.a[4]);
-      }
-      next.diagonalA = parsed.da === 1;
-      if (parsed.wa !== undefined) next.barW = toNum(parsed.wa);
-      if (parsed.ca !== undefined) next.crankLenA = toNum(parsed.ca);
-      if (parsed.ma !== undefined) next.measuredDCL = toNum(parsed.ma);
-
-      if (typeof parsed.bn === 'string') next.bikeBName = parsed.bn;
-      if (Array.isArray(parsed.b)) {
-        next.b_dCS = toNum(parsed.b[0]);
-        next.b_hC = toNum(parsed.b[1]);
-        next.b_hS = toNum(parsed.b[2]);
-        next.b_dSL = toNum(parsed.b[3]);
-        next.b_hL = toNum(parsed.b[4]);
-      }
-      next.diagonalB = parsed.db === 1;
-      if (parsed.wb !== undefined) next.b_barW = toNum(parsed.wb);
-      if (parsed.cb !== undefined) next.b_crankLen = toNum(parsed.cb);
-      if (parsed.ad !== undefined && [0, 0.5, 0.75, 1].includes(Number(parsed.ad))) {
-        next.crankAdapt = Number(parsed.ad);
-      }
-      if (parsed.mb !== undefined) next.measuredDCL_B = toNum(parsed.mb);
-      if (Array.isArray(parsed.st)) {
-        next.b_stemLen = toNum(parsed.st[0]);
-        next.b_stemAngle = toNum(parsed.st[1]);
-        next.b_headAngle = toNum(parsed.st[2]);
-      }
-
-      const unit = parsed.u && UNITS[parsed.u] ? parsed.u : 'cm';
-      return { state: next, unit, hasB: hasBikeBData(next) };
-    } catch {
-      return null;
-    }
+    const res = window.SugarMagCodec.decodeFitHash(rawHash, createEmptyState);
+    if (!res) return null;
+    return {
+      ...res,
+      unit: res.unit && UNITS[res.unit] ? res.unit : 'cm',
+    };
   }
 
   function buildBookmarkTitle(includeB) {
@@ -2225,6 +2084,8 @@
       }
       if (parsed.state && typeof parsed.state === 'object') {
         state = normalizeDiagonalFlags({ ...createEmptyState(), ...parsed.state }, parsed.state);
+        state.notesA = normalizeNotes(state.notesA);
+        state.notesB = normalizeNotes(state.notesB);
       }
       if (typeof parsed.showComparison === 'boolean') {
         showComparison = parsed.showComparison;
@@ -2278,6 +2139,64 @@
       state.crankAdapt = [0, 0.5, 0.75, 1].includes(val) ? val : 1;
       update();
     });
+
+    // Setup Notes (name / value grids for Bike A & Bike B)
+    const addNoteABtn = el('addNoteABtn');
+    if (addNoteABtn) addNoteABtn.addEventListener('click', () => addNoteRow('A', true));
+    const addNoteBBtn = el('addNoteBBtn');
+    if (addNoteBBtn) addNoteBBtn.addEventListener('click', () => addNoteRow('B', true));
+
+    for (const [slot, listId] of [['A', 'notesListA'], ['B', 'notesListB']]) {
+      const listEl = el(listId);
+      if (!listEl) continue;
+      const key = slot === 'A' ? 'notesA' : 'notesB';
+
+      listEl.addEventListener('input', (e) => {
+        const row = e.target.closest('.setup-note-row');
+        if (!row) return;
+        const idx = Number(row.dataset.noteIdx);
+        if (!state[key][idx]) return;
+        if (e.target.classList.contains('setup-note-key')) {
+          state[key][idx].k = e.target.value;
+        } else if (e.target.classList.contains('setup-note-val')) {
+          state[key][idx].v = e.target.value;
+        }
+        update();
+      });
+
+      listEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-del-note]');
+        if (!delBtn) return;
+        const idx = Number(delBtn.dataset.delNote);
+        if (Number.isInteger(idx) && idx >= 0 && idx < state[key].length) {
+          state[key].splice(idx, 1);
+          renderNotesEditor(slot);
+          update();
+        }
+      });
+
+      listEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const row = e.target.closest('.setup-note-row');
+        if (!row) return;
+        if (e.target.classList.contains('setup-note-key')) {
+          const valInput = row.querySelector('.setup-note-val');
+          if (valInput) {
+            e.preventDefault();
+            valInput.focus();
+          }
+        } else if (e.target.classList.contains('setup-note-val')) {
+          const idx = Number(row.dataset.noteIdx);
+          if (idx === state[key].length - 1 && (state[key][idx].k.trim() || state[key][idx].v.trim())) {
+            e.preventDefault();
+            addNoteRow(slot, true);
+          } else if (mobileMode) {
+            e.preventDefault();
+            e.target.blur();
+          }
+        }
+      });
+    }
 
     document.querySelectorAll('.unit-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2693,6 +2612,15 @@
     });
   }
 
+  function populateNoteKeySuggestions() {
+    const dl = el('noteKeySuggestions');
+    if (!dl || !window.SugarMagTables || !Array.isArray(window.SugarMagTables.NOTE_KEY_DICT)) return;
+    dl.innerHTML = window.SugarMagTables.NOTE_KEY_DICT
+      .map((k) => `<option value="${escapeHtml(k).replace(/"/g, '&quot;')}"></option>`)
+      .join('');
+  }
+
+  populateNoteKeySuggestions();
   loadViewModePref();
   const loadedFromHash = Boolean(decodeFitHash(window.location.hash));
   if (!loadedFromHash) {

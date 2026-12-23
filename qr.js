@@ -2,7 +2,7 @@
   'use strict';
 
   /**
-   * Minimal, self-contained ISO/IEC 18004 QR Code encoder (Byte mode, ECC Level L, Versions 1-12).
+   * Minimal, self-contained ISO/IEC 18004 QR Code encoder (Byte mode, ECC Level L, Versions 1-20).
    * Zero dependencies, offline-capable, renders crisp SVG.
    */
 
@@ -59,7 +59,7 @@
     return rem;
   }
 
-  // ISO/IEC 18004 Table 9 — ECC Level L parameters for Versions 1..12
+  // ISO/IEC 18004 Table 9 — ECC Level L parameters for Versions 1..20
   // [version, totalDataCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data]
   const VERSION_L = [
     null,
@@ -75,9 +75,17 @@
     [10, 274, 18, 2, 68, 2, 69],
     [11, 324, 20, 4, 81, 0, 0],
     [12, 370, 24, 2, 92, 2, 93],
+    [13, 428, 26, 4, 107, 0, 0],
+    [14, 461, 30, 3, 115, 1, 116],
+    [15, 523, 22, 5, 87, 1, 88],
+    [16, 589, 24, 5, 98, 1, 99],
+    [17, 647, 28, 1, 107, 5, 108],
+    [18, 721, 30, 5, 120, 1, 121],
+    [19, 795, 28, 3, 113, 4, 114],
+    [20, 861, 28, 3, 107, 5, 108],
   ];
 
-  // ISO/IEC 18004 Annex E — Alignment pattern center coordinates for Versions 1..12
+  // ISO/IEC 18004 Annex E — Alignment pattern center coordinates for Versions 1..20
   const ALIGN_POS = [
     null,
     [],
@@ -92,6 +100,14 @@
     [6, 28, 50],
     [6, 30, 54],
     [6, 32, 58],
+    [6, 34, 62],
+    [6, 26, 46, 66],
+    [6, 26, 48, 70],
+    [6, 26, 50, 74],
+    [6, 30, 54, 78],
+    [6, 30, 56, 82],
+    [6, 30, 58, 86],
+    [6, 34, 62, 90],
   ];
 
   // 15-bit format information for ECC Level L (indicator 01) and mask 0..7

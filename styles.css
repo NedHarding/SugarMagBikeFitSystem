@@ -1841,6 +1841,116 @@ input[type="number"] {
   color: var(--check);
 }
 
+/* Setup Notes (flexible Name / Value grid per bike) */
+.setup-notes-block {
+  margin-top: 14px;
+  padding: 12px 13px;
+  background: var(--surface-muted);
+  border: 1.5px dashed var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.setup-notes-block-b {
+  margin-top: 12px;
+}
+
+.setup-notes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.setup-notes-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.setup-notes-title h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.setup-notes-hint {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.setup-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setup-notes-empty {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.setup-note-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) 28px;
+  gap: 6px;
+  align-items: center;
+}
+
+.setup-note-key,
+.setup-note-val {
+  width: 100%;
+  min-width: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.setup-note-key {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.setup-note-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.setup-note-key:focus,
+.setup-note-val:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 2px 2px 0 var(--pink);
+}
+
+.setup-note-del {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.setup-note-del:hover {
+  background: var(--err-bg);
+  color: var(--err);
+  border-color: var(--err-border);
+}
+
 /* Alerts */
 .alert {
   margin-top: 12px;
@@ -3149,6 +3259,33 @@ body.mobile-mode .verify-value {
   font-size: 1.24rem;
 }
 
+body.mobile-mode .setup-notes-block {
+  margin-top: 10px;
+  padding: 10px;
+}
+
+body.mobile-mode .setup-notes-hint {
+  display: none;
+}
+
+body.mobile-mode .setup-note-row {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr) 34px;
+  gap: 6px;
+}
+
+body.mobile-mode .setup-note-key,
+body.mobile-mode .setup-note-val {
+  font-size: 16px;
+  min-height: 38px;
+  padding: 6px 8px;
+}
+
+body.mobile-mode .setup-note-del {
+  width: 34px;
+  height: 38px;
+  font-size: 1.2rem;
+}
+
 /* Mobile Step Action Buttons */
 body.mobile-mode .mobile-step-actions {
   display: flex;
@@ -4018,6 +4155,50 @@ body.mobile-mode .share-url-input {
   .print-stat-note {
     font-size: 6.8pt;
     color: #5b5263;
+  }
+
+  /* Setup Notes Print Grid (Page 1 & Page 2) */
+  .print-notes-section {
+    padding: 7px 10px;
+  }
+
+  .print-notes-section .print-section-head {
+    margin-bottom: 5px;
+    padding-bottom: 4px;
+  }
+
+  .print-notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 12px;
+  }
+
+  .print-note-tile {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2.5px 0;
+    border-bottom: 1px dotted #d7cfc2;
+    font-size: 7.8pt;
+    min-width: 0;
+  }
+
+  .print-note-k {
+    color: #4b4352;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .print-note-v {
+    font-family: var(--font-mono);
+    font-size: 8pt;
+    font-weight: 700;
+    color: #1c1522;
+    text-align: right;
+    white-space: nowrap;
   }
 
   /* Page 2: Transfer Table */
