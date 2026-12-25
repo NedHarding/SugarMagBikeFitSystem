@@ -2663,7 +2663,160 @@ input[type="number"] {
   background: #ffffff;
 }
 
+/* Parametric Wedge Generator Controls */
+.wedge-gen-controls {
+  padding: 16px 18px;
+  background: var(--surface-muted);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.wg-row {
+  display: grid;
+  grid-template-columns: 1.6fr 0.72fr 1.15fr;
+  gap: 16px;
+  align-items: end;
+}
+
+.wg-row-secondary {
+  grid-template-columns: 0.85fr 1fr 0.85fr auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+}
+
+.wg-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.wg-field label,
+.wg-label-text {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.wg-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wg-readout {
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.wg-readout strong {
+  color: var(--pink-dark);
+}
+
+.wg-us {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-left: 4px;
+}
+
+.wg-slider {
+  width: 100%;
+  accent-color: var(--pink);
+  cursor: pointer;
+  margin: 4px 0 0;
+}
+
+.wg-slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--ink-muted);
+}
+
+.wg-num-input {
+  height: 33px;
+  width: 100%;
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.wg-num-input:focus {
+  outline: none;
+  border-color: var(--pink);
+  box-shadow: 2px 2px 0 var(--pink);
+}
+
+.wg-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--surface);
+  height: 33px;
+}
+
+.wg-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0 8px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.wg-seg-btn + .wg-seg-btn {
+  border-left: 1.5px solid var(--ink);
+}
+
+.wg-seg-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.wg-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .wg-row,
+  .wg-row-secondary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .wg-field-wide,
+  .wg-actions {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 780px) {
+  .wg-row,
+  .wg-row-secondary {
+    grid-template-columns: 1fr;
+  }
+
   .wedge-specs-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

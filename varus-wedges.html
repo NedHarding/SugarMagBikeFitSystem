@@ -44,7 +44,7 @@
           <span class="section-index">EXT</span>
           <div>
             <h2>Forefoot Varus Wedges</h2>
-            <p class="section-sub">A side note on in-shoe forefoot canting, 3D-printable STEP files, and generating a custom pair for your own insoles.</p>
+            <p class="section-sub">A side note on in-shoe forefoot canting and a parametric 3D-printable wedge generator for your own insoles.</p>
           </div>
         </div>
         <a class="btn btn-secondary btn-sm" href="index.html#links">&larr; Back to Docs &amp; Links</a>
@@ -83,75 +83,136 @@
       </div>
     </section>
 
-    <!-- CAD Diagram -->
-    <section class="editorial-section" id="cad-diagram">
+    <!-- Parametric Wedge Generator + Live True 1:1 Profile -->
+    <section class="editorial-section" id="generator">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="section-index">01</span>
           <div>
-            <h2>CAD Geometry &amp; Profile</h2>
-            <p class="section-sub">Flat bottom rests on the shoe footbed (and 3D-printer build plate); 1.0&deg; top slope supports the underside of the insole.</p>
+            <h2>Parametric Wedge Generator (Browser STL)</h2>
+            <p class="section-sub">Pick your shoe size and angle to generate watertight, flat-bottom 3D-printable STL files right in your browser—no CAD software or login required.</p>
           </div>
         </div>
       </div>
 
-      <figure class="cad-diagram-frame">
+      <div class="wedge-gen-controls">
+        <div class="wg-row">
+          <div class="wg-field wg-field-wide">
+            <div class="wg-label-row">
+              <label for="wgEuRange">Shoe Size</label>
+              <span class="wg-readout"><strong id="wgEuVal">EU 44.5</strong> <span class="wg-us" id="wgUsVal">US M 11.5 / W 13</span></span>
+            </div>
+            <input type="range" id="wgEuRange" class="wg-slider" min="36" max="49" step="0.5" value="44.5">
+            <div class="wg-slider-ticks"><span>EU 36</span><span>40</span><span>44.5</span><span>49</span></div>
+          </div>
+
+          <div class="wg-field">
+            <label for="wgAngleInput">Wedge Angle</label>
+            <select id="wgAngleInput" class="crank-select">
+              <option value="0.5">0.5&deg;</option>
+              <option value="0.75">0.75&deg;</option>
+              <option value="1.0" selected>1.0&deg;</option>
+              <option value="1.25">1.25&deg;</option>
+              <option value="1.5">1.5&deg;</option>
+              <option value="2.0">2.0&deg;</option>
+              <option value="2.5">2.5&deg;</option>
+              <option value="3.0">3.0&deg;</option>
+              <option value="3.5">3.5&deg;</option>
+              <option value="4.0">4.0&deg;</option>
+            </select>
+          </div>
+
+          <div class="wg-field">
+            <span class="wg-label-text">Tilt Direction</span>
+            <div class="wg-seg" role="group" aria-label="Wedge tilt direction">
+              <button type="button" class="wg-seg-btn active" data-wedge-type="varus">Varus (Big Toe)</button>
+              <button type="button" class="wg-seg-btn" data-wedge-type="valgus">Valgus (Little Toe)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="wg-row wg-row-secondary">
+          <div class="wg-field">
+            <label for="wgWidthFit">Last Width Fit</label>
+            <select id="wgWidthFit" class="crank-select">
+              <option value="narrow">Narrow (&minus;6%)</option>
+              <option value="standard" selected>Standard</option>
+              <option value="wide">Wide (+6%)</option>
+            </select>
+          </div>
+
+          <div class="wg-field">
+            <label for="wgCustomWidth">Exact Forefoot Width (optional, mm)</label>
+            <input type="number" id="wgCustomWidth" class="wg-num-input" min="55" max="130" step="0.5" placeholder="93.4">
+          </div>
+
+          <div class="wg-field">
+            <label for="wgMinThick">Thin Edge Thickness (mm)</label>
+            <input type="number" id="wgMinThick" class="wg-num-input" min="0.16" max="1.0" step="0.04" value="0.24">
+          </div>
+
+          <div class="wg-actions">
+            <button type="button" class="btn btn-primary" id="wgDlPair">Download Pair (.stl)</button>
+            <button type="button" class="btn btn-secondary" id="wgDlRight">Right (.stl)</button>
+            <button type="button" class="btn btn-secondary" id="wgDlLeft">Left (.stl)</button>
+          </div>
+        </div>
+
+        <div id="wgStatus" class="crank-adapt-note" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <figure class="cad-diagram-frame" style="margin-top: 16px;">
         <div class="blueprint-bar">
-          <span>CAD // VARUS WEDGE 1.0&deg;</span>
+          <span id="wgBarTitle">LIVE CAD // EU 44.5 &middot; 1.0&deg; VARUS</span>
           <span>TOP PLAN &amp; TRUE 1:1 PROFILE</span>
         </div>
-        <img
-          src="assets/varus-wedge-cad-diagram.png"
-          alt="CAD technical drawing of the right-foot 1-degree forefoot varus wedge showing top plan view (93.4 x 115.0 mm) and true 1:1 scale profile tapering from 1.87 mm on the medial big-toe side to 0.24 mm on the lateral little-toe side"
+        <svg
+          id="wedgeLiveSvg"
           class="cad-diagram-img"
-        >
+          viewBox="0 0 920 410"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Live technical drawing showing top plan view and true 1:1 scale profile for the configured forefoot wedge"
+        ></svg>
       </figure>
 
       <div class="wedge-specs-row">
-        <div class="wedge-spec-pill"><span>Angle</span><strong>1.0&deg; medial (varus)</strong></div>
-        <div class="wedge-spec-pill"><span>Thickness</span><strong>0.24 &rarr; 1.87 mm</strong></div>
-        <div class="wedge-spec-pill"><span>Footprint</span><strong>93.4 &times; 115.0 mm</strong></div>
-        <div class="wedge-spec-pill"><span>Placement</span><strong>In front of arch shell</strong></div>
+        <div class="wedge-spec-pill"><span>Angle</span><strong id="wgSpecAngle">1.0&deg; medial (varus)</strong></div>
+        <div class="wedge-spec-pill"><span>Thickness</span><strong id="wgSpecThick">0.24 &rarr; 1.87 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Footprint</span><strong id="wgSpecFootprint">93.4 &times; 114.8 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Rec. Layer Height</span><strong id="wgSpecLayers">0.08 mm (3 min layers)</strong></div>
       </div>
     </section>
 
-    <!-- Downloads & Trimming -->
+    <!-- OpenSCAD Source, Trimming & Print Notes -->
     <section class="editorial-section" id="downloads">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="section-index">02</span>
           <div>
-            <h2>STEP Files for 3D Printing</h2>
-            <p class="section-sub">Watertight solids ready for Bambu Studio, PrusaSlicer, OrcaSlicer, or direct CAD editing.</p>
+            <h2>Parametric OpenSCAD &amp; Printing Notes</h2>
+            <p class="section-sub">Prefer editable CAD source? Grab the parametric OpenSCAD file (works in OpenSCAD, FreeCAD, and MakerWorld Parametric Model Maker).</p>
           </div>
         </div>
       </div>
 
       <div class="trim-callout trim-callout-warn">
-        <strong>Sizing &amp; Trimming Note:</strong> These STEP files were modeled to fit a
-        <strong>Men's US 11&ndash;11.5 (EU 44&ndash;44.5)</strong> insole (in front of a Tread Labs carbon arch support).
-        If your shoes are smaller or have a narrower toe box, you can either <strong>trim or scale them in CAD / your
-        slicer</strong> before printing—or simply print them as-is and <strong>cut them down to match your insole with
-        a pair of sharp scissors</strong> (at 0.24&ndash;1.87 mm thick, they trim cleanly).
+        <strong>Trimming &amp; Gluing Note:</strong> Every cycling shoe brand has a slightly different toe-box curve.
+        If a generated wedge is slightly wider or longer than your insole, you can enter your exact forefoot width above,
+        trim/scale it in CAD or your slicer, or simply print it and <strong>cut it down to match your insole with a pair
+        of sharp scissors</strong> (at ~0.24&ndash;2 mm thick, they trim cleanly). To keep the wedges from shifting when
+        sliding insoles in and out without making them permanent, tack them to the underside of your insole with a light
+        <strong>one-sided coat of rubber cement</strong> or a strip of <strong>thin double-sided tape</strong>.
       </div>
 
       <div class="directory-grid" style="margin-top: 16px;">
-        <a class="dir-card" href="downloads/varus_wedge_1deg_RIGHT.step" download>
+        <a class="dir-card dir-card-featured" href="downloads/varus_wedge_parametric.scad" download>
           <div class="dir-meta">
-            <span class="dir-code">STEP // RIGHT</span>
+            <span class="dir-code">OPENSCAD // PARAMETRIC</span>
             <span class="dir-arrow" aria-hidden="true">&darr;</span>
           </div>
-          <h4>Right Foot — 1&deg; Varus Wedge</h4>
-          <p>Men's US 11&ndash;11.5 footprint (93.4 &times; 115.0 mm). Thickest (1.87 mm) under the right big toe, tapering to 0.24 mm on the outer edge.</p>
-        </a>
-
-        <a class="dir-card" href="downloads/varus_wedge_1deg_LEFT.step" download>
-          <div class="dir-meta">
-            <span class="dir-code">STEP // LEFT</span>
-            <span class="dir-arrow" aria-hidden="true">&darr;</span>
-          </div>
-          <h4>Left Foot — 1&deg; Varus Wedge</h4>
-          <p>Exact mirrored pair for the left shoe. Thickest (1.87 mm) under the left big toe, tapering to 0.24 mm on the outer edge.</p>
+          <h4>Parametric Wedge (.scad)</h4>
+          <p>Customizer sliders for EU shoe size (36&ndash;49), angle (0.5&deg;&ndash;4&deg;), varus/valgus, width fit, and thin-edge height. Works in OpenSCAD, FreeCAD (for STEP), and MakerWorld.</p>
         </a>
       </div>
 
@@ -159,64 +220,10 @@
         <h3>Recommended 3D Print Settings</h3>
         <ul class="notes-list">
           <li><strong>Orientation:</strong> Place the <strong>flat bottom face (Z = 0)</strong> directly on the build plate—zero supports required.</li>
-          <li><strong>Layer height:</strong> Use your printer's finest layers (<strong>0.06 mm or 0.08 mm</strong>) so the 1.0&deg; ramp is smooth and the 0.24 mm thin edge slices cleanly on Layer 1.</li>
+          <li><strong>Layer height:</strong> Use your printer's finest layers (<strong>0.06 mm or 0.08 mm</strong>) so the shallow ramp is smooth and the 0.24 mm thin edge slices cleanly on Layer 1.</li>
           <li><strong>Infill &amp; material:</strong> Print at <strong>100% infill / solid</strong>. PLA or PETG gives a crisp, firm shim; 95A TPU works well if you want a slightly more flexible toe box (and is even easier to trim with scissors).</li>
-          <li><strong>Installation:</strong> Slide under your removable insole with the <strong>flat side down</strong> against the shoe footbed and the <strong>thickest edge on the big-toe side</strong>, resting cleanly in front of any arch support shell.</li>
+          <li><strong>Installation:</strong> Slide under your removable insole with the <strong>flat side down</strong> against the shoe footbed, resting cleanly in front of any arch support shell—thickest edge under the <strong>big toe (medial)</strong> for a <strong>varus</strong> wedge, or under the <strong>little toe (lateral)</strong> for a <strong>valgus</strong> wedge.</li>
         </ul>
-      </div>
-    </section>
-
-    <!-- How to Ask AI for a Custom Pair -->
-    <section class="editorial-section" id="custom-ai">
-      <div class="section-head">
-        <div class="section-title-wrap">
-          <span class="section-index">03</span>
-          <div>
-            <h2>Make a Custom Pair for Your Insoles with AI</h2>
-            <p class="section-sub">Want an exact fit for a different shoe size, toe shape, arch shell, or wedge angle? Here is how to generate your own in a couple of minutes.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="protocol-layout">
-        <aside class="shop-rules">
-          <h3>Before You Prompt</h3>
-          <ol class="rules-list">
-            <li><strong>Pull out one insole</strong> and lay it <strong>bottom-side up</strong> on a contrasting flat surface.</li>
-            <li><strong>Place a ruler or tape measure</strong> right alongside it (metric cm/mm is easiest to calibrate).</li>
-            <li><strong>Shoot straight overhead</strong> from ~2&ndash;3 feet up to minimize perspective distortion.</li>
-            <li><strong>State the foot &amp; angle clearly:</strong> tell the AI whether the photo shows your <em>left</em> or <em>right</em> insole, which side is thicker, and whether you want a mirrored pair.</li>
-          </ol>
-        </aside>
-
-        <div class="ai-prompt-col">
-          <p class="doc-para">
-            Upload your overhead insole photo to a CAD-capable AI assistant (the pair on this page was generated using
-            <strong>Google Antigravity</strong> with the <strong>CAD and Simulation</strong> plugin, though any tool that can output
-            FreeCAD, Build123d, or OpenSCAD STEP/STL geometry will work) and paste a prompt like this—swapping the
-            bracketed values for your setup:
-          </p>
-
-          <div class="prompt-box">
-            <div class="prompt-box-bar">
-              <span>EXAMPLE PROMPT TEMPLATE</span>
-              <button type="button" class="btn btn-secondary btn-sm" id="copyPromptBtn">Copy Prompt</button>
-            </div>
-            <pre class="prompt-code" id="aiPromptText">Design a [1.0]-degree forefoot varus wedge for my cycling insole based on the attached overhead photo of the BOTTOM of my [RIGHT] insole (with a tape measure for scale).
-
-Requirements:
-- Calibrate the exact mm scale from the tape measure in the photo and trace the forefoot contour (inset by ~1 mm so it sits cleanly inside the shoe).
-- Fit cleanly in front of [the carbon arch support / heel cup — or full forefoot length if flat], with smoothly rounded rear corners.
-- Flat bottom (Z = 0) for 3D printing without supports; top face sloped at exactly [1.0] degrees.
-- Thickest under the big toe (medial) side and tapering to [0.24 mm] minimum thickness at the little toe (lateral) side so it prints cleanly at 0.08 mm layers.
-- Double-check left/right mirroring since the photo shows the bottom of the insole.
-- Export watertight STEP and STL files for both the Right foot and a mirrored Left foot, and show me an overlay of the traced footprint on my photo to verify the fit.</pre>
-          </div>
-
-          <p class="card-hint" style="margin-top: 10px;">
-            <strong>Tip:</strong> Always ask for the <strong>footprint overlay on your photo</strong> first—it takes seconds to verify that the AI didn't mirror the foot backwards or overlap your arch support before you send it to the printer.
-          </p>
-        </div>
       </div>
     </section>
   </main>
@@ -232,21 +239,6 @@ Requirements:
     </div>
   </footer>
 
-  <script>
-    (() => {
-      const btn = document.getElementById('copyPromptBtn');
-      const pre = document.getElementById('aiPromptText');
-      if (!btn || !pre) return;
-      btn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(pre.textContent.trim());
-          btn.textContent = 'Copied!';
-          setTimeout(() => { btn.textContent = 'Copy Prompt'; }, 2000);
-        } catch {
-          btn.textContent = 'Select & Copy';
-        }
-      });
-    })();
-  </script>
+  <script src="wedge-gen.js"></script>
 </body>
 </html>
