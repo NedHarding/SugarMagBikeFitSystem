@@ -1,0 +1,212 @@
+{
+  "audit": {
+    "base_vol_mm3": 3886.79,
+    "arm_vol_mm3": 3372.66,
+    "min_dist_0deg_mm": 0.28,
+    "max_overlap_0_to_180_mm3": 0.0,
+    "sweep_min_dist_mm": 0.2,
+    "open_bbox": [
+      -35.0,
+      -5.0,
+      -0.0,
+      36.08,
+      5.0,
+      14.6
+    ],
+    "folded180_bbox": [
+      -36.08,
+      -5.0,
+      -0.0,
+      5.8,
+      5.0,
+      20.4
+    ]
+  },
+  "sweep": [
+    {
+      "deg": 0,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.28
+    },
+    {
+      "deg": 5,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 10,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 15,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 20,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 25,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 30,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 35,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 40,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 45,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 50,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 55,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 60,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 65,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 70,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 75,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 80,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 85,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 90,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 95,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 100,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 105,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 110,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 115,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 120,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 125,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 130,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 135,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 140,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 145,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 150,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 155,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 160,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 165,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 170,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 175,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.3
+    },
+    {
+      "deg": 180,
+      "overlap_mm3": 0.0,
+      "min_dist_mm": 0.2
+    }
+  ]
+}
