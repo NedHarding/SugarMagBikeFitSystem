@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leg Length Shims — SugarMag Bike Fit System</title>
+  <meta name="description" content="Custom 3D-printable cycling cleat leg-length shims for 2-bolt SPD, 3-bolt road (SPD-SL / Look), and 4-bolt Speedplay shoes—with live CAD drawing, browser STL generator, and OpenSCAD source.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/sugarmag-mark.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-home">
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/sugarmag-mark.svg" alt="" width="42" height="42">
+        </div>
+        <div class="brand-copy">
+          <h1>SugarMag</h1>
+          <p class="subtitle">BIKE FIT SYSTEM</p>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="index.html"><span class="nav-idx">01</span> Docs &amp; Links</a>
+          <a class="nav-link" href="fit.html"><span class="nav-idx">02</span> Fit Calculator</a>
+        </nav>
+        <a class="btn btn-primary" href="fit.html">Launch Calculator &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container home-container">
+    <!-- Intro Banner -->
+    <section class="editorial-section">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">EXT</span>
+          <div>
+            <h2>Leg Length Shims</h2>
+            <p class="section-sub">Compensate for leg length discrepancy at the cleat with a parametric 3D-printable shim generator for 2-bolt, 3-bolt, and 4-bolt cycling shoes.</p>
+          </div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="index.html#links">&larr; Back to Docs &amp; Links</a>
+      </div>
+
+      <div class="guide-ledger">
+        <div class="guide-cell">
+          <span class="guide-kicker">THE BIOMECHANICS</span>
+          <h3>Why Cyclists Use Cleat Shims</h3>
+          <p>
+            A true structural <strong>leg length discrepancy (LLD)</strong>—where one femur or tibia is physically
+            shorter—forces the pelvis to drop or rock toward the shorter side on every pedal stroke. That asymmetry
+            commonly triggers one-sided saddle sores, low-back tightness, or knee and Achilles irritation when saddle
+            height is dialed for the longer leg.
+          </p>
+        </div>
+        <div class="guide-cell">
+          <span class="guide-kicker">HOW MUCH TO SHIM</span>
+          <h3>Start Conservative &amp; Test</h3>
+          <p>
+            A <strong>cleat shim</strong> bolts between the shorter leg's shoe sole and cleat, bringing the pedal axle
+            closer to the foot without lowering the saddle for the longer leg. Fitters typically compensate for only
+            <strong>30%&ndash;50%</strong> of a confirmed discrepancy—starting around <strong>2&ndash;3 mm</strong> and
+            stepping up slowly over several rides.
+          </p>
+        </div>
+      </div>
+
+      <div class="trim-callout trim-callout-warn" style="margin-top: 16px;">
+        <strong>Longer cleat bolts required:</strong> Adding a shim reduces bolt thread engagement in the shoe sole by
+        the exact shim thickness. Always swap to longer stainless bolts (<strong>M5</strong> for 2-bolt &amp; 3-bolt;
+        <strong>M4</strong> for 4-bolt) equal to your stock bolt length <strong>plus the shim thickness</strong> so you
+        keep at least 4&ndash;5 mm of solid thread engagement, and check that the bolt tips do not poke through into the
+        insole.
+      </div>
+    </section>
+
+    <!-- Parametric Shim Generator + Live True 1:1 Profile -->
+    <section class="editorial-section" id="generator">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">01</span>
+          <div>
+            <h2>Parametric Leg Length Shim Generator (Browser STL)</h2>
+            <p class="section-sub">Pick your cleat pattern and thickness to generate a watertight, flat-bottom 3D-printable STL right in your browser—no CAD software or login required.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="wedge-gen-controls">
+        <div class="wg-row wg-row-shim">
+          <div class="wg-field">
+            <span class="wg-label-text">Cleat Type</span>
+            <div class="wg-seg wg-seg-3" role="group" aria-label="Cleat bolt pattern">
+              <button type="button" class="wg-seg-btn" data-cleat-type="2bolt">2-Bolt SPD</button>
+              <button type="button" class="wg-seg-btn active" data-cleat-type="3bolt">3-Bolt Road</button>
+              <button type="button" class="wg-seg-btn" data-cleat-type="4bolt">4-Bolt Speedplay</button>
+            </div>
+          </div>
+
+          <div class="wg-field wg-field-wide">
+            <div class="wg-label-row">
+              <label for="sgThickRange">Shim Thickness</label>
+              <span class="wg-readout"><strong id="sgThickVal">3.0 mm</strong> <span class="wg-us" id="sgBoltHint">Rec. M5 &times; 14 mm bolts</span></span>
+            </div>
+            <input type="range" id="sgThickRange" class="wg-slider" min="1.0" max="10.0" step="0.5" value="3.0">
+            <div class="wg-slider-ticks"><span>1 mm</span><span>3 mm</span><span>6 mm</span><span>10 mm</span></div>
+          </div>
+
+          <div class="wg-field">
+            <label for="sgThickInput">Exact (mm)</label>
+            <input type="number" id="sgThickInput" class="wg-num-input" min="0.5" max="15.0" step="0.5" value="3.0">
+          </div>
+        </div>
+
+        <div class="wg-row wg-row-secondary">
+          <div class="wg-field">
+            <label for="sgHoleStyle">Bolt Hole Style</label>
+            <select id="sgHoleStyle" class="crank-select">
+              <option value="slotted" selected>Slotted</option>
+              <option value="round">Round holes</option>
+            </select>
+          </div>
+
+          <div class="wg-field">
+            <label for="sgClearance">Bolt Clearance</label>
+            <select id="sgClearance" class="crank-select">
+              <option value="0.3">Snug (+0.3 mm)</option>
+              <option value="0.6" selected>Standard (+0.6 mm)</option>
+              <option value="1.0">Loose (+1.0 mm)</option>
+            </select>
+          </div>
+
+          <div class="wg-field">
+            <label for="sgSizePreset">Footprint Margin</label>
+            <select id="sgSizePreset" class="crank-select">
+              <option value="compact">Compact</option>
+              <option value="standard" selected>Standard</option>
+              <option value="wide">Wide</option>
+            </select>
+          </div>
+
+          <div class="wg-actions">
+            <button type="button" class="btn btn-primary" id="sgDlShim">Download Shim (.stl)</button>
+            <button type="button" class="btn btn-secondary" id="sgDlTest" title="Download a fast 0.4 mm test print to verify bolt hole alignment on your shoe">Test Fit Slice (0.4 mm)</button>
+          </div>
+        </div>
+
+        <div id="sgPatternNote" class="crank-adapt-note" aria-live="polite"></div>
+        <div id="sgStatus" class="crank-adapt-note" role="status" aria-live="polite" hidden></div>
+      </div>
+
+      <figure class="cad-diagram-frame" style="margin-top: 16px;">
+        <div class="blueprint-bar">
+          <span id="sgBarTitle">LIVE CAD // 3-BOLT ROAD &middot; 3.0 MM SHIM</span>
+          <span>TOP PLAN &amp; TRUE 1:1 PROFILE</span>
+        </div>
+        <svg
+          id="shimLiveSvg"
+          class="cad-diagram-img"
+          viewBox="0 0 920 410"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Live technical drawing showing top plan view and true 1:1 scale side profile for the configured cleat leg length shim"
+        ></svg>
+      </figure>
+
+      <div class="wedge-specs-row">
+        <div class="wedge-spec-pill"><span>Cleat Pattern</span><strong id="sgSpecPattern">3-Bolt Road (M5)</strong></div>
+        <div class="wedge-spec-pill"><span>Shim Thickness</span><strong id="sgSpecThick">3.0 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Footprint</span><strong id="sgSpecFootprint">62.0 &times; 64.5 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Min. Bolt Length</span><strong id="sgSpecBolts">M5 &times; 14 mm (+3.0 mm)</strong></div>
+      </div>
+    </section>
+
+    <!-- OpenSCAD Source & Printing Notes -->
+    <section class="editorial-section" id="downloads">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">02</span>
+          <div>
+            <h2>Parametric OpenSCAD &amp; Printing Notes</h2>
+            <p class="section-sub">Need custom hole spacing for a specific shoe or adapter plate? Grab the editable OpenSCAD source (works in OpenSCAD, FreeCAD, and MakerWorld Parametric Model Maker).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="trim-callout">
+        <strong>Print a quick test slice first:</strong> Shoe sole bolt patterns and tread lug clearances vary slightly
+        between brands (and 4-bolt Speedplay riders on 3-bolt shoes can either place a <strong>3-bolt shim</strong>
+        under the 3-to-4 adapter plate or tweak hole centers in the OpenSCAD file). Use the <strong>Test Fit Slice
+        (0.4 mm)</strong> button above to check bolt alignment in 3 minutes before committing to a solid print.
+      </div>
+
+      <div class="directory-grid" style="margin-top: 16px;">
+        <a class="dir-card dir-card-featured" href="downloads/SugarMag_leg_length_shim_parametric.scad" download>
+          <div class="dir-meta">
+            <span class="dir-code">OPENSCAD // PARAMETRIC</span>
+            <span class="dir-arrow" aria-hidden="true">&darr;</span>
+          </div>
+          <h4>Parametric Leg Length Shim (.scad)</h4>
+          <p>Customizer controls for 2-bolt SPD, 3-bolt road (SPD-SL / Look), and 4-bolt Speedplay patterns, thickness (0.5&ndash;15 mm), slotted or round holes, clearance, and custom hole spacing overrides.</p>
+        </a>
+      </div>
+
+      <div class="print-tips-box">
+        <h3>Recommended 3D Print Settings</h3>
+        <ul class="notes-list">
+          <li><strong>Orientation:</strong> Place the <strong>flat bottom face (Z = 0)</strong> directly on the build plate—zero supports required.</li>
+          <li><strong>Material:</strong> Cleat shims see high compressive clamping force and pedal torque. Print in <strong>PETG, ABS, ASA, or Nylon/CF</strong> (avoid brittle standard PLA for thick shims or heavy sprint loads).</li>
+          <li><strong>Infill &amp; walls:</strong> Print at <strong>100% solid infill</strong> (or 5+ perimeters with dense rectilinear infill) at <strong>0.16&ndash;0.20 mm</strong> layer height so the shim cannot crush or creep under bolt torque.</li>
+          <li><strong>Installation &amp; torque:</strong> Clean the shoe sole, stack the shim cleanly between the sole and cleat, install <strong>longer bolts</strong> with a drop of blue threadlocker if desired, and tighten evenly to the cleat manufacturer's spec (typically <strong>5&ndash;6 N&middot;m</strong> for M5; <strong>2.5&ndash;3 N&middot;m</strong> for M4). Re-check bolt tightness after your first ride.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>SugarMag Bike Fit System</strong> &middot; Local-first geometry tools. Nothing leaves your browser.</p>
+      <div class="footer-links">
+        <a href="index.html">Docs &amp; Links</a>
+        <a href="fit.html">Fit Calculator</a>
+        <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="shim-gen.js"></script>
+</body>
+</html>

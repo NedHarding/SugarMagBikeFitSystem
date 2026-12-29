@@ -4588,3 +4588,396 @@ body.mobile-mode .share-url-input {
     color: #5b5263;
   }
 }
+
+/* Leg Length Shim 3-option Cleat Selector Row */
+.wg-row-shim {
+  grid-template-columns: minmax(300px, 1.25fr) minmax(260px, 1.25fr) minmax(110px, 0.5fr);
+}
+
+.wg-seg-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.wg-seg-3 .wg-seg-btn {
+  white-space: nowrap;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+@media (max-width: 900px) {
+  .wg-row-shim {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================================
+ * Progressive Drop-Bar Fit & Lauf Size Recommender (fit-recommender.html)
+ * ============================================================================ */
+.rec-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rec-unit-seg {
+  min-width: 94px;
+}
+
+.rec-level-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.rec-level-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.12s, box-shadow 0.12s, background 0.12s, border-color 0.12s;
+}
+
+.rec-level-tab:hover {
+  transform: translateY(-1px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.rec-level-tab.active {
+  background: var(--ink);
+  color: #faf6ee;
+  box-shadow: 3px 3px 0 var(--pink);
+}
+
+.rec-lvl-code {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--pink);
+}
+
+.rec-level-tab.active .rec-lvl-code {
+  color: #f698c8;
+}
+
+.rec-level-tab strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  line-height: 1.2;
+}
+
+.rec-level-tab small {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.rec-level-tab.active small {
+  color: #dfd6e6;
+}
+
+.rec-controls-card {
+  gap: 14px;
+}
+
+.rec-shared-row {
+  grid-template-columns: minmax(250px, 1.45fr) minmax(110px, 0.55fr) minmax(240px, 1fr);
+}
+
+.rec-level-panel {
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rec-level-panel[hidden] {
+  display: none;
+}
+
+.rec-panel-note {
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.rec-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rec-panel-head strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.rec-panel-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.rec-preset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rec-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rec-three-col {
+  display: grid;
+  grid-template-columns: minmax(170px, 0.9fr) minmax(170px, 0.9fr) minmax(240px, 1.2fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.rec-style-row {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.5fr) minmax(150px, 0.6fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.rec-input-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rec-angle-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule);
+}
+
+.rec-field-hint {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.rec-static-field .rec-linked-val {
+  min-height: 33px;
+  display: flex;
+  align-items: center;
+  padding: 5px 9px;
+  border: 1.5px dashed var(--rule);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  background: var(--surface-muted);
+}
+
+/* Lauf Best Match Banner + 5-Size Card Strip */
+.rec-best-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #eef8f5;
+  border: 1.5px solid #146c5c;
+  border-radius: var(--radius-sm);
+  box-shadow: 3px 3px 0 #146c5c;
+}
+
+.rec-best-badge {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: #146c5c;
+  color: #faf6ee;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.rec-best-banner strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.rec-best-banner p {
+  margin: 3px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.rec-size-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rec-size-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: var(--radius-sm);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
+.rec-size-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--ink);
+}
+
+.rec-size-card.is-selected {
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.rec-size-card.rec-verdict-best {
+  border-color: #146c5c;
+  background: #f4fbf9;
+}
+
+.rec-size-card.rec-verdict-best.is-selected {
+  box-shadow: 3px 3px 0 #146c5c;
+}
+
+.rec-size-card.rec-verdict-alt {
+  border-color: #c84718;
+  background: #fdf8f4;
+}
+
+.rec-size-card.rec-verdict-out {
+  opacity: 0.68;
+}
+
+.rec-size-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rec-size-letter {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.rec-size-verdict {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+}
+
+.rec-verdict-best .rec-size-verdict {
+  background: #146c5c;
+  color: #ffffff;
+}
+
+.rec-verdict-alt .rec-size-verdict {
+  background: #c84718;
+  color: #ffffff;
+}
+
+.rec-size-geom {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.rec-size-cockpit {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--ink);
+}
+
+.rec-size-err {
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--ink-soft);
+}
+
+.rec-size-meta {
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.rec-warn-text {
+  color: var(--err);
+  font-weight: 600;
+}
+
+.rec-grid-tip {
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 980px) {
+  .rec-level-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rec-shared-row,
+  .rec-three-col,
+  .rec-style-row {
+    grid-template-columns: 1fr;
+  }
+  .rec-input-grid-4,
+  .rec-angle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rec-size-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .rec-level-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rec-two-col,
+  .rec-input-grid-4,
+  .rec-angle-grid,
+  .rec-size-grid {
+    grid-template-columns: 1fr;
+  }
+}
