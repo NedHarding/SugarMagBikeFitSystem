@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Drop-Bar Fit &amp; Lauf Size Recommender — SugarMag Bike Fit System</title>
-  <meta name="description" content="Progressive 5-level drop-bar bike fit recommender—from height-only to Competitive Cyclist 8-point and a 2D kinematic joint-angle solver—matched directly to Lauf Seigla and Úthald frame sizes.">
+  <meta name="description" content="Progressive 4-level drop-bar bike fit recommender—from height-only to 8-point body measurements—matched directly to Lauf Seigla and Úthald frame sizes.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
           <span class="section-index">REC</span>
           <div>
             <h2>Drop-Bar Fit &amp; Lauf Size Recommender</h2>
-            <p class="section-sub">Start with just your height or dial in full anthropometric and joint-angle kinematics—every level solves BB-origin contact points and matches Lauf Seigla &amp; Úthald sizes.</p>
+            <p class="section-sub">Start with just your height or dial in full 8-point body measurements—every level solves BB-origin contact points and matches Lauf Seigla &amp; Úthald sizes.</p>
           </div>
         </div>
         <div class="rec-head-actions">
@@ -57,7 +57,7 @@
         </div>
       </div>
 
-      <!-- 5-Level Precision Ladder -->
+      <!-- 4-Level Precision Ladder -->
       <div class="rec-level-bar" role="tablist" aria-label="Recommender precision level">
         <button type="button" class="rec-level-tab active" role="tab" aria-selected="true" data-rec-level="0">
           <span class="rec-lvl-code">LEVEL 0</span>
@@ -76,13 +76,8 @@
         </button>
         <button type="button" class="rec-level-tab" role="tab" aria-selected="false" data-rec-level="2">
           <span class="rec-lvl-code">LEVEL 2</span>
-          <strong>8-Point Fit</strong>
-          <small>Competitive Cyclist</small>
-        </button>
-        <button type="button" class="rec-level-tab" role="tab" aria-selected="false" data-rec-level="3">
-          <span class="rec-lvl-code">LEVEL 3</span>
-          <strong>2D Kinematic</strong>
-          <small>Joint-angle solver</small>
+          <strong>8-Point Body Fit</strong>
+          <small>Femur, trunk &amp; arm</small>
         </button>
       </div>
 
@@ -115,7 +110,7 @@
         <!-- LEVEL 0 Panel -->
         <div class="rec-level-panel" data-level-panel="0">
           <div class="rec-panel-note">
-            <strong>Level 0 — Quick Start:</strong> Enter just your standing height above. Assumes an average 47% cycling inseam ratio and a balanced all-road/gravel posture. Ready for more precision? Step across to Level 1, 1a, 2, or 3—your height carries over automatically.
+            <strong>Level 0 — Quick Start:</strong> Enter just your standing height above. Assumes an average 47% cycling inseam ratio and a balanced all-road/gravel posture. Ready for more precision? Step across to Level 1, 1a, or 2—your height carries over automatically.
           </div>
         </div>
 
@@ -168,23 +163,23 @@
           </div>
         </div>
 
-        <!-- LEVEL 2 Panel (Competitive Cyclist 8-Measurement System) -->
+        <!-- LEVEL 2 Panel (8-Point Body Fit) -->
         <div class="rec-level-panel" data-level-panel="2" hidden>
           <div class="rec-panel-head">
             <div>
-              <strong>Competitive Cyclist 8-Measurement Protocol</strong>
-              <span class="rec-panel-sub">All 8 anthropometric inputs modernized to BB-origin contact points. Unedited fields auto-estimate from your height.</span>
+              <strong>8-Point Body Fit</strong>
+              <span class="rec-panel-sub">Eight standard body measurements mapped directly to BB-origin contact points. Unedited fields auto-estimate from your height.</span>
             </div>
             <button type="button" class="btn btn-secondary btn-sm" data-reset-estimates>Reset Estimates from Height</button>
           </div>
 
           <div class="rec-style-row">
             <div class="wg-field">
-              <span class="wg-label-text">Fit Philosophy</span>
-              <div class="wg-seg wg-seg-3" role="group" aria-label="Competitive Cyclist fit philosophy">
-                <button type="button" class="wg-seg-btn" data-cc-style="competitive">Competitive</button>
-                <button type="button" class="wg-seg-btn active" data-cc-style="eddy">Eddy (Balanced)</button>
-                <button type="button" class="wg-seg-btn" data-cc-style="french">French (Upright)</button>
+              <span class="wg-label-text">Fit Style</span>
+              <div class="wg-seg wg-seg-3" role="group" aria-label="Fit style">
+                <button type="button" class="wg-seg-btn" data-fit-style="race">Race</button>
+                <button type="button" class="wg-seg-btn active" data-fit-style="balanced">Balanced</button>
+                <button type="button" class="wg-seg-btn" data-fit-style="endurance">Endurance</button>
               </div>
             </div>
 
@@ -240,109 +235,6 @@
               <span class="wg-label-text">8. Total Height</span>
               <div class="rec-linked-val">Uses Rider Height slider above</div>
               <span class="rec-field-hint">Change height above to rescale</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- LEVEL 3 Panel (2D Kinematic Joint-Angle Solver) -->
-        <div class="rec-level-panel" data-level-panel="3" hidden>
-          <div class="rec-panel-head">
-            <div>
-              <strong>2D Articulated Kinematic Joint-Angle Solver</strong>
-              <span class="rec-panel-sub">Directly solves pedal &rarr; ankle &rarr; knee &rarr; hip (80 mm BRP) &rarr; shoulder &rarr; elbow &rarr; lever hood from skeletal lengths and target angles.</span>
-            </div>
-            <div class="rec-preset-row">
-              <button type="button" class="btn btn-secondary btn-sm" data-kin-preset="endurance">Endurance</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-kin-preset="balanced">Balanced</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-kin-preset="race">Race</button>
-              <button type="button" class="btn btn-secondary btn-sm" data-reset-estimates>Reset</button>
-            </div>
-          </div>
-
-          <div class="rec-input-grid-4">
-            <div class="wg-field">
-              <label for="recFemur3">Femur Axis (<span data-unit-label>cm</span>)</label>
-              <input type="number" id="recFemur3" class="wg-num-input" step="0.5">
-              <span class="rec-field-hint">Hip pivot (trochanter) to knee</span>
-            </div>
-            <div class="wg-field">
-              <label for="recTibia3">Tibia Axis (<span data-unit-label>cm</span>)</label>
-              <input type="number" id="recTibia3" class="wg-num-input" step="0.5">
-              <span class="rec-field-hint">Knee axis to outer ankle bone</span>
-            </div>
-            <div class="wg-field">
-              <label for="recTorso3">Seated Torso (<span data-unit-label>cm</span>)</label>
-              <input type="number" id="recTorso3" class="wg-num-input" step="0.5">
-              <span class="rec-field-hint">Hip pivot to shoulder axis</span>
-            </div>
-            <div class="wg-field">
-              <label for="recUpperArm3">Upper Arm (<span data-unit-label>cm</span>)</label>
-              <input type="number" id="recUpperArm3" class="wg-num-input" step="0.5">
-              <span class="rec-field-hint">Shoulder axis to elbow axis</span>
-            </div>
-            <div class="wg-field">
-              <label for="recForearmGrip3">Forearm + Palm (<span data-unit-label>cm</span>)</label>
-              <input type="number" id="recForearmGrip3" class="wg-num-input" step="0.5">
-              <span class="rec-field-hint">Elbow axis to hood grip web</span>
-            </div>
-            <div class="wg-field">
-              <label for="recInseam3">Inseam (Standover, <span data-unit-label>cm</span>)</label>
-              <input type="number" id="recInseam3" class="wg-num-input" step="0.5">
-              <span class="rec-field-hint">Used for frame clearance check</span>
-            </div>
-            <div class="wg-field">
-              <label for="recShoe3">Shoe Size (EU)</label>
-              <input type="number" id="recShoe3" class="wg-num-input" min="35" max="49" step="1" value="43">
-              <span class="rec-field-hint">Sets cleat-to-ankle offset</span>
-            </div>
-            <div class="wg-field">
-              <label for="recCrank3">Crank Length (mm)</label>
-              <select id="recCrank3" class="crank-select">
-                <option value="160">160 mm</option>
-                <option value="165">165 mm</option>
-                <option value="167.5">167.5 mm</option>
-                <option value="170">170 mm</option>
-                <option value="172.5" selected>172.5 mm</option>
-                <option value="175">175 mm</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="rec-angle-grid">
-            <div class="wg-field">
-              <div class="wg-label-row">
-                <label for="recKnee3">BDC Knee Flexion</label>
-                <span class="wg-readout"><strong id="recKnee3Val">36°</strong></span>
-              </div>
-              <input type="range" id="recKnee3" class="wg-slider" min="28" max="44" step="1" value="36">
-              <div class="wg-slider-ticks"><span>28° (higher)</span><span>36° sweet spot</span><span>44° (lower)</span></div>
-            </div>
-
-            <div class="wg-field">
-              <div class="wg-label-row">
-                <label for="recTorsoAng3">Torso Angle</label>
-                <span class="wg-readout"><strong id="recTorsoAng3Val">46°</strong></span>
-              </div>
-              <input type="range" id="recTorsoAng3" class="wg-slider" min="36" max="56" step="1" value="46">
-              <div class="wg-slider-ticks"><span>36° Aero</span><span>46° All-Road</span><span>56° Upright</span></div>
-            </div>
-
-            <div class="wg-field">
-              <div class="wg-label-row">
-                <label for="recShoulder3">Shoulder Angle</label>
-                <span class="wg-readout"><strong id="recShoulder3Val">74°</strong></span>
-              </div>
-              <input type="range" id="recShoulder3" class="wg-slider" min="64" max="88" step="1" value="74">
-              <div class="wg-slider-ticks"><span>64° Compact</span><span>74° Neutral</span><span>88° Stretched</span></div>
-            </div>
-
-            <div class="wg-field">
-              <div class="wg-label-row">
-                <label for="recElbow3">Elbow Bend</label>
-                <span class="wg-readout"><strong id="recElbow3Val">20°</strong></span>
-              </div>
-              <input type="range" id="recElbow3" class="wg-slider" min="8" max="32" step="1" value="20">
-              <div class="wg-slider-ticks"><span>8° Straight</span><span>20° Relaxed</span><span>32° Deep bend</span></div>
             </div>
           </div>
         </div>
@@ -444,13 +336,13 @@
       </div>
     </section>
 
-    <!-- Section 03: Measurement Guide for Levels 1a, 2, and 3 -->
+    <!-- Section 03: Measurement Guide for Levels 1a and 2 -->
     <section class="editorial-section" id="measure-guide">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="section-index">03</span>
           <div>
-            <h2>How to Take Body Measurements (Levels 1a, 2 &amp; 3)</h2>
+            <h2>How to Take Body Measurements (Levels 1a &amp; 2)</h2>
             <p class="section-sub">Quick reference when you step beyond Height + Sliders into direct body measurements.</p>
           </div>
         </div>
@@ -468,7 +360,7 @@
         </div>
         <div class="guide-cell">
           <span class="guide-kicker">LEVEL 2 · PARTNER HELPS</span>
-          <h3>Competitive Cyclist 8-Point</h3>
+          <h3>8-Point Body Measurements</h3>
           <p>
             <strong>Thigh</strong> is measured seated flat against a wall from the wall to the front of your kneecap.
             <strong>Lower Leg</strong> is seated barefoot from floor to the top edge of your knee. <strong>Trunk</strong>
@@ -477,13 +369,13 @@
           </p>
         </div>
         <div class="guide-cell">
-          <span class="guide-kicker">LEVEL 3 · JOINT AXES</span>
-          <h3>Skeletal Linkages &amp; Angles</h3>
+          <span class="guide-kicker">LAUF SIZING</span>
+          <h3>Between Two Sizes?</h3>
           <p>
-            Instead of soft-tissue edges, Level 3 uses joint-to-joint pivots: <strong>Femur</strong> (hip bump /
-            greater trochanter to lateral knee center), <strong>Tibia</strong> (knee center to outer ankle bone),
-            <strong>Seated Torso</strong> (hip pivot to shoulder joint), and <strong>Upper Arm / Forearm</strong>
-            between shoulder, elbow, and hood grip web.
+            Lauf ships both Seigla and Úthald with <strong>35 mm of steerer spacers</strong>, a flippable
+            <strong>&plusmn;6&deg; stem</strong>, and geometry tuned for a <strong>0-setback seatpost</strong>.
+            If two sizes both fit, size down for lower front-end potential and quicker steering, or size up for a
+            taller stack with fewer spacers and calmer handling.
           </p>
         </div>
         <div class="guide-cell">

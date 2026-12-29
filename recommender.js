@@ -1,6 +1,6 @@
 /* ============================================================================
  * SugarMag Bike Fit System — Progressive Drop-Bar Fit & Lauf Size Recommender
- * Pure client-side biomechanics engine (Levels 0, 1, 1a, 2, 3), Lauf Seigla &
+ * Pure client-side biomechanics engine (Levels 0, 1, 1a, 2), Lauf Seigla &
  * Úthald size/cockpit matcher, BB-origin rider + frame SVG renderer, and
  * Fit Calculator deep-link integration via window.SugarMagCodec.
  * ============================================================================ */
@@ -30,8 +30,8 @@
       barName: 'Lauf Smoothie (Gravel)',
       barReach: 80,
       barDrop: 125,
-      hoodReach: 20,
-      hoodY: 10,
+      hoodReach: 10,
+      hoodY: 12,
       headsetCap: 10,
       halfStemClamp: 20,
       maxSpacers: 35,
@@ -59,8 +59,8 @@
       barName: 'Lauf Smoothie Road',
       barReach: 75,
       barDrop: 125,
-      hoodReach: 20,
-      hoodY: 10,
+      hoodReach: 10,
+      hoodY: 12,
       headsetCap: 10,
       halfStemClamp: 20,
       maxSpacers: 35,
@@ -104,7 +104,7 @@
   }
 
   // Given height (mm) and optional known inseam (mm), generate anatomically
-  // coherent defaults for Level 2 (Competitive Cyclist 8-point) & Level 3 (Kinematic).
+  // coherent defaults for Level 2 (8-Point Body Fit) and the illustrative rider preview.
   function estimateAnatomy(heightMm, knownInseamMm = null) {
     const H = clamp(Number(heightMm) || 1780, 1450, 2100);
     const inseam = knownInseamMm
@@ -118,14 +118,14 @@
       height: round1(H),
       inseam: round1(inseam),
       wingspan: round1(H),
-      // Level 2 (Competitive Cyclist protocol definitions)
+      // Level 2 (8-Point Body Fit protocol definitions)
       ccSternalNotch: round1(inseam + upperBody * 0.656), // ~0.818 * H at average proportions
       ccTrunk: round1(upperBody * 0.656),                 // seated bench-to-sternal-notch (~0.348 * H)
       ccArm: round1(H * 0.376),                           // acromion to center of pen grip
       ccForearm: round1(H * 0.194),                       // elbow tip to center of pen grip
       ccThigh: round1(inseam * 0.728),                    // seated wall to front of kneecap (~0.342 * H)
       ccLowerLeg: round1(inseam * 0.649),                 // seated floor to top of kneecap (~0.305 * H)
-      // Level 3 (Skeletal joint-to-joint segment lengths)
+      // Illustrative skeleton segment lengths for the Rider + Frame preview
       kFemur: round1(H * 0.235 * legScale),               // hip pivot (trochanter) to knee axis
       kTibia: round1(H * 0.240 * legScale),               // knee axis to ankle axis (lateral malleolus)
       kTorso: round1(H * 0.278 * upperScale),             // seated hip pivot to shoulder axis (incl. mild spinal curve)
@@ -160,113 +160,8 @@
     return c1.x >= c2.x ? c1 : c2;
   }
 
-  function solveLowerBodyKinematics({
-    femur,
-    tibia,
-    footLen,
-    crankLen,
-    kneeFlexBdcDeg,
-    effStaDeg,
-    ankleBdcDeg = 20,
-    ankle3Deg = 8,
-  }) {
-    // Pedal + shoe stack & cleat-to-ankle geometry
-    const shoeStack = 20;
-    const cleatToAnkle = footLen * 0.495;
-    const ankleAboveSole = footLen * 0.220;
-
-    // 1. BDC pedal & ankle (crank pointing straight down: (0, -crankLen))
-    const pedalBdc = { x: 0, y: -crankLen };
-    const aBdc = ankleBdcDeg * DEG2RAD;
-    const ankleBdc = {
-      x: pedalBdc.x - cleatToAnkle * Math.cos(aBdc) + ankleAboveSole * Math.sin(aBdc),
-      y: pedalBdc.y + shoeStack + cleatToAnkle * Math.sin(aBdc) + ankleAboveSole * Math.cos(aBdc),
-    };
-
-    // 2. Target hip-to-ankle distance from Law of Cosines for desired knee flexion
-    const internalKneeRad = (180 - kneeFlexBdcDeg) * DEG2RAD;
-    const targetHipAnkleDist = Math.sqrt(
-      femur * femur + tibia * tibia - 2 * femur * tibia * Math.cos(internalKneeRad)
-    );
-
-    // 3. Place hip joint along the effective seat-tube ray so dist(hip, ankleBdc) = targetHipAnkleDist
-    //    Hip joint sits ~40 mm forward & ~50 mm above the 80 mm saddle BRP
-    const hipForwardOfBrp = 40;
-    const hipAboveBrp = 50;
-    const staRad = effStaDeg * DEG2RAD;
-    const rx = -Math.cos(staRad);
-    const ry = Math.sin(staRad);
-
-    // Solve | (dCS*rx + hipForwardOfBrp - ankleBdc.x, dCS*ry + hipAboveBrp - ankleBdc.y) | = targetHipAnkleDist
-    const ox = hipForwardOfBrp - ankleBdc.x;
-    const oy = hipAboveBrp - ankleBdc.y;
-    const b = 2 * (ox * rx + oy * ry);
-    const c = ox * ox + oy * oy - targetHipAnkleDist * targetHipAnkleDist;
-    const disc = Math.max(0, b * b - 4 * c);
-    const dCS = clamp((-b + Math.sqrt(disc)) / 2, 520, 960);
-
-    const saddleX = dCS * rx;
-    const saddleY = dCS * ry;
-    const hip = {
-      x: saddleX + hipForwardOfBrp,
-      y: saddleY + hipAboveBrp,
-    };
-
-    const kneeBdc = circleIntersectionKnee(hip, femur, ankleBdc, tibia);
-
-    // 4. 3 o'clock pedal & KOPS check (crank horizontal forward: (+crankLen, 0))
-    const pedal3 = { x: crankLen, y: 0 };
-    const a3 = ankle3Deg * DEG2RAD;
-    const ankle3 = {
-      x: pedal3.x - cleatToAnkle * Math.cos(a3) + ankleAboveSole * Math.sin(a3),
-      y: pedal3.y + shoeStack + cleatToAnkle * Math.sin(a3) + ankleAboveSole * Math.cos(a3),
-    };
-    const knee3 = circleIntersectionKnee(hip, femur, ankle3, tibia);
-    // Anterior kneecap / tibial tuberosity sits ~20 mm forward of lateral condyle axis
-    const kopsOffsetMm = round1(knee3.x + 20 - pedal3.x);
-
-    return {
-      dCS,
-      saddleX,
-      saddleY,
-      setback: -saddleX,
-      hip,
-      pedalBdc,
-      ankleBdc,
-      kneeBdc,
-      pedal3,
-      ankle3,
-      knee3,
-      kopsOffsetMm,
-    };
-  }
-
-  function solveUpperBodyKinematics({ hip, torso, upperArm, forearmGrip, torsoAngleDeg, shoulderAngleDeg, elbowBendDeg }) {
-    const tRad = torsoAngleDeg * DEG2RAD;
-    const shoulder = {
-      x: hip.x + torso * Math.cos(tRad),
-      y: hip.y + torso * Math.sin(tRad),
-    };
-
-    const upperArmDirDeg = torsoAngleDeg + shoulderAngleDeg - 180;
-    const uaRad = upperArmDirDeg * DEG2RAD;
-    const elbow = {
-      x: shoulder.x + upperArm * Math.cos(uaRad),
-      y: shoulder.y + upperArm * Math.sin(uaRad),
-    };
-
-    const forearmDirDeg = upperArmDirDeg + elbowBendDeg;
-    const faRad = forearmDirDeg * DEG2RAD;
-    const hand = {
-      x: elbow.x + forearmGrip * Math.cos(faRad),
-      y: elbow.y + forearmGrip * Math.sin(faRad),
-    };
-
-    return { shoulder, elbow, hand, upperArmDirDeg, forearmDirDeg };
-  }
-
   // Inverse upper-body helper for Levels 0, 1, 1a, 2 so the Rider + Frame SVG
-  // can still show an accurate illustrative posture for every level!
+  // shows an illustrative posture on the selected Lauf frame.
   function buildIllustrativeSkeleton(fit, anatomy, torsoAngleDeg) {
     const hip = { x: fit.saddleX + 40, y: fit.saddleY + 50 };
     const crankLen = fit.crankLen || 172.5;
@@ -442,12 +337,12 @@
     const saddleY = dCS * Math.sin(staRad);
 
     // Cockpit horizontal reach (80 mm BRP -> lever hoods)
-    // Driven by upper body (H - ins) and arm reach (span / 2) + posture
+    // Driven by upper body (H - ins) and arm reach (wingspan / ape index) + posture
     const upperBody = H - ins; // ~943 mm for 1780 mm average rider
     const apeDelta = span - H; // positive ape index adds reach
     // At H=1780, ins=837, upperBody=943, p=0:
-    //   saddleToLeverX = 0.525*943 + 0.156*1780 = 495.1 + 277.7 = 772.8 mm -> leverX = 772.8 - 220 = 553 mm!
-    const saddleToLeverX = 0.525 * upperBody + 0.156 * H + 0.24 * apeDelta + p * 8.5;
+    //   saddleToLeverX = 0.515*943 + 0.157*1780 = 485.6 + 279.5 = 765.1 mm -> leverX = 545.4 mm
+    const saddleToLeverX = 0.515 * upperBody + 0.157 * H + 0.28 * apeDelta + p * 8.5;
     const leverX = saddleX + saddleToLeverX;
 
     // Saddle-to-lever drop (mm): scales with height/torso & strongly with posture slider
@@ -508,6 +403,10 @@
     const posture = clamp(Number(input.posture) || 0, -3, 3); // -3 upright, +3 aggressive
     const inseamRatio = 0.470 + legBias * 0.010; // 0.440 to 0.500
     const estInseam = round1(H * inseamRatio);
+    // Anthropometric limb correlation: longer legs relative to torso typically accompany
+    // modestly longer arms (positive ape index), offsetting much of the shorter torso.
+    const estWingspan = round1(H + 1.65 * (estInseam - H * 0.470));
+    const estApeMm = round0(estWingspan - H);
 
     const legLabels = ['Very short legs', 'Shorter legs', 'Slightly short legs', 'Average ratio', 'Slightly long legs', 'Longer legs', 'Very long legs'];
     const posLabels = ['Very upright', 'Endurance upright', 'Relaxed all-road', 'Balanced neutral', 'Sporty fast', 'Aggressive', 'Low race'];
@@ -518,16 +417,17 @@
       modelId: input.modelId,
       height: H,
       inseam: estInseam,
-      wingspan: H,
+      wingspan: estWingspan,
       posture,
       extraMetrics: [
         { label: 'Est. Inseam', value: `${(estInseam / 10).toFixed(1)} cm (${(inseamRatio * 100).toFixed(1)}%)` },
+        { label: 'Est. Ape Index', value: `${estApeMm >= 0 ? '+' : ''}${(estApeMm / 10).toFixed(1)} cm` },
         { label: 'Proportion', value: legLabels[Math.round(legBias) + 3] || 'Average' },
         { label: 'Posture', value: posLabels[Math.round(posture) + 3] || 'Balanced' },
       ],
       notes: [
-        `Leg-to-torso bias shifts estimated inseam to ${(inseamRatio * 100).toFixed(1)}% of height while holding total height fixed.`,
-        'Longer legs raise saddle height & stack while shortening torso reach; shorter legs lengthen torso reach and favor slightly lower stack.',
+        `Leg-to-torso bias shifts estimated inseam to ${(inseamRatio * 100).toFixed(1)}% of height and applies mild limb-length correlation (longer legs usually pair with slightly longer arms).`,
+        'If your arm span differs from your leg proportion, switch to Level 1a to enter your exact wingspan.',
       ],
     });
   }
@@ -535,7 +435,10 @@
   function computeLevel1a(input) {
     const H = clamp(Number(input.height) || 1780, 1450, 2100);
     const ins = clamp(Number(input.inseam) || H * 0.470, 640, 1050);
-    const wingspan = input.wingspan ? clamp(Number(input.wingspan), 1400, 2200) : H;
+    const hasExplicitWingspan = Boolean(input.wingspan);
+    const wingspan = hasExplicitWingspan
+      ? clamp(Number(input.wingspan), 1400, 2200)
+      : round1(H + 1.4 * (ins - H * 0.470));
     const posture = clamp(Number(input.posture) || 0, -3, 3);
     const inseamPct = (ins / H) * 100;
     const apeMm = round1(wingspan - H);
@@ -554,19 +457,19 @@
       posture,
       extraMetrics: [
         { label: 'Inseam Ratio', value: `${inseamPct.toFixed(1)}% (${propSummary})` },
-        { label: 'Ape Index', value: `${apeMm >= 0 ? '+' : ''}${(apeMm / 10).toFixed(1)} cm` },
+        { label: hasExplicitWingspan ? 'Ape Index' : 'Est. Ape Index', value: `${apeMm >= 0 ? '+' : ''}${(apeMm / 10).toFixed(1)} cm` },
       ],
       notes: [
         'Measured cycling inseam directly anchors your saddle height (0.883× LeMond baseline) and real leg-to-torso split.',
-        apeMm !== 0
-          ? `Ape index (${apeMm >= 0 ? '+' : ''}${round0(apeMm)} mm) adjusts horizontal cockpit reach.`
-          : 'Wingspan equals height (neutral ape index).',
+        hasExplicitWingspan
+          ? `Measured ape index (${apeMm >= 0 ? '+' : ''}${round0(apeMm)} mm) directly adjusts horizontal cockpit reach.`
+          : `Wingspan left blank — estimated ${apeMm >= 0 ? '+' : ''}${round0(apeMm)} mm ape index from your leg-to-height ratio (enter your actual wingspan to override).`,
       ],
     });
   }
 
   function computeLevel2(input) {
-    // Competitive Cyclist 8-Measurement System modernized to BB-origin contact points
+    // 8-Point Body Fit mapped directly to BB-origin contact points
     const H = clamp(Number(input.height) || 1780, 1450, 2100);
     const ins = clamp(Number(input.inseam) || H * 0.470, 640, 1050);
     const base = estimateAnatomy(H, ins);
@@ -577,30 +480,31 @@
     const forearm = clamp(Number(input.ccForearm) || base.ccForearm, 230, 460);
     const thigh = clamp(Number(input.ccThigh) || base.ccThigh, 430, 780);
     const lowerLeg = clamp(Number(input.ccLowerLeg) || base.ccLowerLeg, 390, 700);
-    const style = ['competitive', 'eddy', 'french'].includes(input.ccStyle) ? input.ccStyle : 'eddy';
+    const rawStyle = input.fitStyle || input.ccStyle;
+    const style = ['race', 'balanced', 'endurance'].includes(rawStyle) ? rawStyle : 'balanced';
     const crankLen = Number(input.crankLen) || defaultCrankForInseam(ins);
     const barW = defaultBarWidthForHeight(H);
 
-    // Style presets matching Competitive Cyclist's 3 canonical road/all-road philosophies
+    // Three drop-bar fit styles
     const presets = {
-      competitive: {
-        label: 'Competitive Fit',
+      race: {
+        label: 'Race',
         dcsDelta: 0,
         staBase: 73.2,
         reachFactor: 1.225,
         dropCoeff: 0.122,
         torsoDeg: 42,
       },
-      eddy: {
-        label: 'Eddy Fit (Balanced)',
+      balanced: {
+        label: 'Balanced',
         dcsDelta: 2,
         staBase: 72.7,
         reachFactor: 1.202,
         dropCoeff: 0.090,
         torsoDeg: 46,
       },
-      french: {
-        label: 'French Fit (Endurance)',
+      endurance: {
+        label: 'Endurance',
         dcsDelta: 5,
         staBase: 72.2,
         reachFactor: 1.178,
@@ -623,7 +527,7 @@
     const saddleY = dCS * Math.sin(staRad);
 
     // 3. Cockpit reach from Trunk + Arm + Forearm balance
-    // Weighted upper-body reach index (~641 mm for a 178 cm rider -> ~771 mm Eddy saddleToLeverX)
+    // Weighted upper-body reach index (~641 mm for a 178 cm rider -> ~771 mm Balanced saddleToLeverX)
     const forearmDelta = forearm - 0.515 * arm;
     const cockpitIndex = 0.56 * trunk + 0.44 * arm + 0.18 * forearmDelta;
     const saddleToLeverX = cockpitIndex * pr.reachFactor;
@@ -634,11 +538,11 @@
     const drop = torsoHeight * pr.dropCoeff + (arm - H * 0.376) * 0.15;
     const leverY = saddleY - drop;
 
-    // Classic Competitive Cyclist summary figures for reference
+    // Traditional reference summary figures
     const noseToBarCenter = round1(saddleToLeverX - 125 - 95); // ~80mm BRP-to-nose (~125) + bar+hood (~95)
     const estEttPlusStem = round1(leverX - 95 + setback * 0.58);
 
-    // Build illustrative skeleton using scaled segments from CC measurements
+    // Build illustrative skeleton using scaled segments from the 8-point measurements
     const anatomy = estimateAnatomy(H, ins);
     anatomy.kFemur = round1(clamp(thigh * 0.688, 320, 560));
     anatomy.kTibia = round1(clamp(lowerLeg * 0.785, 310, 550));
@@ -650,7 +554,7 @@
 
     return finalizeFit({
       level: '2',
-      levelLabel: `Level 2 · 8-Point (${pr.label})`,
+      levelLabel: `Level 2 · 8-Point Body Fit (${pr.label})`,
       modelId: input.modelId,
       height: H,
       inseam: ins,
@@ -668,7 +572,7 @@
         { label: 'Est. ETT + Stem', value: `${(estEttPlusStem / 10).toFixed(1)} cm` },
       ],
       notes: [
-        `Competitive Cyclist 8-point measurements mapped directly to BB-origin contact points using ${pr.label}.`,
+        `8-point body measurements mapped directly to BB-origin contact points using the ${pr.label} fit style.`,
         femurRatio > 1.16
           ? 'Your femur-to-tibia ratio is above average — shifted saddle slightly rearward for balanced knee-over-pedal alignment.'
           : femurRatio < 1.08
@@ -678,113 +582,11 @@
     });
   }
 
-  function computeLevel3(input) {
-    // 2D Articulated Joint-Angle Kinematic Solver
-    const H = clamp(Number(input.height) || 1780, 1450, 2100);
-    const ins = clamp(Number(input.inseam) || H * 0.470, 640, 1050);
-    const base = estimateAnatomy(H, ins);
-
-    const femur = clamp(Number(input.kFemur) || base.kFemur, 300, 560);
-    const tibia = clamp(Number(input.kTibia) || base.kTibia, 300, 560);
-    const torso = clamp(Number(input.kTorso) || base.kTorso, 360, 680);
-    const upperArm = clamp(Number(input.kUpperArm) || base.kUpperArm, 220, 440);
-    const forearmGrip = clamp(Number(input.kForearmGrip) || base.kForearmGrip, 220, 440);
-    const shoeEu = clamp(Number(input.shoeEu) || base.shoeEu, 35, 49);
-    const crankLen = clamp(Number(input.crankLen) || base.crankLen, 155, 180);
-    const barW = defaultBarWidthForHeight(H);
-
-    // Target biomechanical joint angles
-    const kneeFlexDeg = clamp(Number(input.kneeFlexDeg) || 36, 26, 46);
-    const torsoAngleDeg = clamp(Number(input.torsoAngleDeg) || 46, 34, 58);
-    const shoulderAngleDeg = clamp(Number(input.shoulderAngleDeg) || 74, 62, 92);
-    const elbowBendDeg = clamp(Number(input.elbowBendDeg) || 20, 5, 35);
-
-    const footLen = shoeEuToFootLengthMm(shoeEu);
-
-    // Solve effective seat angle so 3 o'clock knee aligns cleanly near KOPS
-    // (slightly rearward ~-5 mm for endurance / ~+5 mm forward for low race torso angles)
-    const targetKops = clamp((46 - torsoAngleDeg) * 1.2, -12, 12);
-    let bestSta = 72.7;
-    let bestLower = null;
-    let bestKopsErr = Infinity;
-    for (let sta = 69.5; sta <= 76.5; sta += 0.25) {
-      const trial = solveLowerBodyKinematics({
-        femur,
-        tibia,
-        footLen,
-        crankLen,
-        kneeFlexBdcDeg: kneeFlexDeg,
-        effStaDeg: sta,
-      });
-      const err = Math.abs(trial.kopsOffsetMm - targetKops);
-      if (err < bestKopsErr) {
-        bestKopsErr = err;
-        bestSta = sta;
-        bestLower = trial;
-      }
-    }
-
-    const upper = solveUpperBodyKinematics({
-      hip: bestLower.hip,
-      torso,
-      upperArm,
-      forearmGrip,
-      torsoAngleDeg,
-      shoulderAngleDeg,
-      elbowBendDeg,
-    });
-
-    const skeleton = {
-      hip: bestLower.hip,
-      pedalBdc: bestLower.pedalBdc,
-      ankleBdc: bestLower.ankleBdc,
-      kneeBdc: bestLower.kneeBdc,
-      pedal3: bestLower.pedal3,
-      ankle3: bestLower.ankle3,
-      knee3: bestLower.knee3,
-      shoulder: upper.shoulder,
-      elbow: upper.elbow,
-      hand: upper.hand,
-      angles: {
-        kneeFlexDeg: round1(kneeFlexDeg),
-        torsoAngleDeg: round1(torsoAngleDeg),
-        shoulderAngleDeg: round1(shoulderAngleDeg),
-        elbowBendDeg: round1(elbowBendDeg),
-      },
-    };
-
-    return finalizeFit({
-      level: '3',
-      levelLabel: 'Level 3 · 2D Kinematic Solver',
-      modelId: input.modelId,
-      height: H,
-      inseam: ins,
-      crankLen,
-      barW,
-      saddleX: bestLower.saddleX,
-      saddleY: bestLower.saddleY,
-      leverX: upper.hand.x,
-      leverY: upper.hand.y,
-      skeleton,
-      extraMetrics: [
-        { label: 'Knee Flex (BDC)', value: `${round1(kneeFlexDeg)}°` },
-        { label: '3 o’clock KOPS', value: `${bestLower.kopsOffsetMm >= 0 ? '+' : ''}${bestLower.kopsOffsetMm} mm` },
-        { label: 'Torso / Shoulder', value: `${round0(torsoAngleDeg)}° / ${round0(shoulderAngleDeg)}°` },
-        { label: 'Solved STA', value: `${bestSta.toFixed(1)}°` },
-      ],
-      notes: [
-        `Solved directly from skeletal linkages: ${round0(kneeFlexDeg)}° knee flexion at BDC sets saddle height, 3 o'clock KOPS sets setback, and your torso/shoulder/elbow angles project directly to lever X/Y.`,
-        `Shoe EU ${shoeEu} (${round0(footLen)} mm foot) and ${crankLen} mm cranks are included in the pedal-to-ankle geometry.`,
-      ],
-    });
-  }
-
   function computeFit(level, input) {
     if (level === '0') return computeLevel0(input);
     if (level === '1') return computeLevel1(input);
     if (level === '1a') return computeLevel1a(input);
-    if (level === '2') return computeLevel2(input);
-    return computeLevel3(input);
+    return computeLevel2(input);
   }
 
   // ---------- Lauf Drop-Bar Size & Cockpit Matcher ----------
@@ -869,9 +671,27 @@
     }
 
     // Approximate exposed seatpost sanity note
+    const stemAngleStr = `${best.stemAngle > 0 ? '+' : ''}${best.stemAngle}°`;
+    let stemAction = `Keep stock ${best.stemLen} mm stem (${stemAngleStr})`;
+    if (best.stemLen === frame.stockStem && best.stemAngle > 0) {
+      stemAction = `Flip stock ${best.stemLen} mm stem to ${stemAngleStr}`;
+    } else if (best.stemLen !== frame.stockStem) {
+      stemAction = `Swap stock ${frame.stockStem} mm → ${best.stemLen} mm stem (${stemAngleStr})`;
+    }
+
+    const removedSpacers = model.maxSpacers - best.spacers;
+    let spacerAction = `Use ${best.spacers} mm spacers (remove ${removedSpacers} mm from ${model.maxSpacers} mm stock)`;
+    if (best.spacers === model.maxSpacers) {
+      spacerAction = `Keep all ${model.maxSpacers} mm stock spacers`;
+    } else if (best.spacers === 0) {
+      spacerAction = `0 mm spacers (slam stem; remove all ${model.maxSpacers} mm)`;
+    }
+
     return {
       frame,
       cockpit: best,
+      stemAction,
+      spacerAction,
       standoverClearance,
       standoverWarn,
       seatpostNote,
@@ -1265,8 +1085,8 @@
       posture: 0,
       inseam: 837,
       wingspan: '',
-      // Level 2 (Competitive Cyclist 8-point)
-      ccStyle: 'eddy',
+      // Level 2 (8-Point Body Fit)
+      fitStyle: 'balanced',
       ccSternalNotch: 1456,
       ccTrunk: 619,
       ccArm: 670,
@@ -1274,18 +1094,6 @@
       ccThigh: 609,
       ccLowerLeg: 543,
       ccCrankLen: 172.5,
-      // Level 3 (Kinematic)
-      kFemur: 418,
-      kTibia: 427,
-      kTorso: 495,
-      kUpperArm: 310,
-      kForearmGrip: 310,
-      shoeEu: 43,
-      kCrankLen: 172.5,
-      kneeFlexDeg: 36,
-      torsoAngleDeg: 46,
-      shoulderAngleDeg: 74,
-      elbowBendDeg: 20,
       // Track manual overrides so changing height/inseam smartly updates unedited fields
       touched: {},
     };
@@ -1334,13 +1142,6 @@
         ccThigh: est.ccThigh,
         ccLowerLeg: est.ccLowerLeg,
         ccCrankLen: est.crankLen,
-        kFemur: est.kFemur,
-        kTibia: est.kTibia,
-        kTorso: est.kTorso,
-        kUpperArm: est.kUpperArm,
-        kForearmGrip: est.kForearmGrip,
-        shoeEu: est.shoeEu,
-        kCrankLen: est.crankLen,
       };
       Object.entries(map).forEach(([k, v]) => {
         if (forceAll || !state.touched[k]) {
@@ -1391,12 +1192,6 @@
         ['recForearm2', 'ccForearm'],
         ['recThigh2', 'ccThigh'],
         ['recLowerLeg2', 'ccLowerLeg'],
-        ['recInseam3', 'inseam'],
-        ['recFemur3', 'kFemur'],
-        ['recTibia3', 'kTibia'],
-        ['recTorso3', 'kTorso'],
-        ['recUpperArm3', 'kUpperArm'],
-        ['recForearmGrip3', 'kForearmGrip'],
       ];
       lenFields.forEach(([id, key]) => {
         const el = $(id);
@@ -1405,24 +1200,11 @@
       });
 
       if ($('recCrank2')) $('recCrank2').value = String(state.ccCrankLen);
-      if ($('recCrank3')) $('recCrank3').value = String(state.kCrankLen);
-      if ($('recShoe3') && document.activeElement !== $('recShoe3')) $('recShoe3').value = String(state.shoeEu);
 
       // Level 2 style toggle
-      document.querySelectorAll('[data-cc-style]').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.ccStyle === state.ccStyle);
+      document.querySelectorAll('[data-fit-style]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.fitStyle === state.fitStyle);
       });
-
-      // Level 3 joint angle sliders
-      if ($('recKnee3')) $('recKnee3').value = String(state.kneeFlexDeg);
-      if ($('recTorsoAng3')) $('recTorsoAng3').value = String(state.torsoAngleDeg);
-      if ($('recShoulder3')) $('recShoulder3').value = String(state.shoulderAngleDeg);
-      if ($('recElbow3')) $('recElbow3').value = String(state.elbowBendDeg);
-
-      if ($('recKnee3Val')) $('recKnee3Val').textContent = `${state.kneeFlexDeg}°`;
-      if ($('recTorsoAng3Val')) $('recTorsoAng3Val').textContent = `${state.torsoAngleDeg}°`;
-      if ($('recShoulder3Val')) $('recShoulder3Val').textContent = `${state.shoulderAngleDeg}°`;
-      if ($('recElbow3Val')) $('recElbow3Val').textContent = `${state.elbowBendDeg}°`;
 
       // Active level panels & tabs
       document.querySelectorAll('[data-rec-level]').forEach((btn) => {
@@ -1455,24 +1237,14 @@
         posture: state.posture,
         inseam: state.inseam,
         wingspan: state.wingspan === '' ? null : state.wingspan,
-        ccStyle: state.ccStyle,
+        fitStyle: state.fitStyle,
         ccSternalNotch: state.ccSternalNotch,
         ccTrunk: state.ccTrunk,
         ccArm: state.ccArm,
         ccForearm: state.ccForearm,
         ccThigh: state.ccThigh,
         ccLowerLeg: state.ccLowerLeg,
-        crankLen: state.level === '3' ? state.kCrankLen : state.ccCrankLen,
-        kFemur: state.kFemur,
-        kTibia: state.kTibia,
-        kTorso: state.kTorso,
-        kUpperArm: state.kUpperArm,
-        kForearmGrip: state.kForearmGrip,
-        shoeEu: state.shoeEu,
-        kneeFlexDeg: state.kneeFlexDeg,
-        torsoAngleDeg: state.torsoAngleDeg,
-        shoulderAngleDeg: state.shoulderAngleDeg,
-        elbowBendDeg: state.elbowBendDeg,
+        crankLen: state.ccCrankLen,
       };
 
       const fit = computeFit(state.level, input);
@@ -1505,22 +1277,53 @@
 
       // 2. Lauf Headline & Size Cards
       const best = laufMatch.best;
+      const second = laufMatch.betweenSizes ? laufMatch.second : null;
       if ($('recLaufSubtitle')) $('recLaufSubtitle').textContent = laufMatch.model.tagline;
       if ($('recBestHeadline')) {
-        $('recBestHeadline').innerHTML = `
-          <span class="rec-best-badge">${best.frame.size}</span>
-          <div>
-            <strong>Recommended: ${laufMatch.model.name} Size ${best.frame.size}</strong>
-            <p>${best.cockpit.stemLen} mm stem (${best.cockpit.stemAngle > 0 ? '+' : ''}${best.cockpit.stemAngle}°) &middot; ${best.cockpit.spacers} mm spacers &middot; ${best.frame.stockBarW} mm ${laufMatch.model.barName} &middot; ${best.seatpostNote}</p>
-          </div>
-        `;
+        const renderFitBuildCard = (item, isPrimary) => {
+          const isSelected = item.frame.size === activeSize;
+          const errStr = `ΔX ${item.cockpit.errX >= 0 ? '+' : ''}${round0(item.cockpit.errX)} mm · ΔY ${item.cockpit.errY >= 0 ? '+' : ''}${round0(item.cockpit.errY)} mm`;
+          return `
+            <button type="button" class="rec-build-card ${isPrimary ? 'is-primary' : 'is-alt'} ${isSelected ? 'is-selected' : ''}" data-pick-size="${item.frame.size}">
+              <div class="rec-build-head">
+                <span class="rec-best-badge ${isPrimary ? '' : 'rec-alt-badge'}">${item.frame.size}</span>
+                <div class="rec-build-title">
+                  <span class="rec-build-kicker">${item.verdict.toUpperCase()}</span>
+                  <strong>${laufMatch.model.name} Size ${item.frame.size}</strong>
+                </div>
+              </div>
+              <ul class="rec-build-list">
+                <li><span>Stem</span><strong>${item.stemAction}</strong></li>
+                <li><span>Spacers</span><strong>${item.spacerAction}</strong></li>
+                <li><span>Cockpit</span><strong>${item.frame.stockBarW} mm ${laufMatch.model.barName} &middot; ${item.seatpostNote}</strong></li>
+                <li><span>Match</span><strong>${errStr}</strong></li>
+              </ul>
+            </button>
+          `;
+        };
+
+        const cards = second
+          ? renderFitBuildCard(best, true) + renderFitBuildCard(second, false)
+          : renderFitBuildCard(best, true);
+
+        $('recBestHeadline').className = second ? 'rec-build-grid rec-build-grid-2' : 'rec-build-grid';
+        $('recBestHeadline').innerHTML = cards;
+        $('recBestHeadline').querySelectorAll('[data-pick-size]').forEach((card) => {
+          card.addEventListener('click', () => {
+            state.selectedSize = card.dataset.pickSize;
+            if (state.diagramMode !== 'rider') {
+              state.diagramMode = 'rider';
+            }
+            render();
+          });
+        });
       }
 
       const betweenEl = $('recBetweenNote');
       if (betweenEl) {
         if (laufMatch.betweenSizes) {
           betweenEl.hidden = false;
-          betweenEl.innerHTML = `<strong>Between sizes:</strong> ${laufMatch.betweenSummary}`;
+          betweenEl.innerHTML = `<strong>Choosing between ${best.frame.size} and ${second.frame.size}:</strong> ${laufMatch.betweenSummary}`;
         } else {
           betweenEl.hidden = true;
           betweenEl.textContent = '';
@@ -1534,9 +1337,12 @@
           .map((r) => {
             const isSelected = r.frame.size === activeSize;
             const errTxt = `ΔX ${r.cockpit.errX >= 0 ? '+' : ''}${round0(r.cockpit.errX)} mm · ΔY ${r.cockpit.errY >= 0 ? '+' : ''}${round0(r.cockpit.errY)} mm`;
+            const stemDeltaTxt = r.cockpit.stemLen === r.frame.stockStem
+              ? (r.cockpit.stemAngle > 0 ? `Flip stock ${r.frame.stockStem}` : `Stock ${r.frame.stockStem} mm`)
+              : `Stock ${r.frame.stockStem} → ${r.cockpit.stemLen}`;
             const standoverTxt = r.standoverClearance !== null
               ? `<span class="rec-size-meta ${r.standoverWarn ? 'rec-warn-text' : ''}">Standover clr: ${r.standoverClearance} mm</span>`
-              : `<span class="rec-size-meta">Lauf height: ${round0(r.frame.heightMin / 10)}–${round0(r.frame.heightMax / 10)} cm</span>`;
+              : `<span class="rec-size-meta">${stemDeltaTxt} · ${r.cockpit.spacers}/${laufMatch.model.maxSpacers} mm spc</span>`;
             return `
               <button type="button" class="rec-size-card ${r.verdictClass} ${isSelected ? 'is-selected' : ''}" data-pick-size="${r.frame.size}">
                 <div class="rec-size-top">
@@ -1601,9 +1407,6 @@
     document.querySelectorAll('[data-rec-level]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.level = btn.dataset.recLevel;
-        if (state.level === '3') {
-          state.diagramMode = 'rider';
-        }
         render();
       });
     });
@@ -1706,17 +1509,11 @@
     bindLengthInput('recForearm2', 'ccForearm', 230, 460);
     bindLengthInput('recThigh2', 'ccThigh', 430, 780);
     bindLengthInput('recLowerLeg2', 'ccLowerLeg', 390, 700);
-    bindLengthInput('recInseam3', 'inseam', 640, 1050);
-    bindLengthInput('recFemur3', 'kFemur', 300, 560);
-    bindLengthInput('recTibia3', 'kTibia', 300, 560);
-    bindLengthInput('recTorso3', 'kTorso', 360, 680);
-    bindLengthInput('recUpperArm3', 'kUpperArm', 220, 440);
-    bindLengthInput('recForearmGrip3', 'kForearmGrip', 220, 440);
 
     // Level 2 style buttons & crank
-    document.querySelectorAll('[data-cc-style]').forEach((btn) => {
+    document.querySelectorAll('[data-fit-style]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.ccStyle = btn.dataset.ccStyle;
+        state.fitStyle = btn.dataset.fitStyle;
         state.selectedSize = null;
         render();
       });
@@ -1728,63 +1525,6 @@
         render();
       });
     }
-
-    // Level 3 crank, shoe, angle sliders & presets
-    if ($('recCrank3')) {
-      $('recCrank3').addEventListener('change', (e) => {
-        state.kCrankLen = Number(e.target.value);
-        state.touched.kCrankLen = true;
-        render();
-      });
-    }
-    if ($('recShoe3')) {
-      $('recShoe3').addEventListener('input', (e) => {
-        const v = parseInt(e.target.value, 10);
-        if (v >= 35 && v <= 49) {
-          state.shoeEu = v;
-          state.touched.shoeEu = true;
-          render();
-        }
-      });
-    }
-    [
-      ['recKnee3', 'kneeFlexDeg'],
-      ['recTorsoAng3', 'torsoAngleDeg'],
-      ['recShoulder3', 'shoulderAngleDeg'],
-      ['recElbow3', 'elbowBendDeg'],
-    ].forEach(([id, key]) => {
-      const el = $(id);
-      if (!el) return;
-      el.addEventListener('input', () => {
-        state[key] = Number(el.value);
-        state.selectedSize = null;
-        render();
-      });
-    });
-
-    document.querySelectorAll('[data-kin-preset]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const p = btn.dataset.kinPreset;
-        if (p === 'endurance') {
-          state.kneeFlexDeg = 37;
-          state.torsoAngleDeg = 50;
-          state.shoulderAngleDeg = 72;
-          state.elbowBendDeg = 22;
-        } else if (p === 'balanced') {
-          state.kneeFlexDeg = 36;
-          state.torsoAngleDeg = 46;
-          state.shoulderAngleDeg = 74;
-          state.elbowBendDeg = 20;
-        } else if (p === 'race') {
-          state.kneeFlexDeg = 34;
-          state.torsoAngleDeg = 40;
-          state.shoulderAngleDeg = 78;
-          state.elbowBendDeg = 16;
-        }
-        state.selectedSize = null;
-        render();
-      });
-    });
 
     // Reset estimates button(s)
     document.querySelectorAll('[data-reset-estimates]').forEach((btn) => {
@@ -1807,7 +1547,6 @@
     computeLevel1,
     computeLevel1a,
     computeLevel2,
-    computeLevel3,
     computeFit,
     matchLaufSizes,
     buildFitCalculatorUrl,
