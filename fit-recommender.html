@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Drop-Bar Fit &amp; Lauf Size Recommender — SugarMag Bike Fit System</title>
-  <meta name="description" content="Progressive 4-level drop-bar bike fit recommender—from height-only to 8-point body measurements—matched directly to Lauf Seigla and Úthald frame sizes.">
+  <meta name="description" content="Progressive drop-bar bike fit and Lauf size recommender—from height-only and 8-point body measurements to measuring your existing bike—matched directly to Lauf Seigla and Úthald frame sizes.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
           <img src="assets/sugarmag-mark.svg" alt="" width="42" height="42">
         </div>
         <div class="brand-copy">
-          <h1>SugarMag</h1>
+          <h1>SugarMag <span class="brand-beta">Beta</span></h1>
           <p class="subtitle">BIKE FIT SYSTEM</p>
         </div>
       </a>
@@ -45,7 +45,7 @@
           <span class="section-index">REC</span>
           <div>
             <h2>Drop-Bar Fit &amp; Lauf Size Recommender</h2>
-            <p class="section-sub">Start with just your height or dial in full 8-point body measurements—every level solves BB-origin contact points and matches Lauf Seigla &amp; Úthald sizes.</p>
+            <p class="section-sub">Start with just your height, enter body measurements, or measure your existing bike—every method solves BB-origin contact points and matches Lauf Seigla &amp; Úthald sizes.</p>
           </div>
         </div>
         <div class="rec-head-actions">
@@ -57,8 +57,8 @@
         </div>
       </div>
 
-      <!-- 4-Level Precision Ladder -->
-      <div class="rec-level-bar" role="tablist" aria-label="Recommender precision level">
+      <!-- Fit Calculation Method Ladder -->
+      <div class="rec-level-bar" role="tablist" aria-label="Fit calculation method">
         <button type="button" class="rec-level-tab active" role="tab" aria-selected="true" data-rec-level="0">
           <span class="rec-lvl-code">LEVEL 0</span>
           <strong>Height Only</strong>
@@ -79,12 +79,17 @@
           <strong>8-Point Body Fit</strong>
           <small>Femur, trunk &amp; arm</small>
         </button>
+        <button type="button" class="rec-level-tab rec-level-tab-bike" role="tab" aria-selected="false" data-rec-level="bike">
+          <span class="rec-lvl-code">EXISTING BIKE</span>
+          <strong>Measure my existing bike</strong>
+          <small>5 SugarMag readings</small>
+        </button>
       </div>
 
       <!-- Shared Baseline Row: Height + Lauf Drop-Bar Model -->
       <div class="wedge-gen-controls rec-controls-card">
-        <div class="wg-row rec-shared-row">
-          <div class="wg-field wg-field-wide">
+        <div class="wg-row rec-shared-row" id="recSharedRow">
+          <div class="wg-field wg-field-wide" id="recHeightSliderWrap">
             <div class="wg-label-row">
               <label for="recHeightRange">Rider Height</label>
               <span class="wg-readout"><strong id="recHeightReadout">178 cm (5' 10")</strong></span>
@@ -93,7 +98,7 @@
             <div class="wg-slider-ticks"><span>150 cm (4'11")</span><span>168 cm</span><span>178 cm</span><span>190 cm</span><span>205 cm (6'9")</span></div>
           </div>
 
-          <div class="wg-field">
+          <div class="wg-field" id="recHeightExactWrap">
             <label for="recHeightInput">Exact (<span data-unit-label>cm</span>)</label>
             <input type="number" id="recHeightInput" class="wg-num-input" step="0.5" value="178">
           </div>
@@ -237,6 +242,84 @@
               <span class="rec-field-hint">Change height above to rescale</span>
             </div>
           </div>
+        </div>
+
+        <!-- EXISTING BIKE Panel (Measure my existing bike) -->
+        <div class="rec-level-panel" data-level-panel="bike" hidden>
+          <div class="rec-panel-head">
+            <div>
+              <strong>Measure My Existing Bike (SugarMag 5-Point Protocol)</strong>
+              <span class="rec-panel-sub">Enter the 5 tape readings from your current dialed bike (all 3 saddle readings anchored at the 80 mm saddle width point) to match the closest Lauf frame size, stem, and spacers.</span>
+            </div>
+            <div class="rec-bike-actions">
+              <select id="recSavedBikeSelect" class="crank-select rec-saved-select" aria-label="Load saved bike from Fit Calculator" hidden></select>
+              <button type="button" class="btn btn-secondary btn-sm" id="recLoadSampleBike">Load Sample Bike</button>
+            </div>
+          </div>
+
+          <div class="rec-bike-grid-5">
+            <div class="wg-field">
+              <label for="recBikeDCS">1. Saddle to crank (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeDCS" class="wg-num-input" step="0.1" placeholder="e.g. 73.5">
+              <span class="rec-field-hint">BB center to 80 mm saddle point</span>
+            </div>
+            <div class="wg-field">
+              <label for="recBikeHC">2. Crank to ground (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeHC" class="wg-num-input" step="0.1" placeholder="e.g. 27.5">
+              <span class="rec-field-hint">Floor vertically to BB center</span>
+            </div>
+            <div class="wg-field">
+              <label for="recBikeHS">3. Saddle to ground (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeHS" class="wg-num-input" step="0.1" placeholder="e.g. 98.0">
+              <span class="rec-field-hint">Floor vertically to 80 mm point</span>
+            </div>
+            <div class="wg-field">
+              <label for="recBikeDSL">4. Saddle to levers (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeDSL" class="wg-num-input" step="0.1" placeholder="e.g. 77.5">
+              <span class="rec-field-hint">80 mm saddle point to hoods</span>
+            </div>
+            <div class="wg-field">
+              <label for="recBikeHL">5. Levers to ground (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeHL" class="wg-num-input" step="0.1" placeholder="e.g. 92.5">
+              <span class="rec-field-hint">Floor vertically to lever hoods</span>
+            </div>
+          </div>
+
+          <div class="rec-bike-opts">
+            <div class="wg-field">
+              <span class="wg-label-text">#4 Measurement Method</span>
+              <div class="wg-seg" role="group" aria-label="Saddle to levers measurement method">
+                <button type="button" class="wg-seg-btn active" data-bike-diag="false">Centerline (tool)</button>
+                <button type="button" class="wg-seg-btn" data-bike-diag="true">Diagonal to lever</button>
+              </div>
+            </div>
+
+            <div class="wg-field">
+              <label for="recBikeBarW">Bar width W (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeBarW" class="wg-num-input" step="0.5" placeholder="e.g. 42">
+              <span class="rec-field-hint">Used when #4 is Diagonal</span>
+            </div>
+
+            <div class="wg-field">
+              <label for="recBikeCrank">Crank length (mm)</label>
+              <select id="recBikeCrank" class="crank-select">
+                <option value="160">160 mm</option>
+                <option value="165">165 mm</option>
+                <option value="167.5">167.5 mm</option>
+                <option value="170">170 mm</option>
+                <option value="172.5" selected>172.5 mm</option>
+                <option value="175">175 mm</option>
+              </select>
+            </div>
+
+            <div class="wg-field">
+              <label for="recBikeCheck">2D check dCL — Opt. (<span data-unit-label>cm</span>)</label>
+              <input type="number" id="recBikeCheck" class="wg-num-input" step="0.1" placeholder="Optional verify">
+              <span class="rec-field-hint" id="recBikeCheckStatus">Predicted 2D check shown below</span>
+            </div>
+          </div>
+
+          <div class="alert alert-error" id="recBikeError" hidden role="alert"></div>
         </div>
       </div>
     </section>
@@ -393,11 +476,11 @@
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p><strong>SugarMag Bike Fit System</strong> &middot; Local-first geometry tools. Nothing leaves your browser.</p>
+      <p><strong>SugarMag Bike Fit System</strong> &middot; &copy; 2026 Ned Harding &middot; Software: <a href="index.html#licensing">BSD 3-Clause</a> &middot; Hardware: <a href="index.html#licensing">CERN-OHL-P-2.0</a></p>
       <div class="footer-links">
         <a href="index.html">Docs &amp; Links</a>
         <a href="fit.html">Fit Calculator</a>
-        <a href="fit-recommender.html">Fit Recommender</a>
+        <a href="index.html#licensing">Licensing</a>
         <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>

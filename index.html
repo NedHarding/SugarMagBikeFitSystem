@@ -21,7 +21,7 @@
           <img src="assets/sugarmag-mark.svg" alt="" width="42" height="42">
         </div>
         <div class="brand-copy">
-          <h1>SugarMag</h1>
+          <h1>SugarMag <span class="brand-beta">Beta</span></h1>
           <p class="subtitle">BIKE FIT SYSTEM</p>
         </div>
       </a>
@@ -29,7 +29,8 @@
       <div class="header-controls">
         <nav class="site-nav" aria-label="Primary">
           <a class="nav-link active" href="index.html" aria-current="page"><span class="nav-idx">01</span> Docs &amp; Links</a>
-          <a class="nav-link" href="fit.html"><span class="nav-idx">02</span> Fit Calculator</a>
+          <a class="nav-link" href="measurement-guide.html"><span class="nav-idx">02</span> Measuring Guide</a>
+          <a class="nav-link" href="fit.html"><span class="nav-idx">03</span> Fit Calculator</a>
         </nav>
         <a class="btn btn-primary" href="fit.html">Launch Calculator &rarr;</a>
       </div>
@@ -37,6 +38,47 @@
   </header>
 
   <main class="container home-container">
+    <!-- Top Section: Why Another Bike Fit System? -->
+    <section class="editorial-section why-section" id="why-sugarmag" data-collapsible="why-sugarmag">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">WHY</span>
+          <div>
+            <h2>Why Another Bike Fit System?</h2>
+            <p class="section-sub">A transparent, open-source workshop system built to bridge real measurement hardware and clean geometry software.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="why-grid" id="whyGrid">
+        <div class="guide-cell">
+          <span class="guide-kicker">01 &middot; OPEN SOURCE &amp; FREE</span>
+          <h3>Open Hardware &amp; Software</h3>
+          <p>
+            Every part of SugarMag—both the 3D-printable measurement tools and the browser-based fit software—is
+            <strong>open source and free</strong> to use, inspect, modify, and share.
+          </p>
+        </div>
+        <div class="guide-cell">
+          <span class="guide-kicker">02 &middot; COHESIVE SYSTEM</span>
+          <h3>Hardware &amp; Software Together</h3>
+          <p>
+            Some of the hardware tools are unique and some build on proven shop ideas, but they come together as one
+            <strong>cohesive system</strong>—very few fit systems combine both dedicated measurement hardware and software.
+          </p>
+        </div>
+        <div class="guide-cell">
+          <span class="guide-kicker">03 &middot; DESIGNED FOR HOME MECHANICS</span>
+          <h3>Simple, Compact &amp; Practical</h3>
+          <p>
+            Other fit-transfer rigs are big, expensive, complicated—or all three. SugarMag started as a personal
+            project for my own garage: when a new bike arrives, I don't want to burn weeks re-dialing my fit. A tape
+            measure, a few small 3D-printed gauges, and a browser are all it takes.
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Asymmetric Editorial Hero + Technical Blueprint Plate -->
     <section class="hero-plate" id="overview">
       <div class="hero-grid">
@@ -56,7 +98,7 @@
 
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="fit.html">Open Fit Calculator &rarr;</a>
-            <a class="btn btn-secondary btn-lg" href="#how-to-measure">Measurement Protocol</a>
+            <a class="btn btn-secondary btn-lg" href="measurement-guide.html">Measuring Guide (With &amp; Without Tools)</a>
             <a class="btn btn-ghost btn-lg" href="#links">Links &amp; Tools &darr;</a>
           </div>
 
@@ -129,10 +171,11 @@
       <a class="jump-pill" href="#cross-check">03 Cross-Check</a>
       <a class="jump-pill" href="#transfer-guide">04 Bike Transfer &amp; Math</a>
       <a class="jump-pill" href="#links">05 Links &amp; Tools</a>
+      <a class="jump-pill" href="#licensing">06 Licensing</a>
     </nav>
 
     <!-- Section 01: Measurement Protocol -->
-    <section class="editorial-section" id="how-to-measure">
+    <section class="editorial-section" id="how-to-measure" data-collapsible="how-to-measure">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="section-index">01</span>
@@ -141,7 +184,10 @@
             <p class="section-sub">How to capture all five core measurements cleanly on your shop floor.</p>
           </div>
         </div>
-        <a class="btn btn-secondary btn-sm" href="fit.html">Enter Measurements &rarr;</a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a class="btn btn-primary btn-sm" href="measurement-guide.html">Full Illustrated Guide &rarr;</a>
+          <a class="btn btn-secondary btn-sm" href="fit.html">Enter Measurements &rarr;</a>
+        </div>
       </div>
 
       <div class="protocol-layout">
@@ -261,7 +307,7 @@
 
     <!-- Sections 02 & 03: Two-Column Technical Split -->
     <div class="editorial-split">
-      <section class="editorial-section" id="centerline-vs-diagonal">
+      <section class="editorial-section" id="centerline-vs-diagonal" data-collapsible="centerline-vs-diagonal">
         <div class="section-head">
           <div class="section-title-wrap">
             <span class="section-index">02</span>
@@ -298,7 +344,7 @@
         </div>
       </section>
 
-      <section class="editorial-section" id="cross-check">
+      <section class="editorial-section" id="cross-check" data-collapsible="cross-check">
         <div class="section-head">
           <div class="section-title-wrap">
             <span class="section-index">03</span>
@@ -312,7 +358,9 @@
         <p class="doc-para">
           From your 5 measurements, the calculator predicts the straight <strong>2D side-plane distance from crank
           center to levers</strong>. Square the handlebars dead straight, measure roughly parallel to the bike (outside
-          of crank spindle to inside of lever hood), and compare against the calculated readout:
+          of crank spindle to inside of lever hood), and compare against the calculated readout. Don't worry if your
+          first pass is off&mdash;it often takes <strong>2&ndash;3 quick tries</strong> (checking level, straight bars,
+          and tape edges) to dial all five numbers within <strong>&le; 3 mm</strong>.
         </p>
 
         <div class="tol-gauge">
@@ -333,7 +381,7 @@
     </div>
 
     <!-- Section 04: Second-Bike Transfer & Math Reference -->
-    <section class="editorial-section" id="transfer-guide">
+    <section class="editorial-section" id="transfer-guide" data-collapsible="transfer-guide">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="section-index">04</span>
@@ -400,7 +448,7 @@
     </section>
 
     <!-- Section 05: Indexed Directory of Links & Resources -->
-    <section class="editorial-section" id="links">
+    <section class="editorial-section" id="links" data-collapsible="links">
       <div class="section-head">
         <div class="section-title-wrap">
           <span class="section-index">05</span>
@@ -422,6 +470,15 @@
               </div>
               <h4>SugarMag Fit Calculator</h4>
               <p>Interactive 5-measurement fit calculator, 3D diagonal bar-width correction, scaled SVG bike overlay, and spacer/stem solver.</p>
+            </a>
+
+            <a class="dir-card dir-card-featured" href="measurement-guide.html">
+              <div class="dir-meta">
+                <span class="dir-code">DOC-01</span>
+                <span class="dir-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h4>Illustrated Measuring Guide</h4>
+              <p>Step-by-step instructions with CAD renders and close-up photos for measuring both with the 3D-printed tools and with masking tape only.</p>
             </a>
 
             <a class="dir-card" href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">
@@ -447,24 +504,32 @@
         <div class="directory-group">
           <h3 class="directory-heading">3D-Printed Measurement Tools</h3>
           <div class="directory-grid">
-            <!-- Swap these divs for <a class="dir-card" href="..."> when Printables / MakerWorld / STL URLs are ready -->
-            <div class="dir-card dir-card-static">
+            <a class="dir-card" href="measurement-guide.html#with-tools">
               <div class="dir-meta">
                 <span class="dir-code">STL-01</span>
-                <span class="dir-status">TOOL SPEC</span>
+                <span class="dir-arrow" aria-hidden="true">&rarr;</span>
               </div>
-              <h4>80 mm Saddle Reference Gauge</h4>
-              <p>Rests snugly across the saddle at the exact 80 mm width mark so all three saddle measurements share one repeatable datum regardless of saddle shape.</p>
-            </div>
+              <h4>80 mm Saddle Gauge &amp; Level Mounts</h4>
+              <p>Locks onto the exact 80 mm saddle width point with rubber bands, a center tape slot, and snap-in Bubble Level Holder or Phone Mount.</p>
+            </a>
 
-            <div class="dir-card dir-card-static">
+            <a class="dir-card" href="measurement-guide.html#with-tools">
               <div class="dir-meta">
                 <span class="dir-code">STL-02</span>
-                <span class="dir-status">TOOL SPEC</span>
+                <span class="dir-arrow" aria-hidden="true">&rarr;</span>
               </div>
-              <h4>Centerline Lever Alignment Tool</h4>
-              <p>Spans the left and right hoods so measurement #4 can be pulled straight along the bike's centerline—optional when using Diagonal mode.</p>
-            </div>
+              <h4>Handlebar &amp; Lever Alignment Bridge</h4>
+              <p>Folding print-in-place bridge with Extension Rulers, Left/Right Lever Sliders, and SlideLocks to verify lever symmetry and pull #4 on the centerline.</p>
+            </a>
+
+            <a class="dir-card" href="measurement-guide.html#with-tools">
+              <div class="dir-meta">
+                <span class="dir-code">STL-03</span>
+                <span class="dir-arrow" aria-hidden="true">&rarr;</span>
+              </div>
+              <h4>Crank Center Finders (Shimano &amp; SRAM)</h4>
+              <p>Spindle-centering plugs for Shimano Hollowtech II (non-drive side) and SRAM DUB with a rigid tape-measure hook slot right on the BB axis.</p>
+            </a>
           </div>
         </div>
 
@@ -492,18 +557,70 @@
         </div>
       </div>
     </section>
+
+    <!-- Section 06: Licensing -->
+    <section class="editorial-section" id="licensing" data-collapsible="licensing">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">06</span>
+          <div>
+            <h2>Open-Source Licensing</h2>
+            <p class="section-sub">Permissive open-source licenses for both the website/software and the 3D-printable hardware designs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-ledger">
+        <div class="guide-cell">
+          <span class="guide-kicker">WEBSITE, SOFTWARE &amp; DOCS</span>
+          <h3>BSD 3-Clause License</h3>
+          <p>
+            <strong>Copyright &copy; 2026, Ned Harding.</strong> The website (<code>sugarmagbike.com</code>),
+            software, and documentation are released under the
+            <a href="https://opensource.org/license/bsd-3-clause" target="_blank" rel="noopener noreferrer">BSD 3-Clause License</a>.
+            You are free to use, modify, and share them with attribution; neither <strong>Ned Harding</strong>,
+            <strong>SugarMag</strong> / <strong>SugarMag Bike Fit System</strong>, nor contributors' names may be
+            used to endorse or promote derived products without prior written permission.
+          </p>
+        </div>
+
+        <div class="guide-cell">
+          <span class="guide-kicker">HARDWARE DESIGNS</span>
+          <h3>CERN-OHL-P-2.0 (Permissive)</h3>
+          <p>
+            Hardware designs are released under the
+            <a href="https://ohwr.org/project/cernohl/wikis/Documents/CERN-OHL-version-2" target="_blank" rel="noopener noreferrer">CERN Open Hardware Licence Version 2 &ndash; Permissive (CERN-OHL-P-2.0)</a>,
+            which requires retaining original copyright and license notices and adding a dated notice for any
+            modifications. Hardware designs will be available for download on both
+            <code>sugarmagbike.com</code> and the
+            <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+            as they are finished.
+          </p>
+        </div>
+      </div>
+
+      <div class="trim-callout" style="margin-top: 14px;">
+        <strong>Trademark &amp; Brand Notice:</strong> Neither license grants trademark rights. The names
+        <strong>SugarMag</strong> and <strong>SugarMag Bike Fit System</strong>, the SugarMag logo, and
+        <code>sugarmagbike.com</code> may not be used to name, brand, sell, or promote derivative software, websites,
+        or hardware without prior written permission (outside of keeping required copyright and attribution notices).
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <p><strong>SugarMag Bike Fit System</strong> &middot; Local-first geometry tools. Nothing leaves your browser.</p>
+      <p><strong>SugarMag Bike Fit System</strong> &middot; &copy; 2026 Ned Harding &middot; Software: <a href="#licensing">BSD 3-Clause</a> &middot; Hardware: <a href="#licensing">CERN-OHL-P-2.0</a></p>
       <div class="footer-links">
         <a href="index.html">Docs &amp; Links</a>
+        <a href="measurement-guide.html">Measuring Guide</a>
         <a href="fit.html">Fit Calculator</a>
+        <a href="#licensing">Licensing</a>
         <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>
   </footer>
+  <script src="collapsible.js"></script>
   <script src="diagram.js"></script>
   <script>
     (() => {

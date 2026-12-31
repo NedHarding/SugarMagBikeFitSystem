@@ -256,9 +256,15 @@
     skeleton,
     extraMetrics = [],
     notes = [],
+    hCOverride = null,
+    diagonalA = false,
+    measuredDSL = null,
+    measuredDCL = null,
   }) {
     const model = LAUF_MODELS[modelId] || LAUF_MODELS.seigla;
-    const hC = model.tireRadius - model.bbDrop; // Nominal crank-to-ground for this Lauf model
+    const hC = hCOverride !== null && Number.isFinite(hCOverride)
+      ? hCOverride
+      : model.tireRadius - model.bbDrop; // Nominal crank-to-ground for this Lauf model
     const setback = -saddleX;
     const dCS = Math.hypot(setback, saddleY);
     const effSeatAngle = Math.atan2(saddleY, setback) * RAD2DEG;
@@ -266,7 +272,9 @@
     const hL = hC + leverY;
     const drop = saddleY - leverY;
     const saddleToLeverX = leverX - saddleX;
-    const dSL = Math.hypot(saddleToLeverX, drop); // Centerline (tool) distance
+    const dSL = measuredDSL !== null && Number.isFinite(measuredDSL)
+      ? measuredDSL
+      : Math.hypot(saddleToLeverX, drop);
     const crankToLever = Math.hypot(leverX, leverY);
 
     return {
@@ -275,10 +283,12 @@
       level,
       levelLabel,
       modelId: model.id,
-      height: round1(height),
-      inseam: round1(inseam),
+      height: height ? round1(height) : null,
+      inseam: inseam ? round1(inseam) : null,
       crankLen,
       barW,
+      diagonalA: Boolean(diagonalA),
+      measuredDCL: measuredDCL !== null && Number.isFinite(measuredDCL) ? round1(measuredDCL) : null,
       // BB-origin fit coordinates (80 mm BRP saddle anchor)
       saddleX: round1(saddleX),
       saddleY: round1(saddleY),
@@ -288,7 +298,7 @@
       leverY: round1(leverY),
       drop: round1(drop),
       saddleToLeverX: round1(saddleToLeverX),
-      // Synthetic 5-point SugarMag tape readings (centerline mode, mm)
+      // Synthetic or measured 5-point SugarMag tape readings (mm)
       dCS: round1(dCS),
       hC: round1(hC),
       hS: round1(hS),
@@ -582,10 +592,121 @@
     });
   }
 
+  function computeExistingBike(input) {
+    const dCS = Number(input.dCS);
+    const hC = Number(input.hC);
+    const hS = Number(input.hS);
+    const dSL = Number(input.dSL);
+    const hL = Number(input.hL);
+    const diagonal = Boolean(input.diagonal);
+    const rawBarW = Number(input.barW);
+    const effBarW = diagonal && Number.isFinite(rawBarW) && rawBarW > 0 ? rawBarW : 0;
+    const crankLen = Number(input.crankLen) || 172.5;
+    const measuredDCL = input.measuredDCL !== null && input.measuredDCL !== undefined && input.measuredDCL !== ''
+      ? Number(input.measuredDCL)
+      : null;
+
+    if (![dCS, hC, hS, dSL, hL].every((v) => Number.isFinite(v) && v > 0)) {
+      return {
+        complete: false,
+        valid: false,
+        error: 'Enter all 5 SugarMag measurements from your existing bike (or click Load Sample Bike) to compute your Lauf size match.',
+      };
+    }
+
+    const saddleY = hS - hC;
+    if (saddleY <= 0) {
+      return {
+        complete: true,
+        valid: false,
+        error: 'Saddle to ground (#3) must be greater than Crank to ground (#2).',
+      };
+    }
+    if (saddleY >= dCS) {
+      return {
+        complete: true,
+        valid: false,
+        error: `Saddle vertical height (${round1(saddleY)} mm) cannot exceed Saddle to crank (#1: ${round1(dCS)} mm). Recheck #1, #2, and #3.`,
+      };
+    }
+
+    const setback = Math.sqrt(dCS * dCS - saddleY * saddleY);
+    const saddleX = -setback;
+    const drop = hS - hL;
+    const lateral = effBarW / 2;
+    const horizSq = dSL * dSL - drop * drop - lateral * lateral;
+    if (horizSq <= 0) {
+      return {
+        complete: true,
+        valid: false,
+        error: diagonal && effBarW > 0
+          ? `Saddle to levers (#4: ${round1(dSL)} mm) is too short for the drop (${round1(Math.abs(drop))} mm) and half bar width (${round1(lateral)} mm). Recheck #4, #5, or bar width.`
+          : `Saddle to levers (#4: ${round1(dSL)} mm) must exceed the vertical drop (${round1(Math.abs(drop))} mm). Recheck #3, #4, and #5.`,
+      };
+    }
+
+    const saddleToLeverX = Math.sqrt(horizSq);
+    const leverX = saddleX + saddleToLeverX;
+    const leverY = hL - hC;
+    const crankToLever = Math.hypot(leverX, leverY);
+
+    // Estimate illustrative skeleton height gently from saddle distance so Rider + Frame still renders cleanly
+    const estInseam = clamp(dCS / 0.883, 660, 1020);
+    const estHeight = clamp(estInseam / 0.470, 1500, 2050);
+    const anatomy = estimateAnatomy(estHeight, estInseam);
+    const estTorsoDeg = clamp(46 - (drop - 55) * 0.12, 36, 54);
+    const skeleton = buildIllustrativeSkeleton({ saddleX, saddleY, leverX, leverY, crankLen }, anatomy, estTorsoDeg);
+
+    const extraMetrics = [
+      { label: '2D Crank → Lever Check', value: `${(crankToLever / 10).toFixed(1)} cm` },
+      { label: '#4 Method', value: diagonal && effBarW > 0 ? `Diagonal (${round0(effBarW)} mm bar)` : 'Centerline (tool)' },
+    ];
+    let checkDelta = null;
+    if (measuredDCL !== null && Number.isFinite(measuredDCL) && measuredDCL > 0) {
+      checkDelta = round1(measuredDCL - crankToLever);
+      const absD = Math.abs(checkDelta);
+      const status = absD <= 3 ? 'Locked in' : absD <= 8 ? 'Small drift' : 'Recheck inputs';
+      extraMetrics.push({
+        label: 'Cross-Check Diff',
+        value: `${checkDelta >= 0 ? '+' : ''}${checkDelta} mm (${status})`,
+      });
+    }
+
+    const notes = [
+      'Direct BB-origin contact points computed from your existing bike’s 5 SugarMag tape readings (no body-proportion assumptions).',
+      'Lauf size, stem, and spacer recommendations match your exact Saddle X/Y and Lever X/Y regardless of tire size or BB-drop differences.',
+    ];
+    if (diagonal && effBarW > 0) {
+      notes.push(`Diagonal mode active: projected #4 onto the bike centerline using your ${round0(effBarW)} mm handlebar width.`);
+    }
+
+    return finalizeFit({
+      level: 'bike',
+      levelLabel: input.bikeName ? `Existing Bike · ${input.bikeName}` : 'Measure My Existing Bike',
+      modelId: input.modelId,
+      height: null,
+      inseam: null,
+      crankLen,
+      barW: effBarW > 0 ? effBarW : defaultBarWidthForHeight(estHeight),
+      saddleX,
+      saddleY,
+      leverX,
+      leverY,
+      skeleton,
+      extraMetrics,
+      notes,
+      hCOverride: hC,
+      diagonalA: diagonal && effBarW > 0,
+      measuredDSL: dSL,
+      measuredDCL,
+    });
+  }
+
   function computeFit(level, input) {
     if (level === '0') return computeLevel0(input);
     if (level === '1') return computeLevel1(input);
     if (level === '1a') return computeLevel1a(input);
+    if (level === 'bike') return computeExistingBike(input);
     return computeLevel2(input);
   }
 
@@ -617,14 +738,14 @@
 
           // Composite score: pure geometry error + mild ergonomic handling preferences
           let penalty = errDist * 1.15;
-          penalty += Math.abs(stemLen - frame.stockStem) * 0.16;
+          penalty += Math.abs(stemLen - frame.stockStem) * 0.22;
           if (stemLen < model.idealStemMin) {
             penalty += 9 + (model.idealStemMin - stemLen) * 0.65;
           } else if (stemLen > model.idealStemMax) {
             penalty += 9 + (stemLen - model.idealStemMax) * 0.65;
           }
-          if (stemAngle > 0) penalty += 4.5; // Slight preference for -6° if stack allows
-          if (spacers === 0 || spacers === model.maxSpacers) penalty += 2.2;
+          if (stemAngle > 0) penalty += 2.0; // Lauf ships flippable ±6° stems; mild preference for -6°
+          if (spacers === 0 || spacers === model.maxSpacers) penalty += 1.5;
 
           if (!best || penalty < best.penalty) {
             best = {
@@ -780,9 +901,9 @@
       hS: round1(fit.hS),
       dSL: round1(fit.dSL),
       hL: round1(fit.hL),
-      diagonalA: false,
-      barW: best ? best.frame.stockBarW : fit.barW,
-      measuredDCL: null,
+      diagonalA: Boolean(fit.diagonalA),
+      barW: fit.diagonalA ? fit.barW : (best ? best.frame.stockBarW : fit.barW),
+      measuredDCL: fit.measuredDCL || null,
       b_hC: null,
       b_dCS: null,
       b_hS: null,
@@ -1094,11 +1215,105 @@
       ccThigh: 609,
       ccLowerLeg: 543,
       ccCrankLen: 172.5,
+      // Measure my existing bike (canonical mm; default pre-filled with realistic sample)
+      bikeName: 'Sample Bike',
+      bikeDCS: 739,
+      bikeHC: 275,
+      bikeHS: 980,
+      bikeDSL: 775,
+      bikeHL: 924,
+      bikeDiagonal: false,
+      bikeBarW: 420,
+      bikeCrankLen: 172.5,
+      bikeMeasuredDCL: '',
       // Track manual overrides so changing height/inseam smartly updates unedited fields
       touched: {},
     };
 
     const $ = (id) => document.getElementById(id);
+
+    // Discover saved bikes from Fit Calculator's localStorage (if any)
+    function loadSavedBikesCatalog() {
+      const items = [];
+      try {
+        const curRaw = localStorage.getItem('sugarmag_bike_fit_v2');
+        if (curRaw) {
+          const parsed = JSON.parse(curRaw);
+          const st = parsed && parsed.state;
+          if (st && st.dCS && st.hC && st.hS && st.dSL && st.hL) {
+            items.push({
+              label: `Fit Calculator Active: ${st.bikeAName || 'Bike A'}`,
+              data: st,
+            });
+          }
+          if (st && st.b_dCS && st.b_hC && st.b_hS && st.b_dSL && st.b_hL) {
+            items.push({
+              label: `Fit Calculator Active: ${st.bikeBName || 'Bike B'}`,
+              data: {
+                bikeAName: st.bikeBName || 'Bike B',
+                dCS: st.b_dCS,
+                hC: st.b_hC,
+                hS: st.b_hS,
+                dSL: st.b_dSL,
+                hL: st.b_hL,
+                diagonalA: Boolean(st.diagonalB),
+                barW: st.b_barW,
+                crankLenA: st.b_crankLen,
+                measuredDCL: st.measuredDCL_B,
+              },
+            });
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      try {
+        const savedRaw = localStorage.getItem('sugarmag_bike_fit_saved_v1');
+        if (savedRaw) {
+          const list = JSON.parse(savedRaw);
+          if (Array.isArray(list)) {
+            list.forEach((entry) => {
+              const st = entry && (entry.stateMm || entry.state);
+              if (st && st.dCS && st.hC && st.hS && st.dSL && st.hL) {
+                items.push({
+                  label: `Saved: ${entry.name || st.bikeAName || 'Unnamed Bike'}`,
+                  data: st,
+                });
+              }
+            });
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      return items;
+    }
+
+    const savedBikesCatalog = loadSavedBikesCatalog();
+    const savedSelect = $('recSavedBikeSelect');
+    if (savedSelect && savedBikesCatalog.length > 0) {
+      savedSelect.hidden = false;
+      savedSelect.innerHTML =
+        '<option value="">Load from Fit Calculator…</option>' +
+        savedBikesCatalog.map((item, i) => `<option value="${i}">${item.label}</option>`).join('');
+      savedSelect.addEventListener('change', () => {
+        const idx = parseInt(savedSelect.value, 10);
+        if (!Number.isInteger(idx) || !savedBikesCatalog[idx]) return;
+        const d = savedBikesCatalog[idx].data;
+        state.bikeName = d.bikeAName || savedBikesCatalog[idx].label;
+        state.bikeDCS = Number(d.dCS);
+        state.bikeHC = Number(d.hC);
+        state.bikeHS = Number(d.hS);
+        state.bikeDSL = Number(d.dSL);
+        state.bikeHL = Number(d.hL);
+        state.bikeDiagonal = Boolean(d.diagonalA);
+        state.bikeBarW = d.barW ? Number(d.barW) : 420;
+        state.bikeCrankLen = d.crankLenA ? Number(d.crankLenA) : 172.5;
+        state.bikeMeasuredDCL = d.measuredDCL ? Number(d.measuredDCL) : '';
+        state.selectedSize = null;
+        render();
+      });
+    }
 
     function formatLen(mm) {
       if (state.unit === 'in') {
@@ -1181,6 +1396,12 @@
       if ($('recPosture1Val')) $('recPosture1Val').textContent = posTag;
       if ($('recPosture1aVal')) $('recPosture1aVal').textContent = posTag;
 
+      // Hide Rider Height controls when measuring an existing bike directly
+      const isBikeMode = state.level === 'bike';
+      if ($('recHeightSliderWrap')) $('recHeightSliderWrap').hidden = isBikeMode;
+      if ($('recHeightExactWrap')) $('recHeightExactWrap').hidden = isBikeMode;
+      if ($('recSharedRow')) $('recSharedRow').classList.toggle('is-bike-only', isBikeMode);
+
       // Length inputs
       const lenFields = [
         ['recInseam1a', 'inseam'],
@@ -1192,6 +1413,13 @@
         ['recForearm2', 'ccForearm'],
         ['recThigh2', 'ccThigh'],
         ['recLowerLeg2', 'ccLowerLeg'],
+        ['recBikeDCS', 'bikeDCS'],
+        ['recBikeHC', 'bikeHC'],
+        ['recBikeHS', 'bikeHS'],
+        ['recBikeDSL', 'bikeDSL'],
+        ['recBikeHL', 'bikeHL'],
+        ['recBikeBarW', 'bikeBarW'],
+        ['recBikeCheck', 'bikeMeasuredDCL'],
       ];
       lenFields.forEach(([id, key]) => {
         const el = $(id);
@@ -1200,6 +1428,15 @@
       });
 
       if ($('recCrank2')) $('recCrank2').value = String(state.ccCrankLen);
+      if ($('recBikeCrank')) $('recBikeCrank').value = String(state.bikeCrankLen);
+
+      // Existing bike diagonal toggle
+      document.querySelectorAll('[data-bike-diag]').forEach((btn) => {
+        btn.classList.toggle('active', (btn.dataset.bikeDiag === 'true') === state.bikeDiagonal);
+      });
+      if ($('recBikeBarW')) {
+        $('recBikeBarW').disabled = !state.bikeDiagonal;
+      }
 
       // Level 2 style toggle
       document.querySelectorAll('[data-fit-style]').forEach((btn) => {
@@ -1230,24 +1467,66 @@
     function render() {
       syncInputsFromState();
 
-      const input = {
-        modelId: state.modelId,
-        height: state.height,
-        legBias: state.legBias,
-        posture: state.posture,
-        inseam: state.inseam,
-        wingspan: state.wingspan === '' ? null : state.wingspan,
-        fitStyle: state.fitStyle,
-        ccSternalNotch: state.ccSternalNotch,
-        ccTrunk: state.ccTrunk,
-        ccArm: state.ccArm,
-        ccForearm: state.ccForearm,
-        ccThigh: state.ccThigh,
-        ccLowerLeg: state.ccLowerLeg,
-        crankLen: state.ccCrankLen,
-      };
+      const input = state.level === 'bike'
+        ? {
+            modelId: state.modelId,
+            bikeName: state.bikeName,
+            dCS: state.bikeDCS,
+            hC: state.bikeHC,
+            hS: state.bikeHS,
+            dSL: state.bikeDSL,
+            hL: state.bikeHL,
+            diagonal: state.bikeDiagonal,
+            barW: state.bikeBarW,
+            crankLen: state.bikeCrankLen,
+            measuredDCL: state.bikeMeasuredDCL,
+          }
+        : {
+            modelId: state.modelId,
+            height: state.height,
+            legBias: state.legBias,
+            posture: state.posture,
+            inseam: state.inseam,
+            wingspan: state.wingspan === '' ? null : state.wingspan,
+            fitStyle: state.fitStyle,
+            ccSternalNotch: state.ccSternalNotch,
+            ccTrunk: state.ccTrunk,
+            ccArm: state.ccArm,
+            ccForearm: state.ccForearm,
+            ccThigh: state.ccThigh,
+            ccLowerLeg: state.ccLowerLeg,
+            crankLen: state.ccCrankLen,
+          };
 
       const fit = computeFit(state.level, input);
+      const bikeErrEl = $('recBikeError');
+      if (bikeErrEl) {
+        if (state.level === 'bike' && !fit.valid) {
+          bikeErrEl.hidden = false;
+          bikeErrEl.textContent = fit.error || 'Please check your 5 bike measurements.';
+        } else {
+          bikeErrEl.hidden = true;
+          bikeErrEl.textContent = '';
+        }
+      }
+
+      if (!fit.valid) {
+        if ($('recBikeCheckStatus')) $('recBikeCheckStatus').textContent = 'Enter all 5 valid measurements to compute 2D check';
+        return;
+      }
+
+      if ($('recBikeCheckStatus') && state.level === 'bike') {
+        const predStr = formatLen(fit.crankToLever);
+        if (fit.measuredDCL) {
+          const diff = round1(fit.measuredDCL - fit.crankToLever);
+          const absD = Math.abs(diff);
+          const tag = absD <= 3 ? 'Locked in' : absD <= 8 ? 'Small drift' : 'Recheck';
+          $('recBikeCheckStatus').textContent = `Predicted ${predStr} (${diff >= 0 ? '+' : ''}${diff} mm · ${tag})`;
+        } else {
+          $('recBikeCheckStatus').textContent = `Predicted 2D check: ${predStr}`;
+        }
+      }
+
       const laufMatch = matchLaufSizes(state.modelId, fit);
       const activeSize = state.selectedSize || laufMatch.best.frame.size;
 
@@ -1510,6 +1789,68 @@
     bindLengthInput('recThigh2', 'ccThigh', 430, 780);
     bindLengthInput('recLowerLeg2', 'ccLowerLeg', 390, 700);
 
+    // Measure my existing bike inputs
+    function bindBikeLengthInput(id, key, allowBlank = false) {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        if (el.value.trim() === '') {
+          state[key] = allowBlank ? '' : null;
+          state.selectedSize = null;
+          render();
+          return;
+        }
+        const mm = inputValToMm(el.value);
+        if (mm !== null && mm > 0 && mm < 2500) {
+          state[key] = round1(mm);
+          state.bikeName = '';
+          state.selectedSize = null;
+          render();
+        }
+      });
+    }
+
+    bindBikeLengthInput('recBikeDCS', 'bikeDCS');
+    bindBikeLengthInput('recBikeHC', 'bikeHC');
+    bindBikeLengthInput('recBikeHS', 'bikeHS');
+    bindBikeLengthInput('recBikeDSL', 'bikeDSL');
+    bindBikeLengthInput('recBikeHL', 'bikeHL');
+    bindBikeLengthInput('recBikeBarW', 'bikeBarW', true);
+    bindBikeLengthInput('recBikeCheck', 'bikeMeasuredDCL', true);
+
+    document.querySelectorAll('[data-bike-diag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.bikeDiagonal = btn.dataset.bikeDiag === 'true';
+        state.selectedSize = null;
+        render();
+      });
+    });
+
+    if ($('recBikeCrank')) {
+      $('recBikeCrank').addEventListener('change', (e) => {
+        state.bikeCrankLen = Number(e.target.value);
+        render();
+      });
+    }
+
+    if ($('recLoadSampleBike')) {
+      $('recLoadSampleBike').addEventListener('click', () => {
+        state.bikeName = 'Sample Bike';
+        state.bikeDCS = 739;
+        state.bikeHC = 275;
+        state.bikeHS = 980;
+        state.bikeDSL = 775;
+        state.bikeHL = 924;
+        state.bikeDiagonal = false;
+        state.bikeBarW = 420;
+        state.bikeCrankLen = 172.5;
+        state.bikeMeasuredDCL = '';
+        if (savedSelect) savedSelect.value = '';
+        state.selectedSize = null;
+        render();
+      });
+    }
+
     // Level 2 style buttons & crank
     document.querySelectorAll('[data-fit-style]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1547,6 +1888,7 @@
     computeLevel1,
     computeLevel1a,
     computeLevel2,
+    computeExistingBike,
     computeFit,
     matchLaufSizes,
     buildFitCalculatorUrl,

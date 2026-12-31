@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Measurement Guide (With &amp; Without Tools) — SugarMag Bike Fit System</title>
+  <meta name="description" content="Complete illustrated step-by-step guide to measuring your bike with the 3D-printed SugarMag tools or with just masking tape and a tape measure—plus 2D cross-check verification.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/sugarmag-mark.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="page-home">
+  <div class="top-stripe" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="assets/sugarmag-mark.svg" alt="" width="42" height="42">
+        </div>
+        <div class="brand-copy">
+          <h1>SugarMag <span class="brand-beta">Beta</span></h1>
+          <p class="subtitle">BIKE FIT SYSTEM</p>
+        </div>
+      </a>
+
+      <div class="header-controls">
+        <nav class="site-nav" aria-label="Primary">
+          <a class="nav-link" href="index.html"><span class="nav-idx">01</span> Docs &amp; Links</a>
+          <a class="nav-link active" href="measurement-guide.html" aria-current="page"><span class="nav-idx">02</span> Measuring Guide</a>
+          <a class="nav-link" href="fit.html"><span class="nav-idx">03</span> Fit Calculator</a>
+        </nav>
+        <a class="btn btn-primary" href="fit.html">Launch Calculator &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container home-container">
+    <!-- Guide Header + Method Switcher -->
+    <section class="editorial-section">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">DOC</span>
+          <div>
+            <h2>How to Measure Your Bike</h2>
+            <p class="section-sub">Step-by-step instructions for both workflows—using the 3D-printed SugarMag tool kit or just masking tape and a tape measure.</p>
+          </div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="index.html">&larr; Back to Overview</a>
+      </div>
+
+      <!-- Workflow Filter Bar -->
+      <div class="mg-mode-bar" role="tablist" aria-label="Choose measurement workflow">
+        <button type="button" class="mg-mode-btn active" role="tab" aria-selected="true" data-mg-view="all">
+          <span class="mg-mode-kicker">COMPLETE GUIDE</span>
+          <strong>Show Both Methods</strong>
+          <small>Compare &amp; browse everything</small>
+        </button>
+        <button type="button" class="mg-mode-btn" role="tab" aria-selected="false" data-mg-view="tools">
+          <span class="mg-mode-kicker">METHOD A &middot; CENTERLINE</span>
+          <strong>With 3D-Printed Tools</strong>
+          <small>Fastest, repeatable, built-in level</small>
+        </button>
+        <button type="button" class="mg-mode-btn" role="tab" aria-selected="false" data-mg-view="notools">
+          <span class="mg-mode-kicker">METHOD B &middot; DIAGONAL 3D</span>
+          <strong>Without Tools (Tape Only)</strong>
+          <small>Masking tape + ordinary tape measure</small>
+        </button>
+      </div>
+
+      <!-- Universal Shop Floor Setup -->
+      <div class="mg-setup-strip">
+        <div class="mg-setup-item">
+          <span class="mg-setup-num">A</span>
+          <div>
+            <h4>Hard, Level Floor</h4>
+            <p>Measure on concrete, tile, or hardwood—carpet compresses unevenly and skews height-to-ground readings by several millimeters.</p>
+          </div>
+        </div>
+        <div class="mg-setup-item">
+          <span class="mg-setup-num">B</span>
+          <div>
+            <h4>Riding Tire Pressure</h4>
+            <p>Inflate both tires to your normal riding pressure before measuring. Front/rear pressure changes tilt the bike and shift ground heights.</p>
+          </div>
+        </div>
+        <div class="mg-setup-item">
+          <span class="mg-setup-num">C</span>
+          <div>
+            <h4>Plumb Vertical &amp; Straight Bars</h4>
+            <p>Keep the bike upright (not leaning against a wall) and the handlebars squared <strong>dead straight</strong> for every cockpit and check measurement.</p>
+          </div>
+        </div>
+        <div class="mg-setup-item">
+          <span class="mg-setup-num">D</span>
+          <div>
+            <h4>Target &le; 3 mm on the Check</h4>
+            <p>Always run the <strong>2D Crank-to-Lever Cross-Check</strong> at the end. Expect 2&ndash;3 passes on your first try—re-measure until the check is within 3 mm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         METHOD A: MEASURING WITH THE 3D-PRINTED SUGARMAG TOOLS
+         ====================================================================== -->
+    <div id="methodTools" data-mg-section="tools">
+      <section class="editorial-section" id="tools-assembly" data-collapsible="tools-assembly">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-index">A1</span>
+            <div>
+              <h2>With 3D-Printed Tools &mdash; Parts &amp; Assembly</h2>
+              <p class="section-sub">What comes off the printer, a few household rubber bands, and a one-time 3-minute assembly.</p>
+            </div>
+          </div>
+          <span class="mg-badge mg-badge-teal">CENTERLINE MODE &middot; NO BAR WIDTH NEEDED</span>
+        </div>
+
+        <div class="guide-ledger">
+          <div class="guide-cell">
+            <span class="guide-kicker">3D-PRINTED KIT (V1 BETA)</span>
+            <h3>Printed Components</h3>
+            <ul class="notes-list mg-compact-list">
+              <li><strong>80 mm Saddle Gauge</strong> (<code>SaddleFit</code>) &mdash; locks onto the 80 mm saddle width datum with a center tape slot.</li>
+              <li><strong>Level Mount</strong> (pick one): <strong>Bubble Level Holder</strong> (<code>LevelHolder</code>) <em>or</em> <strong>Phone Mount</strong> (<code>PhoneMount</code>).</li>
+              <li><strong>Crank Center Finder</strong> &mdash; <strong>Shimano</strong> (<code>CenterMeasureShimano</code>) and/or <strong>SRAM DUB</strong> (<code>CenterMeasureSRAM</code>).</li>
+              <li><strong>Handlebar Centerline Bridge</strong> (<code>Handlebar</code>) + <strong>2&times; Extension Rulers</strong> (<code>Extension3</code>) + <strong>Left &amp; Right Lever Sliders</strong> + <strong>4&times; SlideLocks</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="guide-cell">
+            <span class="guide-kicker">HOUSEHOLD HARDWARE</span>
+            <h3>Non-Printed Items You Need</h3>
+            <ul class="notes-list mg-compact-list">
+              <li><strong>4 short rubber bands</strong> (thick mini rubber bands or hair ties work great): 3 stay permanently on the handlebar bridge; 1 goes in the front slot of the saddle gauge.</li>
+              <li><strong>1&ndash;2 long rubber bands:</strong> 1 goes in the rear slot of the saddle gauge (+1 more if strapping your smartphone into the Phone Mount).</li>
+              <li><strong>1 small rectangular bubble level</strong> &mdash; optional if using a smartphone level app with the Phone Mount.</li>
+              <li><strong>1 metric tape measure</strong> (millimeters or centimeters preferred).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Studio CAD Renders from real STEP files -->
+        <div class="mg-cad-grid" style="margin-top: 16px;">
+          <figure class="cad-diagram-frame">
+            <div class="blueprint-bar">
+              <span>KIT // SADDLE GAUGE &amp; LEVEL OPTIONS</span>
+              <span>80 MM DATUM + BUBBLE / PHONE</span>
+            </div>
+            <img src="assets/guide/tool-saddle-gauge.png" alt="CAD render of the 3D-printed 80 mm Saddle Gauge, Bubble Level Holder, and optional Phone Mount" class="mg-figure-img" loading="lazy">
+            <figcaption class="mg-caption">Loop a <strong>short rubber band</strong> through the front slot and a <strong>long rubber band</strong> through the rear slot, then press either the <strong>Bubble Level Holder</strong> (with level seated completely flat) or the <strong>Phone Mount</strong> into the center recess to lock the bands in place.</figcaption>
+          </figure>
+
+          <figure class="cad-diagram-frame">
+            <div class="blueprint-bar">
+              <span>KIT // CRANK CENTER FINDERS</span>
+              <span>SHIMANO &amp; SRAM DUB</span>
+            </div>
+            <img src="assets/guide/tool-crank-finders.png" alt="CAD render of the Shimano Hollowtech II and SRAM DUB 3D-printed crank center finder plugs showing the outer tape-hook slots" class="mg-figure-img" loading="lazy">
+            <figcaption class="mg-caption">Each plug seats directly into the crank spindle bore and places a rigid tape-measure hook slot right on the exact bottom-bracket centerline. Use <strong>Shimano</strong> on the <strong>non-drive side</strong>; use <strong>SRAM</strong> on the DUB spindle bore.</figcaption>
+          </figure>
+        </div>
+
+        <div class="mg-cad-grid" style="margin-top: 16px;">
+          <figure class="cad-diagram-frame">
+            <div class="blueprint-bar">
+              <span>KIT // HANDLEBAR &amp; LEVER BRIDGE (PARTS)</span>
+              <span>EXPLODED CAD</span>
+            </div>
+            <img src="assets/guide/tool-handlebar-bridge.png" alt="Exploded CAD render of the Handlebar Centerline Bridge, two Extension Rulers, Left and Right Lever Sliders, and SlideLocks" class="mg-figure-img" loading="lazy">
+            <figcaption class="mg-caption">Exploded view of all printed handlebar-bridge parts: main folding bridge, two Extension Rulers, Left &amp; Right Lever Sliders, and four SlideLocks.</figcaption>
+          </figure>
+
+          <figure class="cad-diagram-frame">
+            <div class="blueprint-bar">
+              <span>REF // FINAL ASSEMBLY &mdash; LEVER ALIGNMENT TOOL</span>
+              <span>READY TO MOUNT</span>
+            </div>
+            <img src="assets/guide/assembled-handlebar-tool.png" alt="Clean cutout photo of the fully assembled Handlebar and Lever Alignment Tool with extension rulers, lever sliders, all four SlideLocks, and three pre-installed rubber bands" class="mg-figure-img" loading="lazy">
+            <figcaption class="mg-caption">Fully assembled lever alignment tool with both extension arms, left/right sliders, all four <strong>SlideLocks</strong>, and the <strong>three short rubber bands</strong> pre-looped through the anchor holes. Retract the sliders and fold flat on its hinges for storage.</figcaption>
+          </figure>
+        </div>
+
+        <div class="mg-steps-box" style="margin-top: 16px;">
+          <h3>One-Time Tool Assembly Tips</h3>
+          <ol class="mg-step-list">
+            <li>
+              <strong>Break in the print-in-place hinges gently:</strong> On the handlebar bridge, the hinges will feel stiff—almost fused—on the very first bend. Grip close to the hinge knuckles and flex carefully until they break free; after that first crack they fold smoothly.
+            </li>
+            <li>
+              <strong>Install the SlideLocks &amp; sliding arms:</strong> Drop the <strong>SlideLocks</strong> into the front slots of the bridge (push one way to <em>lock</em>, the other way to <em>unlock</em>). Flip the bridge slightly upside down to slide in both <strong>Extension Rulers</strong>, then slide in the <strong>Left</strong> and <strong>Right Lever Sliders</strong> and lock them in place.
+            </li>
+            <li>
+              <strong>Pre-install the 3 handlebar rubber bands:</strong> Thread <strong>3 short rubber bands</strong> through the three anchor holes along the bridge and cinch each band through itself so they stay permanently attached.
+            </li>
+            <li>
+              <strong>Assemble the saddle gauge &amp; level:</strong> Thread 1 short rubber band across the front slot and 1 long rubber band across the rear slot. Seat your bubble level <strong>completely flat</strong> into the Bubble Level Holder and press the holder into the saddle gauge's center pocket (this also locks the rubber bands). If using a phone instead, strap your phone into the Phone Mount with a long rubber band and press it into that same pocket.
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="editorial-section" id="tools-measure" data-collapsible="tools-measure">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-index">A2</span>
+            <div>
+              <h2>With 3D-Printed Tools &mdash; Install &amp; Measure</h2>
+              <p class="section-sub">Mount all three gauges in 60 seconds, then pull all five measurements cleanly in Centerline mode.</p>
+            </div>
+          </div>
+          <a class="btn btn-primary btn-sm" href="fit.html">Open Fit Calculator &rarr;</a>
+        </div>
+
+        <div class="mg-photo-grid" style="margin-top: 0; margin-bottom: 16px;">
+          <figure class="mg-photo-card">
+            <div class="mg-photo-bar">
+              <span class="mg-photo-step">MOUNT 1</span>
+              <span>80 MM SADDLE GAUGE</span>
+            </div>
+            <img src="assets/guide/installed-saddle-gauge.jpg" alt="Clean background-removed reference photo of the blue SugarMag 80 mm Saddle Gauge with snap-in green bubble level mounted snugly on a carbon saddle using front and rear rubber bands" class="mg-photo-img" loading="lazy">
+            <figcaption class="mg-photo-body">
+              <h4>Seat the 80 mm Saddle Gauge</h4>
+              <p>
+                Slide back from the nose until both legs sit <strong>snug and flush</strong> at the 80 mm width. Loop the
+                <strong>front short band</strong> around the saddle rails and stretch the <strong>rear long band</strong>
+                around the tail so the bubble level and top tape slot stay locked in place.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="mg-photo-card">
+            <div class="mg-photo-bar">
+              <span class="mg-photo-step">MOUNT 2</span>
+              <span>HANDLEBAR &amp; LEVER BRIDGE</span>
+            </div>
+            <img src="assets/guide/installed-handlebar-tool.jpg" alt="Clean background-removed reference photo of the blue SugarMag Handlebar and Lever Alignment Bridge mounted on drop handlebars with both extension sliders tucked symmetrically into the brake hood crooks" class="mg-photo-img" loading="lazy">
+            <figcaption class="mg-photo-body">
+              <h4>Center &amp; Lock the Lever Bridge</h4>
+              <p>
+                Strap the three pre-looped rubber bands around the stem and bar tops. Extend the sliders cleanly into
+                the inside crook of both brake hoods (checking left/right symmetry on the ruler) and lock the SlideLocks
+                so the center <strong>&Delta;</strong> notch sits dead-center.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="mg-photo-card">
+            <div class="mg-photo-bar">
+              <span class="mg-photo-step">MOUNT 3</span>
+              <span>CRANK CENTER FINDER</span>
+            </div>
+            <img src="assets/guide/installed-crank-finder.jpg" alt="Clean background-removed reference photo of the blue SugarMag SRAM Crank Center Finder plug seated in the center of a SRAM Red DUB crank spindle with triangle pointer and tape-hook slot" class="mg-photo-img" loading="lazy">
+            <figcaption class="mg-photo-body">
+              <h4>Seat the Crank Center Plug</h4>
+              <p>
+                Press the <strong>SRAM</strong> plug directly into the DUB spindle bore (or the <strong>Shimano</strong>
+                plug into the <strong>non-drive side</strong> hollow spindle). Point the embossed <strong>&Delta;</strong>
+                toward your pull direction and hook the tape cleanly into the center slot.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="measure-ledger">
+          <article class="ledger-row">
+            <span class="field-num accent-saddle">1</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to crank</h3>
+                <span class="ledger-code">dCS</span>
+              </div>
+              <p>Hook your tape measure securely into the <strong>crank center plug</strong> and pull straight up to the <strong>80 mm datum mark/slot</strong> on top of the saddle gauge. Take the reading twice to confirm it hasn't slipped.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-crank">2</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Crank to ground</h3>
+                <span class="ledger-code">hC</span>
+              </div>
+              <p>Hold the bike upright and watch the <strong>bubble level (or phone level)</strong> on your saddle gauge so the bike is dead plumb. Drop the tape straight vertically from the <strong>crank center plug</strong> to the hard floor.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-saddle">3</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to ground</h3>
+                <span class="ledger-code">hS</span>
+              </div>
+              <p>Keep the bike plumb vertical using the saddle level and measure straight vertically from the floor up to the <strong>top 80 mm datum</strong> on the saddle gauge.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-lever">4</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to levers <span class="opt-tag">CENTERLINE MODE</span></h3>
+                <span class="ledger-code">dSL</span>
+              </div>
+              <p>Make sure the Fit Calculator is set to <strong>Centerline (tool)</strong> (leave <em>Diagonal to lever</em> unchecked). Square the handlebars <strong>dead straight</strong>, hook the tape onto the <strong>centerline tab on the handlebar bridge</strong>, and pull straight back to the <strong>center slot of the 80 mm saddle gauge</strong>.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-lever">5</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Levers height to ground</h3>
+                <span class="ledger-code">hL</span>
+              </div>
+              <p>With the bike leveled on the saddle bubble level and the bars straight, measure straight vertically from the floor up to the <strong>bottom-front edge of the handlebar bridge</strong>. The entire bottom-front edge of the tool is designed to sit at the exact same reference height, so you can drop the tape anywhere along that line (clearing the front tire cleanly) as long as the bike is plumb and the tape is straight vertical.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row ledger-row-optional">
+            <span class="field-num accent-check">M</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>2D Crank-to-Lever Cross-Check <span class="opt-tag">DON'T SKIP</span></h3>
+                <span class="ledger-code">dCL</span>
+              </div>
+              <p>Square the handlebars <strong>dead straight</strong>, hook the tape into the <strong>crank center plug</strong>, and measure straight up to the <strong>centerline reference point on the handlebar bridge</strong> (parallel to the bike's center plane). Enter this in the calculator's <em>Measurement check</em> box to verify all five readings.</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="trim-callout trim-callout-warn" style="margin-top: 16px;">
+          <strong>Always verify your check (&le; 3 mm) &mdash; and plan to re-check if needed:</strong> Enter all 5
+          numbers plus your crank-to-lever check into the <a href="fit.html">Fit Calculator</a>. Even with the tools,
+          it's normal for your first pass to be off by 4&ndash;8 mm if the handlebars drifted a couple degrees or the
+          bike leaned slightly during a height reading. If the check differs by <strong>more than 3 mm</strong>, go
+          back and re-measure&mdash;confirm the saddle gauge is still snug at 80 mm, the bubble level is centered on
+          <code>#2</code>/<code>#3</code>/<code>#5</code>, and the bars are dead straight on <code>#4</code> and
+          <code>M</code>. Taking 2&ndash;3 quick passes to get within <strong>&le; 3 mm</strong> locks in a trustworthy fit.
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         METHOD B: MEASURING WITHOUT SPECIAL TOOLS (MASKING TAPE + TAPE MEASURE)
+         ====================================================================== -->
+    <div id="methodNoTools" data-mg-section="notools">
+      <section class="editorial-section" id="notools-prep" data-collapsible="notools-prep">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-index">B1</span>
+            <div>
+              <h2>Without Special Tools &mdash; Masking Tape Prep</h2>
+              <p class="section-sub">No 3D printer? You only need masking tape and a tape measure (plus an optional small level and calipers).</p>
+            </div>
+          </div>
+          <span class="mg-badge mg-badge-pink">DIAGONAL (3D) MODE &middot; REQUIRES LEVER WIDTH W</span>
+        </div>
+
+        <p class="doc-para">
+          Before pulling any distances, spend two minutes placing three crisp <strong>masking-tape reference marks</strong>
+          on your bike. Good tape marks are the single biggest factor in hitting &le; 3 mm on your verification check.
+        </p>
+
+        <div class="mg-photo-grid">
+          <figure class="mg-photo-card">
+            <div class="mg-photo-bar">
+              <span class="mg-photo-step">PREP 1</span>
+              <span>80 MM SADDLE WIDTH MARK</span>
+            </div>
+            <img src="assets/guide/prep-saddle-tape.jpg" alt="Close-up photo showing a strip of masking tape stretched across the saddle at the exact 80 mm width point, bridging the center cutout" class="mg-photo-img" loading="lazy">
+            <figcaption class="mg-photo-body">
+              <h4>Mark the 80 mm Saddle Point</h4>
+              <p>
+                Use calipers or a tape measure to find where the saddle is exactly <strong>80 mm wide</strong>, and
+                stretch a strip of masking tape straight across (this also bridges center cutouts cleanly). Double-check
+                that the width is 80 mm, and <strong>pick either the front edge or the back edge of the tape</strong>
+                as your exact datum&mdash;use that same edge for all three saddle measurements.
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="mg-photo-card">
+            <div class="mg-photo-bar">
+              <span class="mg-photo-step">PREP 2</span>
+              <span>BRAKE HOOD CROOK MARK</span>
+            </div>
+            <img src="assets/guide/prep-hood-tape.jpg" alt="Close-up photo showing a small piece of masking tape placed in the inside corner crook of the brake lever hood" class="mg-photo-img" loading="lazy">
+            <figcaption class="mg-photo-body">
+              <h4>Mark the Brake Lever Hood</h4>
+              <p>
+                Pick a repeatable spot on the brake hoods&mdash;the <strong>inside corner / crook of the hood</strong>
+                where your thumb web rests works well across different lever brands. Place a small piece of masking tape
+                there (and on the matching spot of the opposite hood so you can measure exact lever-to-lever width).
+              </p>
+            </figcaption>
+          </figure>
+
+          <figure class="mg-photo-card">
+            <div class="mg-photo-bar">
+              <span class="mg-photo-step">PREP 3</span>
+              <span>CRANK SPINDLE CENTER (2&ndash;3 LAYERS)</span>
+            </div>
+            <img src="assets/guide/prep-crank-tape.jpg" alt="Close-up photo showing 2 to 3 stacked layers of masking tape aligned straight across the opposing pin holes at the center of a SRAM crank spindle" class="mg-photo-img" loading="lazy">
+            <figcaption class="mg-photo-body">
+              <h4>Mark the Crank Center</h4>
+              <p>
+                <strong>SRAM DUB:</strong> Align masking tape straight across two opposing preload pin holes to bisect
+                the exact center. <strong>Shimano Hollowtech II:</strong> Mark the open center cap on the
+                <strong>non-drive side</strong>. <strong>Pro tip:</strong> stack <strong>2&ndash;3 layers of tape</strong>
+                so the edge has enough stiffness to catch your tape measure hook.
+              </p>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="editorial-section" id="notools-measure" data-collapsible="notools-measure">
+        <div class="section-head">
+          <div class="section-title-wrap">
+            <span class="section-index">B2</span>
+            <div>
+              <h2>Without Special Tools &mdash; Taking the Measurements</h2>
+              <p class="section-sub">Follow this order, toggle <strong>Diagonal to lever</strong> in the Fit Calculator, and verify with the 2D cross-check.</p>
+            </div>
+          </div>
+          <a class="btn btn-primary btn-sm" href="fit.html">Open Fit Calculator &rarr;</a>
+        </div>
+
+        <div class="measure-ledger">
+          <article class="ledger-row">
+            <span class="field-num accent-saddle">1</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to crank</h3>
+                <span class="ledger-code">dCS</span>
+              </div>
+              <p>Rotate the crank so your masking-tape halfway line points straight toward the saddle. Align the tape measure on your crank center line and pull straight up to your chosen edge of the <strong>80 mm saddle tape</strong>, sighting cleanly across the <strong>top surface of the saddle</strong>.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-saddle">3</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to ground</h3>
+                <span class="ledger-code">hS</span>
+              </div>
+              <p>Hold the bike upright (leveling helps, though near the center of the bike minor lean is less sensitive than at the handlebars). Keep the tape <strong>straight vertical</strong> from the hard floor up to your exact 80 mm saddle tape mark.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-lever">4</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Saddle to levers <span class="opt-tag">DIAGONAL / 3D MODE</span></h3>
+                <span class="ledger-code">dSL</span>
+              </div>
+              <p>In the Fit Calculator, check <strong>Diagonal to lever</strong>. Square the handlebars <strong>dead straight</strong> and measure diagonally from the <strong>center of your 80 mm saddle tape edge</strong> straight to your <strong>brake hood tape mark</strong>.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row ledger-row-optional">
+            <span class="field-num accent-width">W</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Lever width at measurement spot <span class="opt-tag">REQUIRED FOR DIAGONAL</span></h3>
+                <span class="ledger-code">barW</span>
+              </div>
+              <p>Measure the exact distance between the <strong>left and right hood tape spots where you actually measured</strong>&mdash;not the handlebar's nominal spec width (e.g. a "42 cm" flared gravel bar can measure 39 cm or 44 cm at the hoods). Enter this in <em>Handlebar width at levers (W)</em>.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-lever">5</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Levers height to ground <span class="opt-tag">LEVEL BIKE CAREFULLY</span></h3>
+                <span class="ledger-code">hL</span>
+              </div>
+              <p><strong>This is where a small level matters most.</strong> Because the lever hood sits ~20 cm out to the side of the centerline, <strong>just 1&deg;&ndash;2&deg; of bike lean shifts hood height enough to throw off your numbers</strong>. Level the bike/handlebars, keep the tape straight vertical, and measure from the floor to your exact hood tape mark.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row">
+            <span class="field-num accent-crank">2</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>Crank to ground</h3>
+                <span class="ledger-code">hC</span>
+              </div>
+              <p>With the bike upright, measure straight vertically from the hard floor up to your <strong>crank center masking-tape mark</strong> as accurately as possible.</p>
+            </div>
+          </article>
+
+          <article class="ledger-row ledger-row-optional">
+            <span class="field-num accent-check">M</span>
+            <div class="ledger-body">
+              <div class="ledger-top">
+                <h3>2D Crank-to-Lever Cross-Check <span class="opt-tag">DON'T SKIP</span></h3>
+                <span class="ledger-code">dCL</span>
+              </div>
+              <p>Rotate the crank so your spindle tape line points toward the handlebars, and square the bars <strong>dead straight</strong>. Measure from the crank tape to the <strong>inside of the lever hood</strong> along as straight a side-plane line as possible. Because the hood sits slightly further out laterally than the crank arm, the true 2D side-plane distance is always a tiny bit shorter than a diagonal pull&mdash;eyeball straight parallel to the bike's centerline as closely as you can.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dedicated Cross-Check & Re-Measuring Callout -->
+        <div class="trim-callout trim-callout-warn" style="margin-top: 16px;">
+          <strong>Don't stop if your first check is off by &gt; 3 mm &mdash; go back and redo!</strong> Measuring solo
+          with masking tape takes a little practice; it commonly takes <strong>2&ndash;3 tries</strong> to get every
+          reading dialed so your crank-to-lever cross-check lands within <strong>&le; 3 mm</strong> of the calculator's
+          predicted value. If your check is off:
+          <ul class="notes-list" style="margin-top: 8px; margin-bottom: 0;">
+            <li><strong>Re-check <code>#5 Levers to ground</code> with a level:</strong> Even slight bike lean shifts hood height by 5&ndash;10 mm.</li>
+            <li><strong>Confirm <code>Diagonal to lever</code> is checked and <code>W</code> is measured at the hoods:</strong> Forgetting bar width or using nominal bar spec instead of actual hood-to-hood width skews reach.</li>
+            <li><strong>Confirm handlebars are dead straight</strong> during <code>#4</code> and <code>M</code>&mdash;a few degrees of steering angle moves the hood closer or farther from the crank.</li>
+            <li><strong>Double-check which edge of the 80 mm saddle tape you used</strong> on <code>#1</code>, <code>#3</code>, and <code>#4</code> (masking tape is ~18&ndash;24 mm wide, so mixing front and back edges immediately breaks the triangle).</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom Quick-Check Tolerance Summary -->
+    <section class="editorial-section" id="cross-check-summary" data-collapsible="cross-check-summary">
+      <div class="section-head">
+        <div class="section-title-wrap">
+          <span class="section-index">CHK</span>
+          <div>
+            <h2>Reading Your 2D Cross-Check</h2>
+            <p class="section-sub">Verify the whole fit triangle before transferring measurements to a new bike or shopping frame sizes.</p>
+          </div>
+        </div>
+        <a class="btn btn-primary btn-sm" href="fit.html">Enter Numbers in Calculator &rarr;</a>
+      </div>
+
+      <div class="tol-gauge">
+        <div class="tol-row tol-ok">
+          <span class="tol-range">&le; 3 mm</span>
+          <span class="tol-desc"><strong>Locked in:</strong> Your 5 readings are geometrically consistent and ready to save, share, or clone onto Bike B.</span>
+        </div>
+        <div class="tol-row tol-warn">
+          <span class="tol-range">3 &ndash; 8 mm</span>
+          <span class="tol-desc"><strong>Go back &amp; re-check:</strong> Usually slight bike lean on <code>#5</code>, bars turned a few degrees on <code>#4</code>/<code>M</code>, or soft carpet. One quick second pass typically brings it under 3 mm.</span>
+        </div>
+        <div class="tol-row tol-err">
+          <span class="tol-range">&gt; 8 mm</span>
+          <span class="tol-desc"><strong>Redo the readings:</strong> Check <em>Centerline vs. Diagonal</em> mode, bar width <code>W</code>, unit setting (<code>cm</code> vs. <code>mm</code>), and that you used the exact same edge of your 80 mm saddle mark every time.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p><strong>SugarMag Bike Fit System</strong> &middot; &copy; 2026 Ned Harding &middot; Software: <a href="index.html#licensing">BSD 3-Clause</a> &middot; Hardware: <a href="index.html#licensing">CERN-OHL-P-2.0</a></p>
+      <div class="footer-links">
+        <a href="index.html">Docs &amp; Links</a>
+        <a href="measurement-guide.html">Measuring Guide</a>
+        <a href="fit.html">Fit Calculator</a>
+        <a href="index.html#licensing">Licensing</a>
+        <a href="https://github.com/NedHarding/SugarMagBikeFitSystem" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="collapsible.js"></script>
+  <script>
+    (() => {
+      const buttons = document.querySelectorAll('[data-mg-view]');
+      const sections = document.querySelectorAll('[data-mg-section]');
+
+      function setView(view) {
+        buttons.forEach((btn) => {
+          const active = btn.dataset.mgView === view;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        sections.forEach((sec) => {
+          sec.hidden = view !== 'all' && sec.dataset.mgSection !== view;
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => setView(btn.dataset.mgView));
+      });
+
+      // Support deep links like measurement-guide.html#with-tools or #without-tools
+      const hash = (window.location.hash || '').toLowerCase();
+      if (hash === '#with-tools' || hash === '#tools') setView('tools');
+      else if (hash === '#without-tools' || hash === '#notools') setView('notools');
+    })();
+  </script>
+</body>
+</html>
