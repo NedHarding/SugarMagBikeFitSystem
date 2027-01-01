@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Leg Length Shims — SugarMag Bike Fit System</title>
-  <meta name="description" content="Custom 3D-printable cycling cleat leg-length shims for 2-bolt SPD, 3-bolt road (SPD-SL / Look), and 4-bolt Speedplay shoes—with live CAD drawing, browser STL generator, and OpenSCAD source.">
+  <meta name="description" content="Custom 3D-printable 3-bolt road cycling cleat leg-length shims (SPD-SL / Look / Time) with live CAD drawing, browser STL / 2-color labeled 3MF generator, and OpenSCAD source.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,500..700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,7 +45,7 @@
           <span class="section-index">EXT</span>
           <div>
             <h2>Leg Length Shims</h2>
-            <p class="section-sub">Compensate for leg length discrepancy at the cleat with a parametric 3D-printable shim generator for 2-bolt, 3-bolt, and 4-bolt cycling shoes.</p>
+            <p class="section-sub">Compensate for leg length discrepancy at the cleat with a parametric 3D-printable 3-bolt road shim generator (SPD-SL / Look / Time).</p>
           </div>
         </div>
         <a class="btn btn-secondary btn-sm" href="index.html#links">&larr; Back to Docs &amp; Links</a>
@@ -75,11 +75,10 @@
       </div>
 
       <div class="trim-callout trim-callout-warn" style="margin-top: 16px;">
-        <strong>Longer cleat bolts required:</strong> Adding a shim reduces bolt thread engagement in the shoe sole by
-        the exact shim thickness. Always swap to longer stainless bolts (<strong>M5</strong> for 2-bolt &amp; 3-bolt;
-        <strong>M4</strong> for 4-bolt) equal to your stock bolt length <strong>plus the shim thickness</strong> so you
-        keep at least 4&ndash;5 mm of solid thread engagement, and check that the bolt tips do not poke through into the
-        insole.
+        <strong>Longer M5 cleat bolts required:</strong> Adding a shim reduces bolt thread engagement in the shoe sole by
+        the exact shim thickness. Always swap to longer stainless <strong>M5</strong> bolts equal to your stock bolt
+        length <strong>plus the shim thickness</strong> so you keep at least 4&ndash;5 mm of solid thread engagement,
+        and check that the bolt tips do not poke through into the insole.
       </div>
     </section>
 
@@ -89,23 +88,30 @@
         <div class="section-title-wrap">
           <span class="section-index">01</span>
           <div>
-            <h2>Parametric Leg Length Shim Generator (Browser STL)</h2>
-            <p class="section-sub">Pick your cleat pattern and thickness to generate a watertight, flat-bottom 3D-printable STL right in your browser—no CAD software or login required.</p>
+            <h2>Parametric 3-Bolt Leg Length Shim Generator (Browser STL / 2-Color 3MF)</h2>
+            <p class="section-sub">Pick your thickness and hole fit to generate watertight, flat-bottom 3-bolt road shims right in your browser&mdash;no CAD software or login required. Enable <strong>Include Label Text</strong> for a 2-color flush bottom-face thickness label &amp; QR code (<code>.3mf</code>).</p>
           </div>
         </div>
       </div>
 
-      <div class="wedge-gen-controls">
-        <div class="wg-row wg-row-shim">
-          <div class="wg-field">
-            <span class="wg-label-text">Cleat Type</span>
-            <div class="wg-seg wg-seg-3" role="group" aria-label="Cleat bolt pattern">
-              <button type="button" class="wg-seg-btn" data-cleat-type="2bolt">2-Bolt SPD</button>
-              <button type="button" class="wg-seg-btn active" data-cleat-type="3bolt">3-Bolt Road</button>
-              <button type="button" class="wg-seg-btn" data-cleat-type="4bolt">4-Bolt Speedplay</button>
-            </div>
+      <div id="sgScannedBanner" class="wg-scanned-banner" hidden>
+        <div class="wg-scanned-head">
+          <div>
+            <span class="wg-scanned-kicker">SCANNED SHIM IDENTIFIED</span>
+            <h3 id="sgScannedTitle">3.0 mm Leg Length Shim &middot; 3-Bolt Road (M5)</h3>
+            <p id="sgScannedMeta" class="wg-scanned-meta"></p>
           </div>
+          <button type="button" id="sgScanDismiss" class="btn btn-secondary btn-sm wg-scan-dismiss" aria-label="Dismiss scanned shim summary">&times;</button>
+        </div>
+        <div class="wg-scanned-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="sgScanPrintSame">Print Another Copy (.3mf)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="sgScanStepUp">Try +0.5 mm</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="sgScanStepDown">Try &minus;0.5 mm</button>
+        </div>
+      </div>
 
+      <div class="wedge-gen-controls">
+        <div class="wg-row">
           <div class="wg-field wg-field-wide">
             <div class="wg-label-row">
               <label for="sgThickRange">Shim Thickness</label>
@@ -147,11 +153,25 @@
               <option value="wide">Wide</option>
             </select>
           </div>
+        </div>
+
+        <div class="wg-label-bar">
+          <label class="wg-check-label" for="sgIncludeLabel">
+            <input type="checkbox" id="sgIncludeLabel">
+            <span class="wg-check-copy">
+              <strong>Include Label Text</strong>
+              <span class="wg-check-sub">Stamps flush bottom-face thickness text (e.g. <code>3MM</code>) + scannable QR code between the bolt holes. Exports 2-color <code>.3mf</code> only.</span>
+            </span>
+          </label>
 
           <div class="wg-actions">
             <button type="button" class="btn btn-primary" id="sgDlShim">Download Shim (.stl)</button>
-            <button type="button" class="btn btn-secondary" id="sgDlTest" title="Download a fast 0.4 mm test print to verify bolt hole alignment on your shoe">Test Fit Slice (0.4 mm)</button>
+            <button type="button" class="btn btn-secondary" id="sgDlTest" title="Download a fast 0.4 mm test print to verify bolt hole alignment on your shoe">Test Fit Slice (0.4 mm .stl)</button>
           </div>
+        </div>
+
+        <div id="sgLabelHint" class="crank-adapt-note" hidden>
+          <strong>2-Color 3MF Ready (0.20 mm 1-Layer Inlay):</strong> Open in Bambu Studio, OrcaSlicer, or PrusaSlicer, set <strong>100% infill</strong>, and assign <strong>Shim Body</strong> and <strong>Label &amp; QR Inlay</strong> to two contrasting filaments (e.g. light body + dark text/QR). Both sit flush on <code>Z = 0</code> (0.20 mm deep = 1 pass on a standard 0.20 mm first layer, with Bambu's <code>Auto</code> first-layer sequence printing the larger shim body before the fine lettering).
         </div>
 
         <div id="sgPatternNote" class="crank-adapt-note" aria-live="polite"></div>
@@ -169,7 +189,7 @@
           viewBox="0 0 920 410"
           xmlns="http://www.w3.org/2000/svg"
           role="img"
-          aria-label="Live technical drawing showing top plan view and true 1:1 scale side profile for the configured cleat leg length shim"
+          aria-label="Live technical drawing showing top plan view and true 1:1 scale side profile for the configured 3-bolt cleat leg length shim"
         ></svg>
       </figure>
 
@@ -194,10 +214,10 @@
       </div>
 
       <div class="trim-callout">
-        <strong>Print a quick test slice first:</strong> Shoe sole bolt patterns and tread lug clearances vary slightly
-        between brands (and 4-bolt Speedplay riders on 3-bolt shoes can either place a <strong>3-bolt shim</strong>
-        under the 3-to-4 adapter plate or tweak hole centers in the OpenSCAD file). Use the <strong>Test Fit Slice
-        (0.4 mm)</strong> button above to check bolt alignment in 3 minutes before committing to a solid print.
+        <strong>Print a quick test slice first:</strong> Shoe sole bolt patterns vary slightly between brands (and
+        Speedplay riders on 3-bolt shoes can mount this <strong>3-bolt shim</strong> right under the 3-to-4 adapter
+        plate). Use the <strong>Test Fit Slice (0.4 mm)</strong> button above to check bolt alignment in 3 minutes
+        before committing to a solid print.
       </div>
 
       <div class="directory-grid" style="margin-top: 16px;">
@@ -207,7 +227,7 @@
             <span class="dir-arrow" aria-hidden="true">&darr;</span>
           </div>
           <h4>Parametric Leg Length Shim (.scad)</h4>
-          <p>Customizer controls for 2-bolt SPD, 3-bolt road (SPD-SL / Look), and 4-bolt Speedplay patterns, thickness (0.5&ndash;15 mm), slotted or round holes, clearance, and custom hole spacing overrides.</p>
+          <p>Editable OpenSCAD source for custom thickness (0.5&ndash;15 mm), slotted or round holes, clearance, and custom hole spacing overrides.</p>
         </a>
       </div>
 
@@ -215,9 +235,10 @@
         <h3>Recommended 3D Print Settings</h3>
         <ul class="notes-list">
           <li><strong>Orientation:</strong> Place the <strong>flat bottom face (Z = 0)</strong> directly on the build plate—zero supports required.</li>
-          <li><strong>Material:</strong> Cleat shims see high compressive clamping force and pedal torque. Print in <strong>PETG, ABS, ASA, or Nylon/CF</strong> (avoid brittle standard PLA for thick shims or heavy sprint loads).</li>
-          <li><strong>Infill &amp; walls:</strong> Print at <strong>100% solid infill</strong> (or 5+ perimeters with dense rectilinear infill) at <strong>0.16&ndash;0.20 mm</strong> layer height so the shim cannot crush or creep under bolt torque.</li>
-          <li><strong>Installation &amp; torque:</strong> Clean the shoe sole, stack the shim cleanly between the sole and cleat, install <strong>longer bolts</strong> with a drop of blue threadlocker if desired, and tighten evenly to the cleat manufacturer's spec (typically <strong>5&ndash;6 N&middot;m</strong> for M5; <strong>2.5&ndash;3 N&middot;m</strong> for M4). Re-check bolt tightness after your first ride.</li>
+          <li><strong>Material:</strong> Cleat shims see high compressive clamping force and pedal torque. Print in <strong>PETG, PLA Tough, ABS, ASA, or Nylon/CF</strong> (avoid brittle standard PLA for thick shims or heavy sprint loads).</li>
+          <li><strong>Infill &amp; walls (set 100% infill):</strong> Because the generic <code>.stl</code> / <code>.3mf</code> does not override your slicer profile, manually set <strong>100% solid infill</strong> at <strong>0.16&ndash;0.20 mm</strong> layer height (standard <strong>0.20 mm first layer</strong>) so the shim cannot crush or creep under bolt torque.</li>
+          <li><strong>2-color labeled <code>.3mf</code> &mdash; print the body color first:</strong> Before printing, scrub Layer 1 in your slicer preview to confirm the <strong>main shim body prints before the small lettering &amp; QR code</strong> (printing fine text/QR dots first can lift off the bed). In Bambu Studio / OrcaSlicer, check <strong>Plate Settings &rarr; First layer filament sequence</strong> (<code>Auto</code> normally puts the larger body first; switch to <code>Customize</code> and drag your body filament to #1 if needed). The flush inlay is <strong>0.20 mm deep</strong>, so on a standard 0.20 mm first layer it finishes in a single Layer 1 pass with dark text/QR on a lighter body.</li>
+          <li><strong>Installation &amp; torque:</strong> Clean the shoe sole, stack the shim cleanly between the sole and cleat, install <strong>longer M5 bolts</strong> with a drop of blue threadlocker if desired, and tighten evenly to the cleat manufacturer's spec (typically <strong>5&ndash;6 N&middot;m</strong>). Re-check bolt tightness after your first ride.</li>
         </ul>
       </div>
     </section>
@@ -234,6 +255,7 @@
     </div>
   </footer>
 
+  <script src="qr.js"></script>
   <script src="shim-gen.js"></script>
 </body>
 </html>

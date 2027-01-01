@@ -90,9 +90,27 @@
         <div class="section-title-wrap">
           <span class="section-index">01</span>
           <div>
-            <h2>Parametric Wedge Generator (Browser STL)</h2>
-            <p class="section-sub">Pick your shoe size and angle to generate watertight, flat-bottom 3D-printable STL files right in your browser—no CAD software or login required.</p>
+            <h2>Parametric Wedge Generator (Browser STL / 2-Color 3MF)</h2>
+            <p class="section-sub">Pick your shoe size and angle to generate watertight, flat-bottom 3D-printable files right in your browser&mdash;no CAD software or login required. Enable <strong>Include Label Text</strong> for a 2-color flush bottom-face label &amp; QR code (<code>.3mf</code>).</p>
           </div>
+        </div>
+      </div>
+
+      <div id="wgScannedBanner" class="wg-scanned-banner" hidden>
+        <div class="wg-scanned-head">
+          <div>
+            <span class="wg-scanned-kicker">SCANNED WEDGE IDENTIFIED</span>
+            <h3 id="wgScannedTitle">Left Foot &middot; +1.0&deg; Varus &middot; EU 45</h3>
+            <p id="wgScannedMeta" class="wg-scanned-meta"></p>
+          </div>
+          <button type="button" id="wgScanDismiss" class="btn btn-secondary btn-sm wg-scan-dismiss" aria-label="Dismiss scanned wedge summary">&times;</button>
+        </div>
+        <div class="wg-scanned-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="wgScanPrintSame">Print Another Copy (.3mf)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="wgScanPrintOpp">Print Matching Foot (.3mf)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="wgScanPrintPair">Print Full Pair (.3mf)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="wgScanStepUp">Try +0.5&deg;</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="wgScanStepDown">Try &minus;0.5&deg;</button>
         </div>
       </div>
 
@@ -149,14 +167,28 @@
 
           <div class="wg-field">
             <label for="wgMinThick">Thin Edge Thickness (mm)</label>
-            <input type="number" id="wgMinThick" class="wg-num-input" min="0.16" max="1.0" step="0.04" value="0.24">
+            <input type="number" id="wgMinThick" class="wg-num-input" min="0.16" max="1.0" step="0.04" value="0.20">
           </div>
+        </div>
+
+        <div class="wg-label-bar">
+          <label class="wg-check-label" for="wgIncludeLabel">
+            <input type="checkbox" id="wgIncludeLabel">
+            <span class="wg-check-copy">
+              <strong>Include Label Text</strong>
+              <span class="wg-check-sub">Stamps flush bottom-face text (e.g. <code>LEFT +1&deg; VARUS &middot; EU 45</code>) + scannable QR code on the thicker half. Exports 2-color <code>.3mf</code> only.</span>
+            </span>
+          </label>
 
           <div class="wg-actions">
             <button type="button" class="btn btn-primary" id="wgDlPair">Download Pair (.stl)</button>
             <button type="button" class="btn btn-secondary" id="wgDlRight">Right (.stl)</button>
             <button type="button" class="btn btn-secondary" id="wgDlLeft">Left (.stl)</button>
           </div>
+        </div>
+
+        <div id="wgLabelHint" class="crank-adapt-note" hidden>
+          <strong>2-Color 3MF Ready (0.20 mm 1-Layer Inlay):</strong> Open in Bambu Studio, OrcaSlicer, or PrusaSlicer, set <strong>100% infill</strong>, and assign <strong>Wedge Body</strong> and <strong>Label &amp; QR Inlay</strong> to two contrasting filaments (e.g. light body + dark text/QR). Both sit flush on <code>Z = 0</code> (0.20 mm deep = 1 pass on a standard 0.20 mm first layer, with Bambu's <code>Auto</code> first-layer sequence printing the larger wedge body before the fine lettering).
         </div>
 
         <div id="wgStatus" class="crank-adapt-note" role="status" aria-live="polite" hidden></div>
@@ -179,9 +211,9 @@
 
       <div class="wedge-specs-row">
         <div class="wedge-spec-pill"><span>Angle</span><strong id="wgSpecAngle">1.0&deg; medial (varus)</strong></div>
-        <div class="wedge-spec-pill"><span>Thickness</span><strong id="wgSpecThick">0.24 &rarr; 1.87 mm</strong></div>
+        <div class="wedge-spec-pill"><span>Thickness</span><strong id="wgSpecThick">0.20 &rarr; 1.83 mm</strong></div>
         <div class="wedge-spec-pill"><span>Footprint</span><strong id="wgSpecFootprint">93.4 &times; 114.8 mm</strong></div>
-        <div class="wedge-spec-pill"><span>Rec. Layer Height</span><strong id="wgSpecLayers">0.08 mm (3 min layers)</strong></div>
+        <div class="wedge-spec-pill"><span>Rec. Layer Height</span><strong id="wgSpecLayers">0.08 mm (0.20 mm 1st layer)</strong></div>
       </div>
     </section>
 
@@ -201,7 +233,7 @@
         <strong>Trimming &amp; Gluing Note:</strong> Every cycling shoe brand has a slightly different toe-box curve.
         If a generated wedge is slightly wider or longer than your insole, you can enter your exact forefoot width above,
         trim/scale it in CAD or your slicer, or simply print it and <strong>cut it down to match your insole with a pair
-        of sharp scissors</strong> (at ~0.24&ndash;2 mm thick, they trim cleanly). To keep the wedges from shifting when
+        of sharp scissors</strong> (at ~0.20&ndash;2 mm thick, they trim cleanly). To keep the wedges from shifting when
         sliding insoles in and out without making them permanent, tack them to the underside of your insole with a light
         <strong>one-sided coat of rubber cement</strong> or a strip of <strong>thin double-sided tape</strong>.
       </div>
@@ -221,8 +253,9 @@
         <h3>Recommended 3D Print Settings</h3>
         <ul class="notes-list">
           <li><strong>Orientation:</strong> Place the <strong>flat bottom face (Z = 0)</strong> directly on the build plate—zero supports required.</li>
-          <li><strong>Layer height:</strong> Use your printer's finest layers (<strong>0.06 mm or 0.08 mm</strong>) so the shallow ramp is smooth and the 0.24 mm thin edge slices cleanly on Layer 1.</li>
-          <li><strong>Infill &amp; material:</strong> Print at <strong>100% infill / solid</strong>. PLA or PETG gives a crisp, firm shim; 95A TPU works well if you want a slightly more flexible toe box (and is even easier to trim with scissors).</li>
+          <li><strong>Layer height:</strong> Use your printer's finest layers (<strong>0.06 mm or 0.08 mm</strong>) with a standard <strong>0.20 mm first layer</strong> so the shallow ramp is smooth and the thin edge slices cleanly.</li>
+          <li><strong>Infill &amp; material (set 100% infill):</strong> Because the generic <code>.stl</code> / <code>.3mf</code> does not override your slicer profile, manually set <strong>100% infill / solid</strong> so the wedge will not compress under pedal load. PLA / PLA Tough or PETG gives a crisp, firm shim; 95A TPU works well if you want a slightly more flexible toe box (and is even easier to trim with scissors).</li>
+          <li><strong>2-color labeled <code>.3mf</code> &mdash; print the body color first:</strong> Before printing, scrub Layer 1 in your slicer preview to confirm the <strong>main wedge body prints before the small lettering &amp; QR code</strong> (printing fine text/QR dots first can lift off the bed). In Bambu Studio / OrcaSlicer, check <strong>Plate Settings &rarr; First layer filament sequence</strong> (<code>Auto</code> normally puts the larger body first; switch to <code>Customize</code> and drag your body filament to #1 if needed). The flush inlay is <strong>0.20 mm deep</strong>, so on a standard 0.20 mm first layer it finishes in a single Layer 1 pass with dark text/QR on a lighter body for best scanning contrast.</li>
           <li><strong>Installation:</strong> Slide under your removable insole with the <strong>flat side down</strong> against the shoe footbed, resting cleanly in front of any arch support shell—thickest edge under the <strong>big toe (medial)</strong> for a <strong>varus</strong> wedge, or under the <strong>little toe (lateral)</strong> for a <strong>valgus</strong> wedge.</li>
         </ul>
       </div>
@@ -240,6 +273,7 @@
     </div>
   </footer>
 
+  <script src="qr.js"></script>
   <script src="wedge-gen.js"></script>
 </body>
 </html>

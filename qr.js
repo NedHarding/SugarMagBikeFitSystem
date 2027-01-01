@@ -130,17 +130,126 @@
     return (version << 12) | rem;
   }
 
-  function pickVersion(byteLen) {
-    for (let v = 1; v < VERSION_L.length; v += 1) {
-      const capBytes = VERSION_L[v][1];
-      const countBits = v <= 9 ? 8 : 16;
-      const neededBits = 4 + countBits + byteLen * 8;
-      if (neededBits <= capBytes * 8) return v;
-    }
-    throw new Error(`QR payload too long (${byteLen} bytes)`);
+  const ALNUM_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+  const ALNUM_MAP = new Int8Array(128).fill(-1);
+  for (let i = 0; i < ALNUM_CHARS.length; i += 1) {
+    ALNUM_MAP[ALNUM_CHARS.charCodeAt(i)] = i;
   }
 
-  function buildCodewords(bytes, version) {
+  function isAlnumByte(b) {
+    return b < 128 && ALNUM_MAP[b] >= 0;
+  }
+
+  function alnumDataBits(len) {
+    return Math.floor(len / 2) * 11 + (len % 2) * 6;
+  }
+
+  // Exact optimal DP segmentation choosing Alphanumeric (0010) vs Byte (0100) runs
+  function buildOptimalSegments(bytes, smallVer) {
+    const n = bytes.length;
+    if (n === 0) return [{ mode: 'byte', start: 0, end: 0 }];
+    const byteHdr = 4 + (smallVer ? 8 : 16);
+    const alnumHdr = 4 + (smallVer ? 9 : 11);
+
+    // Group into maximal contiguous alnum / non-alnum runs
+    const runs = [];
+    let i = 0;
+    while (i < n) {
+      const a = isAlnumByte(bytes[i]);
+      const start = i;
+      while (i < n && isAlnumByte(bytes[i]) === a) i += 1;
+      runs.push({ start, end: i, isAlnum: a });
+    }
+
+    // DP over runs: dpByte[k] = min bits encoding runs[0..k-1] ending in Byte mode
+    //               dpAlnum[k] = min bits encoding runs[0..k-1] ending in Alnum mode
+    const R = runs.length;
+    const dpByte = new Array(R + 1).fill(Infinity);
+    const dpAlnum = new Array(R + 1).fill(Infinity);
+    const prevByte = new Array(R + 1).fill(null);
+    const prevAlnum = new Array(R + 1).fill(null);
+    dpByte[0] = 0;
+    dpAlnum[0] = 0;
+
+    for (let k = 0; k < R; k += 1) {
+      const len = runs[k].end - runs[k].start;
+      // Transition into Byte mode for run k
+      const fromByteContinue = dpByte[k] + (k === 0 ? byteHdr : 0) + len * 8;
+      const fromAlnumSwitch = dpAlnum[k] + byteHdr + len * 8;
+      if (fromByteContinue <= fromAlnumSwitch) {
+        dpByte[k + 1] = fromByteContinue;
+        prevByte[k + 1] = { mode: 'byte', merge: k > 0 };
+      } else {
+        dpByte[k + 1] = fromAlnumSwitch;
+        prevByte[k + 1] = { mode: 'alnum', merge: false };
+      }
+
+      // Transition into Alphanumeric mode for run k (only if run k is all alnum)
+      if (runs[k].isAlnum) {
+        // Note: adjacent runs alternate isAlnum, so previous run is always non-alnum if k > 0
+        const startAlnum = dpByte[k] + alnumHdr + alnumDataBits(len);
+        dpAlnum[k + 1] = startAlnum;
+        prevAlnum[k + 1] = { mode: 'byte', merge: false };
+      }
+    }
+
+    // Reconstruct optimal segments
+    let curMode = dpAlnum[R] < dpByte[R] ? 'alnum' : 'byte';
+    const chosen = [];
+    for (let k = R; k >= 1; k -= 1) {
+      const run = runs[k - 1];
+      const step = curMode === 'alnum' ? prevAlnum[k] : prevByte[k];
+      chosen.push({ mode: curMode, start: run.start, end: run.end });
+      curMode = step.mode;
+    }
+    chosen.reverse();
+
+    // Merge consecutive segments with identical mode
+    const merged = [];
+    for (const seg of chosen) {
+      const last = merged[merged.length - 1];
+      if (last && last.mode === seg.mode) {
+        last.end = seg.end;
+      } else {
+        merged.push({ ...seg });
+      }
+    }
+    return merged;
+  }
+
+  function segmentsBitLength(segments, version) {
+    const smallVer = version <= 9;
+    let total = 0;
+    for (const seg of segments) {
+      const len = seg.end - seg.start;
+      if (seg.mode === 'alnum') {
+        total += 4 + (smallVer ? 9 : 11) + alnumDataBits(len);
+      } else {
+        total += 4 + (smallVer ? 8 : 16) + len * 8;
+      }
+    }
+    return total;
+  }
+
+  function pickVersionAndSegments(bytes) {
+    const segsSmall = buildOptimalSegments(bytes, true);
+    for (let v = 1; v <= 9; v += 1) {
+      const capBits = VERSION_L[v][1] * 8;
+      if (segmentsBitLength(segsSmall, v) <= capBits) {
+        return { version: v, segments: segsSmall };
+      }
+    }
+    const segsLarge = buildOptimalSegments(bytes, false);
+    for (let v = 10; v < VERSION_L.length; v += 1) {
+      const capBits = VERSION_L[v][1] * 8;
+      if (segmentsBitLength(segsLarge, v) <= capBits) {
+        return { version: v, segments: segsLarge };
+      }
+    }
+    throw new Error(`QR payload too long (${bytes.length} bytes)`);
+  }
+
+  function buildCodewords(bytes, version, segments) {
     const [, totalData, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data] = VERSION_L[version];
     const bits = [];
     const pushBits = (val, len) => {
@@ -149,11 +258,26 @@
       }
     };
 
-    // Byte mode indicator (0100) + character count
-    pushBits(0b0100, 4);
-    pushBits(bytes.length, version <= 9 ? 8 : 16);
-    for (let i = 0; i < bytes.length; i += 1) {
-      pushBits(bytes[i], 8);
+    const smallVer = version <= 9;
+    for (const seg of segments) {
+      const len = seg.end - seg.start;
+      if (seg.mode === 'alnum') {
+        pushBits(0b0010, 4);
+        pushBits(len, smallVer ? 9 : 11);
+        for (let i = seg.start; i < seg.end; i += 2) {
+          if (i + 1 < seg.end) {
+            pushBits(ALNUM_MAP[bytes[i]] * 45 + ALNUM_MAP[bytes[i + 1]], 11);
+          } else {
+            pushBits(ALNUM_MAP[bytes[i]], 6);
+          }
+        }
+      } else {
+        pushBits(0b0100, 4);
+        pushBits(len, smallVer ? 8 : 16);
+        for (let i = seg.start; i < seg.end; i += 1) {
+          pushBits(bytes[i], 8);
+        }
+      }
     }
 
     // Terminator (up to 4 zero bits)
@@ -422,8 +546,8 @@
 
   function encode(text) {
     const bytes = new TextEncoder().encode(String(text));
-    const version = pickVersion(bytes.length);
-    const codewords = buildCodewords(bytes, version);
+    const { version, segments } = pickVersionAndSegments(bytes);
+    const codewords = buildCodewords(bytes, version, segments);
     const base = createMatrix(version);
     placeDataBits(base, codewords);
 

@@ -1,98 +1,45 @@
 (() => {
   'use strict';
 
-  // Standard cycling cleat patterns (all dimensions in mm, origin centered, +Y = toe/front)
-  const CLEAT_PRESETS = {
-    '2bolt': {
-      id: '2bolt',
-      shortName: '2-Bolt SPD',
-      displayName: '2-Bolt (SPD / MTB / Gravel)',
-      boltLabel: 'M5',
-      boltNominalMm: 5.0,
-      stockBoltLenMm: 10,
-      slotExtraWidthMm: 0.2,
-      slotLenMm: 15.0,
-      note: 'Standard 2-bolt SPD / Crankbrothers / Time ATAC pattern (14.0 mm side-by-side M5 centers, compact footprint to clear recessed MTB/gravel shoe lugs).',
-      // Rounded rectangle built from 4 corner circles (CCW order)
-      outerCircles(marginDelta) {
-        const halfW = 18.0 + marginDelta;
-        const halfL = 23.0 + marginDelta;
-        const r = Math.max(4.0, 9.0 + marginDelta * 0.5);
-        return [
-          { x: -(halfW - r), y: -(halfL - r), r },
-          { x:  (halfW - r), y: -(halfL - r), r },
-          { x:  (halfW - r), y:  (halfL - r), r },
-          { x: -(halfW - r), y:  (halfL - r), r },
-        ];
-      },
-      holes: [
-        { x: -7.0, y: 0.0, kind: 'bolt' },
-        { x:  7.0, y: 0.0, kind: 'bolt' },
-      ],
-      dimSummary: '14.0 mm bolt centers',
-    },
+  const QR_BASE_URL = 'HTTPS://SUGARMAGBIKE.COM/S#';
 
-    '3bolt': {
-      id: '3bolt',
-      shortName: '3-Bolt Road',
-      displayName: '3-Bolt Road (SPD-SL / Look / Time)',
-      boltLabel: 'M5',
-      boltNominalMm: 5.0,
-      stockBoltLenMm: 10,
-      slotExtraWidthMm: 0.6,
-      slotLenMm: 11.0,
-      note: 'Standard 3-bolt road triangle (33.0 mm rear spread × 32.0 mm fore-aft height, M5 bolts) with a Ø6.5 mm center relief for Look Memory eyelets. Speedplay riders on 3-bolt shoes can mount this under the 3-to-4 adapter plate.',
-      // Rounded triangular road cleat shield (3 corner circles in strict CCW order)
-      outerCircles(marginDelta) {
-        const rRear = Math.max(8.0, 12.5 + marginDelta);
-        const rFront = Math.max(9.0, 13.5 + marginDelta);
-        return [
-          { x: -18.5, y: -18.5, r: rRear },
-          { x:  18.5, y: -18.5, r: rRear },
-          { x:   0.0, y:  20.0, r: rFront },
-        ];
-      },
-      holes: [
-        { x: -16.5, y: -15.5, kind: 'bolt' },
-        { x:  16.5, y: -15.5, kind: 'bolt' },
-        { x:   0.0, y:  16.5, kind: 'bolt' },
-        { x:   0.0, y:  -2.5, kind: 'relief', diameter: 6.5 },
-      ],
-      dimSummary: '33.0 × 32.0 mm triangle',
+  // Standard 3-bolt road cycling cleat pattern (all dimensions in mm, origin centered, +Y = toe/front)
+  const ROAD_3BOLT_PRESET = {
+    id: '3bolt',
+    shortName: '3-Bolt Road',
+    displayName: '3-Bolt Road (SPD-SL / Look / Time)',
+    boltLabel: 'M5',
+    boltNominalMm: 5.0,
+    stockBoltLenMm: 10,
+    slotExtraWidthMm: 0.6,
+    slotLenMm: 11.0,
+    note: 'Standard 3-bolt road triangle (33.0 mm rear spread × 32.0 mm fore-aft height, M5 bolts) with a Ø6.5 mm center relief for Look Memory eyelets. Speedplay riders on 3-bolt shoes can mount this under the 3-to-4 adapter plate.',
+    // Rounded triangular road cleat shield (3 corner circles in strict CCW order)
+    outerCircles(marginDelta) {
+      const rRear = Math.max(8.0, 12.5 + marginDelta);
+      const rFront = Math.max(9.0, 13.5 + marginDelta);
+      return [
+        { x: -18.5, y: -18.5, r: rRear },
+        { x:  18.5, y: -18.5, r: rRear },
+        { x:   0.0, y:  20.0, r: rFront },
+      ];
     },
-
-    '4bolt': {
-      id: '4bolt',
-      shortName: '4-Bolt Speedplay',
-      displayName: '4-Bolt (Speedplay / Wahoo Direct)',
-      boltLabel: 'M4',
-      boltNominalMm: 4.0,
-      stockBoltLenMm: 8,
-      slotExtraWidthMm: 0.3,
-      slotLenMm: 9.0,
-      note: 'Native 4-bolt Speedplay / Wahoo direct-mount sole trapezoid (55.6 mm front-to-rear, 17.5 mm front / 23.8 mm rear M4 centers). Using a 3-bolt shoe with a Speedplay adapter plate? Select 3-Bolt (Road) instead.',
-      // Sleek tapered 4-corner shield (strict CCW order)
-      outerCircles(marginDelta) {
-        const r = Math.max(7.0, 10.5 + marginDelta);
-        return [
-          { x: -14.5, y: -28.5, r },
-          { x:  14.5, y: -28.5, r },
-          { x:  11.5, y:  28.5, r },
-          { x: -11.5, y:  28.5, r },
-        ];
-      },
-      holes: [
-        { x: -11.9,  y: -27.8, kind: 'bolt' },
-        { x:  11.9,  y: -27.8, kind: 'bolt' },
-        { x:   8.75, y:  27.8, kind: 'bolt' },
-        { x:  -8.75, y:  27.8, kind: 'bolt' },
-      ],
-      dimSummary: '55.6 mm × 17.5/23.8 mm',
-    },
+    holes: [
+      { x: -16.5, y: -15.5, kind: 'bolt' },
+      { x:  16.5, y: -15.5, kind: 'bolt' },
+      { x:   0.0, y:  16.5, kind: 'bolt' },
+      { x:   0.0, y:  -2.5, kind: 'relief', diameter: 6.5 },
+    ],
+    dimSummary: '33.0 × 32.0 mm triangle',
   };
 
   function roundUpEven(mm) {
     return Math.ceil(mm / 2) * 2;
+  }
+
+  function fmtCompactNum(val) {
+    const r = Math.round(val * 100) / 100;
+    return String(r);
   }
 
   // ==========================================================================
@@ -109,7 +56,6 @@
       const dist = Math.hypot(dx, dy);
       const base = Math.atan2(dy, dx);
       const ratio = Math.max(-0.999, Math.min(0.999, (a.r - b.r) / dist));
-      // Outward normal angle to the right-hand (outer) tangent from a -> b in CCW traversal
       const theta = base - Math.acos(ratio);
       tangents.push(theta);
     }
@@ -126,6 +72,16 @@
         const ang = startAng + (sweep * s) / steps;
         pts.push([c.x + c.r * Math.cos(ang), c.y + c.r * Math.sin(ang)]);
       }
+      // Subdivide straight tangent segment from end of arc i to start of arc i+1 (~4 mm spacing)
+      const pEnd = [c.x + c.r * Math.cos(endAng), c.y + c.r * Math.sin(endAng)];
+      const nextC = circles[(i + 1) % n];
+      const pNext = [nextC.x + nextC.r * Math.cos(endAng), nextC.y + nextC.r * Math.sin(endAng)];
+      const segLen = Math.hypot(pNext[0] - pEnd[0], pNext[1] - pEnd[1]);
+      const subSteps = Math.max(1, Math.round(segLen / 4.0));
+      for (let k = 0; k < subSteps; k++) {
+        const t = k / subSteps;
+        pts.push([pEnd[0] + t * (pNext[0] - pEnd[0]), pEnd[1] + t * (pNext[1] - pEnd[1])]);
+      }
     }
     return pts;
   }
@@ -134,7 +90,6 @@
     const r = diameter / 2;
     const pts = [];
     for (let i = 0; i < segs; i++) {
-      // Negative angle sweep -> strict CW winding for inner holes
       const ang = -(i / segs) * Math.PI * 2;
       pts.push([cx + r * Math.cos(ang), cy + r * Math.sin(ang)]);
     }
@@ -148,12 +103,10 @@
       return makeCircleCW(cx, cy, width, arcSegs * 2);
     }
     const pts = [];
-    // Top semicircle: from PI to 0 (clockwise)
     for (let i = 0; i <= arcSegs; i++) {
       const ang = Math.PI - (Math.PI * i) / arcSegs;
       pts.push([cx + r * Math.cos(ang), cy + halfStraight + r * Math.sin(ang)]);
     }
-    // Bottom semicircle: from 0 to -PI (clockwise)
     for (let i = 0; i <= arcSegs; i++) {
       const ang = -(Math.PI * i) / arcSegs;
       pts.push([cx + r * Math.cos(ang), cy - halfStraight + r * Math.sin(ang)]);
@@ -173,8 +126,7 @@
   }
 
   function computeShimSpec(params) {
-    const cleatType = CLEAT_PRESETS[params.cleatType] ? params.cleatType : '3bolt';
-    const preset = CLEAT_PRESETS[cleatType];
+    const preset = ROAD_3BOLT_PRESET;
     const thicknessMm = Math.max(0.4, Math.min(15.0, Number(params.thicknessMm) || 3.0));
     const holeStyle = params.holeStyle === 'round' ? 'round' : 'slotted';
     const clearanceMm = Math.max(0.1, Math.min(1.5, Number(params.clearanceMm) || 0.6));
@@ -219,7 +171,7 @@
     const netAreaMm2 = Math.max(0, outerArea - holesArea);
 
     return {
-      cleatType,
+      cleatType: '3bolt',
       preset,
       thicknessMm,
       holeStyle,
@@ -243,6 +195,173 @@
   }
 
   // ==========================================================================
+  // Compact Uppercase QR URL Codec (HTTPS://SUGARMAGBIKE.COM/S#<thick>[-<H><C><Z>])
+  // Fits every shim configuration into QR Version 2 (25x25 modules).
+  // ==========================================================================
+  function encodeShimCode(spec) {
+    const tStr = fmtCompactNum(spec.thicknessMm);
+    const hCode = spec.holeStyle === 'round' ? 'R' : 'S';
+    const cCode = spec.clearanceMm <= 0.45 ? 'N' : spec.clearanceMm >= 0.8 ? 'L' : 'S';
+    const zCode = spec.sizePreset === 'compact' ? 'C' : spec.sizePreset === 'wide' ? 'W' : 'S';
+    if (hCode === 'S' && cCode === 'S' && zCode === 'S') {
+      return tStr;
+    }
+    return `${tStr}-${hCode}${cCode}${zCode}`;
+  }
+
+  function decodeShimCode(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    let s = raw.trim();
+    if (s.startsWith('#')) s = s.slice(1);
+    if (s.startsWith('s=')) s = s.slice(2);
+    try { s = decodeURIComponent(s); } catch (_) { /* keep raw */ }
+
+    const parts = s.split('-').map((p) => p.trim());
+    const thicknessMm = parseFloat(parts[0]);
+    if (!Number.isFinite(thicknessMm) || thicknessMm < 0.4 || thicknessMm > 15.0) return null;
+
+    let holeStyle = 'slotted';
+    let clearanceMm = 0.6;
+    let sizePreset = 'standard';
+
+    if (parts[1] && parts[1].length >= 3) {
+      const flags = parts[1].toUpperCase();
+      holeStyle = flags[0] === 'R' ? 'round' : 'slotted';
+      clearanceMm = flags[1] === 'N' ? 0.3 : flags[1] === 'L' ? 1.0 : 0.6;
+      sizePreset = flags[2] === 'C' ? 'compact' : flags[2] === 'W' ? 'wide' : 'standard';
+    }
+
+    return {
+      cleatType: '3bolt',
+      thicknessMm,
+      holeStyle,
+      clearanceMm,
+      sizePreset,
+      code: s,
+    };
+  }
+
+  function buildShimQrUrl(spec) {
+    return QR_BASE_URL + encodeShimCode(spec);
+  }
+
+  function getQrEncoder() {
+    if (typeof window !== 'undefined' && window.SugarMagQR) return window.SugarMagQR;
+    if (typeof globalThis !== 'undefined' && globalThis.SugarMagQR) return globalThis.SugarMagQR;
+    if (typeof require === 'function') {
+      try { return require('./qr.js'); } catch (_) { /* ignore */ }
+    }
+    return null;
+  }
+
+  // ==========================================================================
+  // Crisp Proportional 7-Row Pixel Font (0.4 mm FDM nozzle legibility)
+  // ==========================================================================
+  const FONT_7 = {
+    ' ': ['00', '00', '00', '00', '00', '00', '00'],
+    'M': ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+    'S': ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+    'H': ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+    'I': ['111', '010', '010', '010', '010', '010', '111'],
+    '0': ['01110', '10001', '10011', '10101', '11001', '10001', '01110'],
+    '1': ['010', '110', '010', '010', '010', '010', '111'],
+    '2': ['01110', '10001', '00001', '00110', '01000', '10000', '11111'],
+    '3': ['11110', '00001', '00001', '01110', '00001', '00001', '11110'],
+    '4': ['00010', '00110', '01010', '10010', '11111', '00010', '00010'],
+    '5': ['11111', '10000', '11110', '00001', '00001', '10001', '01110'],
+    '6': ['01110', '10000', '11110', '10001', '10001', '10001', '01110'],
+    '7': ['11111', '00001', '00010', '00100', '01000', '01000', '01000'],
+    '8': ['01110', '10001', '10001', '01110', '10001', '10001', '01110'],
+    '9': ['01110', '10001', '10001', '01111', '00001', '00001', '01110'],
+    '.': ['00', '00', '00', '00', '00', '11', '11'],
+  };
+
+  function rasterizeSingleLine(text) {
+    const upper = String(text).toUpperCase();
+    const rows = Array.from({ length: 7 }, () => []);
+    for (let i = 0; i < upper.length; i++) {
+      const glyph = FONT_7[upper[i]] || FONT_7[' '];
+      if (i > 0) {
+        for (let r = 0; r < 7; r++) rows[r].push(0);
+      }
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < glyph[r].length; c++) {
+          rows[r].push(glyph[r][c] === '1' ? 1 : 0);
+        }
+      }
+    }
+    const cols = Math.max(1, rows[0].length);
+    const grid = rows.map((r) => Uint8Array.from(r));
+    return { rows: 7, cols, grid };
+  }
+
+  function buildShimLabelText(spec, overrideThicknessMm) {
+    const h = overrideThicknessMm !== undefined ? overrideThicknessMm : spec.thicknessMm;
+    return `${fmtCompactNum(h)}MM`;
+  }
+
+  // Compute guaranteed collision-free pockets on the 3-bolt shim bottom face (Z = 0):
+  // - Text pocket centered between Look Memory relief (yMax=+0.75) and front slot (yMin=+11.0)
+  // - QR pocket centered below Look Memory relief (yMin=-5.75) and between rear bolt slots (x=±13.2)
+  function computeShimLabelLayout(spec, overrideThicknessMm) {
+    const qrMod = getQrEncoder();
+    if (!qrMod) throw new Error('SugarMagQR encoder (qr.js) is required for labeled 3MF export.');
+
+    const effSpec = overrideThicknessMm !== undefined
+      ? { ...spec, thicknessMm: overrideThicknessMm }
+      : spec;
+    const url = buildShimQrUrl(effSpec);
+    const qr = qrMod.encode(url);
+    const labelText = buildShimLabelText(effSpec);
+    const textBmp = rasterizeSingleLine(labelText);
+
+    const pad = 0.65;
+    const inlayDepth = 0.20; // Exact 1-layer flush inlay on standard 0.20 mm initial layer height
+
+    // 1. Text Pocket in golden band y in [+2.4, +9.2] (leaves >= 1.65 mm wall to center relief & >= 1.8 mm to front slot)
+    const maxTextW = spec.sizePreset === 'compact' ? 23.0 : spec.sizePreset === 'wide' ? 28.0 : 25.5;
+    const maxTextH = 5.3; // leaves 0.65 mm pad top & bottom inside 6.6 mm band
+    const textPx = Math.min(0.75, maxTextW / textBmp.cols, maxTextH / textBmp.rows);
+    const textGridW = textPx * textBmp.cols;
+    const textGridH = textPx * textBmp.rows;
+    const textHoleW = textGridW + 2 * pad;
+    const textHoleH = textGridH + 2 * pad;
+    const textCy = 5.85;
+    const textPocket = {
+      wx0: -textHoleW / 2, wx1: textHoleW / 2,
+      wy0: textCy - textHoleH / 2, wy1: textCy + textHoleH / 2,
+      gx0: -textGridW / 2, gx1: textGridW / 2,
+      gy0: textCy - textGridH / 2, gy1: textCy + textGridH / 2,
+      rows: textBmp.rows, cols: textBmp.cols, readGrid: textBmp.grid,
+    };
+
+    // 2. QR Pocket centered below center relief (yMin = -5.75) and between rear slots (x = ±13.2 worst-case)
+    const qrGridSide = spec.sizePreset === 'compact' ? 17.6 : spec.sizePreset === 'wide' ? 20.0 : 18.8;
+    const qrHoleSide = qrGridSide + 2 * pad;
+    const qrWy1 = -7.65; // >= 1.90 mm solid bridge to Ø6.5 relief hole at y=-5.75
+    const qrWy0 = qrWy1 - qrHoleSide;
+    const qrPocket = {
+      wx0: -qrHoleSide / 2, wx1: qrHoleSide / 2,
+      wy0: qrWy0, wy1: qrWy1,
+      gx0: -qrGridSide / 2, gx1: qrGridSide / 2,
+      gy0: qrWy0 + pad, gy1: qrWy1 - pad,
+      rows: qr.size, cols: qr.size, readGrid: qr.modules,
+    };
+
+    return {
+      url,
+      qr,
+      labelText,
+      textBmp,
+      inlayDepth,
+      qrCellMm: qrGridSide / qr.size,
+      textPxMm: textPx,
+      textPocket,
+      qrPocket,
+    };
+  }
+
+  // ==========================================================================
   // Exact Watertight Polygon-with-Holes Triangulator (Eberly Bridge + Ear-Clip)
   // ==========================================================================
   function cross2(a, b, c) {
@@ -260,9 +379,7 @@
     return c1 >= -1e-9 && c2 >= -1e-9 && c3 >= -1e-9;
   }
 
-  // Splice a single CW hole into a CCW outer polygon via a visible horizontal bridge (Eberly).
   function spliceOneHole(outer, hole) {
-    // 1. Rightmost vertex M of hole
     let mIdx = 0;
     for (let i = 1; i < hole.length; i++) {
       if (hole[i][0] > hole[mIdx][0] || (hole[i][0] === hole[mIdx][0] && hole[i][1] > hole[mIdx][1])) {
@@ -271,7 +388,6 @@
     }
     const M = hole[mIdx];
 
-    // 2. Cast +X horizontal ray from M to find closest intersection with outer polygon
     const n = outer.length;
     let bestX = Infinity;
     let bestEdgeStart = -1;
@@ -281,28 +397,14 @@
       const a = outer[i];
       const b = outer[(i + 1) % n];
 
-      // Check exact vertex hit on ray y == M.y, x > M.x
-      if (Math.abs(a[1] - M[1]) < 1e-9 && a[0] > M[0] + 1e-9) {
-        // Verify this vertex bounds interior to the left of the ray
-        const prev = outer[(i - 1 + n) % n];
-        if ((prev[1] <= M[1] && b[1] >= M[1]) || (prev[1] >= M[1] && b[1] <= M[1])) {
-          if (a[0] < bestX) {
-            bestX = a[0];
-            exactVertexIdx = i;
-            bestEdgeStart = i;
-          }
-        }
-        continue;
-      }
-
-      // Straddling edge (half-open in Y to avoid double counting vertices)
-      if ((a[1] < M[1] && b[1] > M[1]) || (b[1] < M[1] && a[1] > M[1])) {
+      // Upward-crossing edge only (interior is to the left of CCW edge -> +X ray exits on upward edge)
+      if (a[1] <= M[1] && b[1] > M[1]) {
         const t = (M[1] - a[1]) / (b[1] - a[1]);
         const ix = a[0] + t * (b[0] - a[0]);
         if (ix > M[0] + 1e-9 && ix < bestX) {
           bestX = ix;
           bestEdgeStart = i;
-          exactVertexIdx = -1;
+          exactVertexIdx = Math.abs(a[1] - M[1]) < 1e-9 ? i : -1;
         }
       }
     }
@@ -315,7 +417,6 @@
       pIdx = a[0] >= b[0] ? bestEdgeStart : (bestEdgeStart + 1) % n;
       const P = outer[pIdx];
 
-      // Ensure triangle (M, I, P) contains no reflex vertices of outer
       const triCCW = cross2(M, I, P) >= 0;
       let bestReflex = -1;
       let bestAngle = Infinity;
@@ -327,7 +428,7 @@
         if (samePt(R, P)) continue;
         const prev = outer[(i - 1 + n) % n];
         const next = outer[(i + 1) % n];
-        if (cross2(prev, R, next) >= -1e-9) continue; // convex, not reflex
+        if (cross2(prev, R, next) >= -1e-9) continue;
 
         const inside = triCCW
           ? pointInTriangleInclusive(R, M, I, P)
@@ -347,7 +448,6 @@
       }
     }
 
-    // 3. Splice hole into outer at pIdx via zero-width bridge P -> M -> (hole) -> M -> P
     const merged = [];
     for (let i = 0; i <= pIdx; i++) merged.push(outer[i]);
     for (let i = 0; i < hole.length; i++) merged.push(hole[(mIdx + i) % hole.length]);
@@ -375,7 +475,6 @@
         const b = pts[iCurr];
         const c = pts[iNext];
 
-        // Remove zero-area bridge turnarounds cleanly
         if (samePt(a, c)) {
           idx.splice(i, 1);
           clipped = true;
@@ -409,36 +508,242 @@
     return tris;
   }
 
-  function buildShimTriangles(spec, overrideThicknessMm) {
-    const h = overrideThicknessMm !== undefined ? overrideThicknessMm : spec.thicknessMm;
-    // Sort holes by descending max X so each bridge ray never crosses an unspliced hole
-    const sortedHoles = spec.holePolys
-      .map((poly) => ({
-        poly,
-        maxX: Math.max(...poly.map((p) => p[0])),
-      }))
+  function spliceHolesSorted(outerPts, holes) {
+    const sorted = holes
+      .map((poly) => ({ poly, maxX: Math.max(...poly.map((p) => p[0])) }))
       .sort((a, b) => b.maxX - a.maxX)
       .map((item) => item.poly);
-
-    let merged = spec.outerPts.slice();
-    for (const hole of sortedHoles) {
+    let merged = outerPts.slice();
+    for (const hole of sorted) {
       merged = spliceOneHole(merged, hole);
     }
+    return merged;
+  }
 
+  // ==========================================================================
+  // Exact Watertight 2-Manifold Pocket Mesh Builder (Zero Non-Manifold Edges!)
+  // ==========================================================================
+  function appendPocketMeshes(pocket, inlayDepth, bodyTris, inlayTris) {
+    const { wx0, wx1, wy0, wy1, gx0, gx1, gy0, gy1, rows, cols, readGrid } = pocket;
+    const cellW = (gx1 - gx0) / cols;
+    const cellH = (gy1 - gy0) / rows;
+    const delta = Math.min(cellW, cellH) * 0.03;
+
+    // Mirror X for Z=0 bottom-face reading (viewed from -Z looking +Z: X'=-X, Y'=+Y)
+    const grid = Array.from({ length: rows }, (_, j) => {
+      const r = rows - 1 - j;
+      const rowArr = new Uint8Array(cols);
+      for (let i = 0; i < cols; i++) {
+        const c = cols - 1 - i;
+        rowArr[i] = readGrid[r][c] ? 1 : 0;
+      }
+      return rowArr;
+    });
+
+    const isTrue = (j, i) => (j >= 0 && j < rows && i >= 0 && i < cols && grid[j][i] === 1);
+    const pt = (x, y, z) => [x, y, z];
+
+    const emitConvexCap = (out, poly2d, z, flipCW) => {
+      const v0 = pt(poly2d[0][0], poly2d[0][1], z);
+      for (let k = 1; k < poly2d.length - 1; k++) {
+        const v1 = pt(poly2d[k][0], poly2d[k][1], z);
+        const v2 = pt(poly2d[k + 1][0], poly2d[k + 1][1], z);
+        if (flipCW) out.push([v0, v2, v1]);
+        else out.push([v0, v1, v2]);
+      }
+    };
+
+    const cBL = [wx0, wy0], cBR = [wx1, wy0], cTR = [wx1, wy1], cTL = [wx0, wy1];
+    const gx = (i) => gx0 + i * cellW;
+    const gy = (j) => gy0 + j * cellH;
+
+    // Margin fan strips connecting 4-corner hole to inner grid perimeter (zero T-junctions)
+    const midI = Math.floor(cols / 2);
+    for (let i = 0; i < midI; i++) {
+      bodyTris.push([pt(cBL[0], cBL[1], 0), pt(gx(i), gy0, 0), pt(gx(i + 1), gy0, 0)]);
+    }
+    bodyTris.push([pt(cBL[0], cBL[1], 0), pt(gx(midI), gy0, 0), pt(cBR[0], cBR[1], 0)]);
+    for (let i = midI; i < cols; i++) {
+      bodyTris.push([pt(cBR[0], cBR[1], 0), pt(gx(i), gy0, 0), pt(gx(i + 1), gy0, 0)]);
+    }
+
+    for (let i = 0; i < midI; i++) {
+      bodyTris.push([pt(cTL[0], cTL[1], 0), pt(gx(i + 1), gy1, 0), pt(gx(i), gy1, 0)]);
+    }
+    bodyTris.push([pt(cTL[0], cTL[1], 0), pt(cTR[0], cTR[1], 0), pt(gx(midI), gy1, 0)]);
+    for (let i = midI; i < cols; i++) {
+      bodyTris.push([pt(cTR[0], cTR[1], 0), pt(gx(i + 1), gy1, 0), pt(gx(i), gy1, 0)]);
+    }
+
+    const midJ = Math.floor(rows / 2);
+    for (let j = 0; j < midJ; j++) {
+      bodyTris.push([pt(cBL[0], cBL[1], 0), pt(gx0, gy(j + 1), 0), pt(gx0, gy(j), 0)]);
+    }
+    bodyTris.push([pt(cBL[0], cBL[1], 0), pt(cTL[0], cTL[1], 0), pt(gx0, gy(midJ), 0)]);
+    for (let j = midJ; j < rows; j++) {
+      bodyTris.push([pt(cTL[0], cTL[1], 0), pt(gx0, gy(j + 1), 0), pt(gx0, gy(j), 0)]);
+    }
+
+    for (let j = 0; j < midJ; j++) {
+      bodyTris.push([pt(cBR[0], cBR[1], 0), pt(gx1, gy(j), 0), pt(gx1, gy(j + 1), 0)]);
+    }
+    bodyTris.push([pt(cBR[0], cBR[1], 0), pt(gx1, gy(midJ), 0), pt(cTR[0], cTR[1], 0)]);
+    for (let j = midJ; j < rows; j++) {
+      bodyTris.push([pt(cTR[0], cTR[1], 0), pt(gx1, gy(j), 0), pt(gx1, gy(j + 1), 0)]);
+    }
+
+    // Checkerboard micro-chamfers (guarantees 0 non-manifold edges)
+    const isChecker = Array.from({ length: rows + 1 }, () => new Uint8Array(cols + 1));
+    for (let vj = 1; vj < rows; vj++) {
+      for (let vi = 1; vi < cols; vi++) {
+        const sw = grid[vj - 1][vi - 1];
+        const se = grid[vj - 1][vi];
+        const nw = grid[vj][vi - 1];
+        const ne = grid[vj][vi];
+        if ((sw && ne && !nw && !se) || (nw && se && !sw && !ne)) {
+          isChecker[vj][vi] = 1;
+          const vx = gx(vi), vy = gy(vj);
+          emitConvexCap(bodyTris, [[vx + delta, vy], [vx, vy + delta], [vx - delta, vy], [vx, vy - delta]], 0, true);
+        }
+      }
+    }
+
+    const emitWall = (a, b) => {
+      const a0 = pt(a[0], a[1], 0), b0 = pt(b[0], b[1], 0);
+      const a1 = pt(a[0], a[1], inlayDepth), b1 = pt(b[0], b[1], inlayDepth);
+      inlayTris.push([a0, b0, b1], [a0, b1, a1]);
+      bodyTris.push([a0, b1, b0], [a0, a1, b1]);
+    };
+
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const val = grid[j][i] === 1;
+        const x0 = gx(i), x1 = gx(i + 1);
+        const y0 = gy(j), y1 = gy(j + 1);
+
+        const poly = [];
+        const chkBL = isChecker[j][i] === 1;
+        if (chkBL) poly.push([x0, y0 + delta], [x0 + delta, y0]);
+        else poly.push([x0, y0]);
+
+        const chkBR = isChecker[j][i + 1] === 1;
+        if (chkBR) poly.push([x1 - delta, y0], [x1, y0 + delta]);
+        else poly.push([x1, y0]);
+
+        const chkTR = isChecker[j + 1][i + 1] === 1;
+        if (chkTR) poly.push([x1, y1 - delta], [x1 - delta, y1]);
+        else poly.push([x1, y1]);
+
+        const chkTL = isChecker[j + 1][i] === 1;
+        if (chkTL) poly.push([x0 + delta, y1], [x0, y1 - delta]);
+        else poly.push([x0, y1]);
+
+        if (!val) {
+          emitConvexCap(bodyTris, poly, 0, true);
+        } else {
+          emitConvexCap(bodyTris, poly, inlayDepth, true);
+          emitConvexCap(inlayTris, poly, 0, true);
+          emitConvexCap(inlayTris, poly, inlayDepth, false);
+
+          const blEnd = chkBL ? [x0 + delta, y0] : [x0, y0];
+          const brStart = chkBR ? [x1 - delta, y0] : [x1, y0];
+          if (!isTrue(j - 1, i)) emitWall(blEnd, brStart);
+          if (chkBR) emitWall([x1 - delta, y0], [x1, y0 + delta]);
+
+          const brEnd = chkBR ? [x1, y0 + delta] : [x1, y0];
+          const trStart = chkTR ? [x1, y1 - delta] : [x1, y1];
+          if (!isTrue(j, i + 1)) emitWall(brEnd, trStart);
+          if (chkTR) emitWall([x1, y1 - delta], [x1 - delta, y1]);
+
+          const trEnd = chkTR ? [x1 - delta, y1] : [x1, y1];
+          const tlStart = chkTL ? [x0 + delta, y1] : [x0, y1];
+          if (!isTrue(j + 1, i)) emitWall(trEnd, tlStart);
+          if (chkTL) emitWall([x0 + delta, y1], [x0, y1 - delta]);
+
+          const tlEnd = chkTL ? [x0, y1 - delta] : [x0, y1];
+          const blStart = chkBL ? [x0, y0 + delta] : [x0, y0];
+          if (!isTrue(j, i - 1)) emitWall(tlEnd, blStart);
+          if (chkBL) emitWall([x0, y0 + delta], [x0 + delta, y0]);
+        }
+      }
+    }
+  }
+
+  function buildLabeledShimMeshes(spec, overrideThicknessMm) {
+    const h = overrideThicknessMm !== undefined ? overrideThicknessMm : spec.thicknessMm;
+    const layout = computeShimLabelLayout(spec, h);
+
+    // 1. Top cap (Z = h, 4 through-holes only, smooth)
+    const mergedTop = spliceHolesSorted(spec.outerPts, spec.holePolys);
+    const topCapTris = earClipSimpleCCW(mergedTop);
+
+    // 2. Bottom cap (Z = 0, 4 through-holes + 2 rectangular pockets)
+    const makeCwRect = (p) => [
+      [p.wx0, p.wy1],
+      [p.wx1, p.wy1],
+      [p.wx1, p.wy0],
+      [p.wx0, p.wy0],
+    ];
+    const mergedBot = spliceHolesSorted(spec.outerPts, [
+      ...spec.holePolys,
+      makeCwRect(layout.textPocket),
+      makeCwRect(layout.qrPocket),
+    ]);
+    const botCapTris = earClipSimpleCCW(mergedBot);
+
+    const bodyTris = [];
+    const inlayTris = [];
+
+    for (const [i, j, k] of botCapTris) {
+      const a = mergedBot[i], b = mergedBot[j], c = mergedBot[k];
+      bodyTris.push([[a[0], a[1], 0], [c[0], c[1], 0], [b[0], b[1], 0]]);
+    }
+    for (const [i, j, k] of topCapTris) {
+      const a = mergedTop[i], b = mergedTop[j], c = mergedTop[k];
+      bodyTris.push([[a[0], a[1], h], [b[0], b[1], h], [c[0], c[1], h]]);
+    }
+
+    // 3. Outer perimeter walls
+    const nOut = spec.outerPts.length;
+    for (let i = 0; i < nOut; i++) {
+      const a = spec.outerPts[i];
+      const b = spec.outerPts[(i + 1) % nOut];
+      bodyTris.push([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], h]]);
+      bodyTris.push([[a[0], a[1], 0], [b[0], b[1], h], [a[0], a[1], h]]);
+    }
+
+    // 4. Inner through-hole walls
+    for (const hole of spec.holePolys) {
+      const nh = hole.length;
+      for (let i = 0; i < nh; i++) {
+        const a = hole[i];
+        const b = hole[(i + 1) % nh];
+        bodyTris.push([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], h]]);
+        bodyTris.push([[a[0], a[1], 0], [b[0], b[1], h], [a[0], a[1], h]]);
+      }
+    }
+
+    // 5. Flush bottom-face text & QR inlay pockets
+    appendPocketMeshes(layout.textPocket, layout.inlayDepth, bodyTris, inlayTris);
+    appendPocketMeshes(layout.qrPocket, layout.inlayDepth, bodyTris, inlayTris);
+
+    return { bodyTris, inlayTris, layout };
+  }
+
+  function buildShimTriangles(spec, overrideThicknessMm) {
+    const h = overrideThicknessMm !== undefined ? overrideThicknessMm : spec.thicknessMm;
+    const merged = spliceHolesSorted(spec.outerPts, spec.holePolys);
     const capTris = earClipSimpleCCW(merged);
     const out = [];
 
-    // 1. Bottom cap (Z = 0, reversed winding -> normal (0, 0, -1))
     for (const [i, j, k] of capTris) {
       const a = merged[i], b = merged[j], c = merged[k];
       out.push([[a[0], a[1], 0], [c[0], c[1], 0], [b[0], b[1], 0]]);
     }
-    // 2. Top cap (Z = h, CCW winding -> normal (0, 0, +1))
     for (const [i, j, k] of capTris) {
       const a = merged[i], b = merged[j], c = merged[k];
       out.push([[a[0], a[1], h], [b[0], b[1], h], [c[0], c[1], h]]);
     }
-    // 3. Outer perimeter walls (CCW outer -> outward normals)
     const nOut = spec.outerPts.length;
     for (let i = 0; i < nOut; i++) {
       const a = spec.outerPts[i];
@@ -446,7 +751,6 @@
       out.push([[a[0], a[1], 0], [b[0], b[1], 0], [b[0], b[1], h]]);
       out.push([[a[0], a[1], 0], [b[0], b[1], h], [a[0], a[1], h]]);
     }
-    // 4. Inner hole walls (CW hole -> outward normals pointing into the hole cavity)
     for (const hole of spec.holePolys) {
       const nh = hole.length;
       for (let i = 0; i < nh; i++) {
@@ -507,14 +811,221 @@
   function generateSTLBuffer(spec, overrideThicknessMm) {
     const h = overrideThicknessMm !== undefined ? overrideThicknessMm : spec.thicknessMm;
     const tris = buildShimTriangles(spec, h);
-    const label = `SugarMag leg-length shim ${spec.cleatType} ${h.toFixed(1)}mm ${spec.holeStyle}`;
+    const label = `SugarMag leg-length shim 3bolt ${h.toFixed(1)}mm ${spec.holeStyle}`;
     return trianglesToBinarySTL(tris, label);
+  }
+
+  // ==========================================================================
+  // Pure-JS 2-Color 3MF Container Builder (Core Spec 1.2.3, Zero Dependencies)
+  // ==========================================================================
+  const CRC_TABLE = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    CRC_TABLE[i] = c >>> 0;
+  }
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function buildZipStore(entries) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const central = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = enc.encode(entry.name);
+      const dataBytes = typeof entry.data === 'string' ? enc.encode(entry.data) : entry.data;
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0x5821, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, dataBytes);
+
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0x5821, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+
+      offset += lh.length + size;
+    }
+
+    const centralStart = offset;
+    let centralSize = 0;
+    for (const ch of central) centralSize += ch.length;
+
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, centralStart, true);
+    ev.setUint16(20, 0, true);
+
+    const out = new Uint8Array(centralStart + centralSize + 22);
+    let pos = 0;
+    for (const p of parts) { out.set(p, pos); pos += p.length; }
+    for (const ch of central) { out.set(ch, pos); pos += ch.length; }
+    out.set(eocd, pos);
+    return out.buffer;
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function serializeMeshObjectXml(id, name, pid, pindex, triangles) {
+    const vertMap = new Map();
+    const vertLines = [];
+    const triLines = [];
+
+    const getVIdx = (v) => {
+      const qx = Math.round(v[0] * 10000);
+      const qy = Math.round(v[1] * 10000);
+      const qz = Math.round(v[2] * 10000);
+      const key = `${qx},${qy},${qz}`;
+      let idx = vertMap.get(key);
+      if (idx === undefined) {
+        idx = vertMap.size;
+        vertMap.set(key, idx);
+        vertLines.push(`<vertex x="${(qx / 10000).toFixed(4)}" y="${(qy / 10000).toFixed(4)}" z="${(qz / 10000).toFixed(4)}"/>`);
+      }
+      return idx;
+    };
+
+    for (let t = 0; t < triangles.length; t++) {
+      const [v0, v1, v2] = triangles[t];
+      const i0 = getVIdx(v0);
+      const i1 = getVIdx(v1);
+      const i2 = getVIdx(v2);
+      if (i0 === i1 || i1 === i2 || i2 === i0) continue;
+      triLines.push(`<triangle v1="${i0}" v2="${i1}" v3="${i2}" pid="${pid}" p1="${pindex}"/>`);
+    }
+
+    return [
+      `  <object id="${id}" name="${escapeXml(name)}" type="model" pid="${pid}" pindex="${pindex}">`,
+      '   <mesh>',
+      '    <vertices>',
+      ...vertLines.map((l) => '     ' + l),
+      '    </vertices>',
+      '    <triangles>',
+      ...triLines.map((l) => '     ' + l),
+      '    </triangles>',
+      '   </mesh>',
+      '  </object>',
+    ].join('\n');
+  }
+
+  function generate3MFBuffer(spec, overrideThicknessMm) {
+    const h = overrideThicknessMm !== undefined ? overrideThicknessMm : spec.thicknessMm;
+    const { bodyTris, inlayTris } = buildLabeledShimMeshes(spec, h);
+    const tStr = fmtCompactNum(h);
+
+    const bodyXml = serializeMeshObjectXml(2, 'Shim Body', 1, 0, bodyTris);
+    const inlayXml = serializeMeshObjectXml(3, 'Label & QR Inlay', 1, 1, inlayTris);
+    const asmName = `SugarMag 3-Bolt ${tStr}mm Shim`;
+
+    const modelXml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">',
+      ` <metadata name="Title">${escapeXml(asmName)}</metadata>`,
+      ' <metadata name="Application">SugarMag Bike Fit System</metadata>',
+      ' <metadata name="Description">2-color flush 0.20 mm bottom-face labeled 3-bolt road leg length shim with scannable QR code. Set 100% infill and print Shim Body before Label &amp; QR Inlay.</metadata>',
+      ' <resources>',
+      '  <basematerials id="1">',
+      '   <base name="Shim Body" displaycolor="#38BDF8FF"/>',
+      '   <base name="Label &amp; QR Inlay" displaycolor="#241229FF"/>',
+      '  </basematerials>',
+      bodyXml,
+      inlayXml,
+      `  <object id="4" name="${escapeXml(asmName)}" type="model">`,
+      '   <components>',
+      '    <component objectid="2"/>',
+      '    <component objectid="3"/>',
+      '   </components>',
+      '  </object>',
+      ' </resources>',
+      ' <build>',
+      '  <item objectid="4"/>',
+      ' </build>',
+      '</model>',
+      '',
+    ].join('\n');
+
+    const contentTypesXml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+      ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+      ' <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>',
+      '</Types>',
+      '',
+    ].join('\n');
+
+    const relsXml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+      ' <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>',
+      '</Relationships>',
+      '',
+    ].join('\n');
+
+    return buildZipStore([
+      { name: '[Content_Types].xml', data: contentTypesXml },
+      { name: '_rels/.rels', data: relsXml },
+      { name: '3D/3dmodel.model', data: modelXml },
+    ]);
   }
 
   // ==========================================================================
   // Live Drafting Atelier SVG Renderer (Top Plan View + True 1:1 Side Profile)
   // ==========================================================================
-  function renderLiveSVG(svgEl, spec) {
+  function renderLiveSVG(svgEl, spec, opts = {}) {
+    const includeLabel = Boolean(opts.includeLabel);
     const W = 920;
     const H = 410;
     svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -530,9 +1041,9 @@
 
     // -------- Left Panel: Top Plan View --------
     const p1x = 24, p1y = 42, p1w = 370, p1h = 334;
-    const topScale = 2.75; // fixed px/mm so 2-bolt, 3-bolt, and 4-bolt show true relative sizes!
+    const topScale = 3.15; // crisp scale for 3-bolt road triangle
     const topCx = p1x + p1w * 0.51;
-    const topCy = p1y + p1h * 0.51;
+    const topCy = p1y + p1h * 0.515;
 
     const tx = (x) => topCx + x * topScale;
     const ty = (y) => topCy - y * topScale;
@@ -548,10 +1059,9 @@
     const yMinPx = ty(spec.yMin);
     const yMaxPx = ty(spec.yMax);
     const dimTopY = Math.max(p1y + 22, yMaxPx - 18);
-    const dimRightX = Math.min(p1x + p1w - 22, xMaxPx + 28);
-    const dimLeftX = Math.max(p1x + 56, xMinPx - 18);
+    const dimRightX = Math.min(p1x + p1w - 22, xMaxPx + 26);
+    const dimLeftX = Math.max(p1x + 56, xMinPx - 16);
 
-    // Center crosshairs on each bolt hole
     const holeMarks = spec.holeMeta
       .map((h) => {
         const cx = tx(h.x);
@@ -564,18 +1074,16 @@
       })
       .join('');
 
-    // Pattern-specific bolt spacing annotations
-    let patternCallouts = '';
-    if (spec.cleatType === '2bolt') {
-      const bx1 = tx(-7.0), bx2 = tx(7.0), by = ty(-12.5);
-      patternCallouts = `
-        <line x1="${bx1.toFixed(1)}" y1="${by.toFixed(1)}" x2="${bx2.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${PINK}" stroke-width="1.2"/>
-        <text x="${topCx.toFixed(1)}" y="${(by + 14).toFixed(1)}" text-anchor="middle" fill="${PINK}" font-family="'IBM Plex Mono', monospace" font-size="9" font-weight="700">14.0 mm</text>
-      `;
-    } else if (spec.cleatType === '3bolt') {
-      const rx1 = tx(-16.5), rx2 = tx(16.5), ry = ty(-15.5);
-      const fy = ty(16.5);
-      patternCallouts = `
+    const rx1 = tx(-16.5), rx2 = tx(16.5), ry = ty(-15.5);
+    const fy = ty(16.5);
+    const patternCallouts = includeLabel
+      ? `
+        <line x1="${rx1.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(dimLeftX - 3).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${TEAL}" stroke-width="0.85" stroke-dasharray="2 2" opacity="0.7"/>
+        <line x1="${topCx.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${(dimLeftX - 3).toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${TEAL}" stroke-width="0.85" stroke-dasharray="2 2" opacity="0.7"/>
+        <line x1="${dimLeftX.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${TEAL}" stroke-width="1.2"/>
+        <text x="${(dimLeftX - 6).toFixed(1)}" y="${((ry + fy) / 2 + 3).toFixed(1)}" text-anchor="end" fill="${TEAL}" font-family="'IBM Plex Mono', monospace" font-size="8.6" font-weight="700">32.0 mm</text>
+      `
+      : `
         <line x1="${rx1.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${rx2.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${PINK}" stroke-width="1.1" stroke-dasharray="3 2"/>
         <text x="${topCx.toFixed(1)}" y="${(ry + 15).toFixed(1)}" text-anchor="middle" fill="${PINK}" font-family="'IBM Plex Mono', monospace" font-size="8.8" font-weight="700">33.0 mm</text>
         <line x1="${rx1.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(dimLeftX - 3).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${TEAL}" stroke-width="0.85" stroke-dasharray="2 2" opacity="0.7"/>
@@ -583,24 +1091,53 @@
         <line x1="${dimLeftX.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${TEAL}" stroke-width="1.2"/>
         <text x="${(dimLeftX - 6).toFixed(1)}" y="${((ry + fy) / 2 + 3).toFixed(1)}" text-anchor="end" fill="${TEAL}" font-family="'IBM Plex Mono', monospace" font-size="8.6" font-weight="700">32.0 mm</text>
       `;
-    } else {
-      const fx1 = tx(-8.75), fx2 = tx(8.75), fy = ty(27.8);
-      const rx1 = tx(-11.9), rx2 = tx(11.9), ry = ty(-27.8);
-      patternCallouts = `
-        <line x1="${fx1.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${fx2.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${PINK}" stroke-width="1.05" stroke-dasharray="3 2"/>
-        <text x="${topCx.toFixed(1)}" y="${(fy + 14).toFixed(1)}" text-anchor="middle" fill="${PINK}" font-family="'IBM Plex Mono', monospace" font-size="8.4" font-weight="700">17.5</text>
-        <line x1="${rx1.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${rx2.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${PINK}" stroke-width="1.05" stroke-dasharray="3 2"/>
-        <text x="${topCx.toFixed(1)}" y="${(ry - 8).toFixed(1)}" text-anchor="middle" fill="${PINK}" font-family="'IBM Plex Mono', monospace" font-size="8.4" font-weight="700">23.8</text>
-        <line x1="${rx1.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${(dimLeftX - 3).toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${TEAL}" stroke-width="0.85" stroke-dasharray="2 2" opacity="0.7"/>
-        <line x1="${fx1.toFixed(1)}" y1="${fy.toFixed(1)}" x2="${(dimLeftX - 3).toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${TEAL}" stroke-width="0.85" stroke-dasharray="2 2" opacity="0.7"/>
-        <line x1="${dimLeftX.toFixed(1)}" y1="${ry.toFixed(1)}" x2="${dimLeftX.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${TEAL}" stroke-width="1.2"/>
-        <text x="${(dimLeftX - 6).toFixed(1)}" y="${(topCy + 3).toFixed(1)}" text-anchor="end" fill="${TEAL}" font-family="'IBM Plex Mono', monospace" font-size="8.6" font-weight="700">55.6 mm</text>
-      `;
+
+    // Optional bottom-face flush inlay preview
+    let inlayPreviewSvg = '';
+    let inlayCaptionExtra = '';
+    if (includeLabel) {
+      try {
+        const lay = computeShimLabelLayout(spec);
+        const qp = lay.qrPocket;
+        const tp = lay.textPocket;
+        const qModPx = ((qp.gx1 - qp.gx0) / qp.cols) * topScale;
+        const qLeftPx = tx(qp.gx0);
+        const qTopPx = ty(qp.gy1);
+        const qrParts = [];
+        for (let r = 0; r < qp.rows; r++) {
+          for (let c = 0; c < qp.cols; c++) {
+            if (qp.readGrid[r][c]) {
+              const rx = qLeftPx + c * qModPx;
+              const ry2 = qTopPx + r * qModPx;
+              qrParts.push(`M${rx.toFixed(2)},${ry2.toFixed(2)}h${qModPx.toFixed(2)}v${qModPx.toFixed(2)}h-${qModPx.toFixed(2)}z`);
+            }
+          }
+        }
+        const tBoxX = tx(tp.wx0), tBoxY = ty(tp.wy1);
+        const tBoxW = (tp.wx1 - tp.wx0) * topScale;
+        const tBoxH = (tp.wy1 - tp.wy0) * topScale;
+        const qBoxX = tx(qp.wx0), qBoxY = ty(qp.wy1);
+        const qBoxW = (qp.wx1 - qp.wx0) * topScale;
+        const qBoxH = (qp.wy1 - qp.wy0) * topScale;
+
+        inlayPreviewSvg = `
+          <g opacity="0.94">
+            <rect x="${tBoxX.toFixed(1)}" y="${tBoxY.toFixed(1)}" width="${tBoxW.toFixed(1)}" height="${tBoxH.toFixed(1)}" rx="2" fill="#ffffff" fill-opacity="0.82" stroke="${INK}" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+            <text x="${(tBoxX + tBoxW / 2).toFixed(1)}" y="${(tBoxY + tBoxH * 0.72).toFixed(1)}" text-anchor="middle" fill="${INK}" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="700">${escapeXml(lay.labelText)}</text>
+
+            <rect x="${qBoxX.toFixed(1)}" y="${qBoxY.toFixed(1)}" width="${qBoxW.toFixed(1)}" height="${qBoxH.toFixed(1)}" rx="2" fill="#ffffff" fill-opacity="0.9" stroke="${INK}" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+            <path d="${qrParts.join('')}" fill="${INK}"/>
+          </g>
+        `;
+        inlayCaptionExtra = ` · BOTTOM INLAY ${lay.inlayDepth.toFixed(2)} MM (QR V${lay.qr.version})`;
+      } catch (_) {
+        // Ignore if qr.js not loaded
+      }
     }
 
-    // -------- Right Panel: True 1:1 Scale Side Profile (X = fore-aft length, Z = thickness) --------
+    // -------- Right Panel: True 1:1 Scale Side Profile --------
     const p2x = 434, p2y = 104, p2w = 462, p2h = 208;
-    const profScale = 3.2; // exact 1:1 aspect ratio (px/mm in both X and Z)
+    const profScale = 3.2;
     const profCx = p2x + p2w / 2;
     const profBaseY = p2y + p2h * 0.62;
 
@@ -608,7 +1145,6 @@
     const px2 = profCx + (spec.lengthMm / 2) * profScale;
     const pzTop = profBaseY - spec.thicknessMm * profScale;
 
-    // 1:1 grid every 20 mm horizontally and 10 mm vertically
     const p2Grid = [];
     for (let ym = -60; ym <= 60; ym += 20) {
       const gx = profCx + ym * profScale;
@@ -625,7 +1161,6 @@
       }
     }
 
-    // Project bolt hole channels onto the side profile (along Y = fore-aft axis)
     const seenY = new Set();
     const profileChannels = [];
     for (const h of spec.holeMeta) {
@@ -642,6 +1177,9 @@
 
     const thickStr = spec.thicknessMm.toFixed(1);
     const holeDesc = spec.holeStyle === 'slotted' ? `${spec.boltHoleWidth.toFixed(1)} × ${spec.boltSlotLen.toFixed(0)} mm slots` : `Ø${spec.boltHoleWidth.toFixed(1)} mm holes`;
+    const panel1Title = includeLabel
+      ? 'PLAN VIEW + BOTTOM-FACE LABEL & QR (2-COLOR .3MF)'
+      : 'TOP PLAN VIEW — 3-BOLT ROAD';
 
     svgEl.innerHTML = `
       <defs>
@@ -656,17 +1194,17 @@
       <rect width="${W}" height="${H}" fill="${BG}"/>
 
       <!-- PANEL 1: TOP PLAN VIEW -->
-      <text x="${p1x + p1w / 2}" y="26" text-anchor="middle" fill="${INK}" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="700" letter-spacing="0.04em">TOP PLAN VIEW — ${spec.preset.shortName.toUpperCase()}</text>
+      <text x="${p1x + p1w / 2}" y="26" text-anchor="middle" fill="${INK}" font-family="'IBM Plex Mono', monospace" font-size="10.8" font-weight="700" letter-spacing="0.03em">${panel1Title}</text>
       <rect x="${p1x}" y="${p1y}" width="${p1w}" height="${p1h}" fill="${BG}" stroke="${INK}" stroke-width="1.5"/>
 
       <!-- Centerlines -->
       <line x1="${topCx.toFixed(1)}" y1="${p1y + 14}" x2="${topCx.toFixed(1)}" y2="${p1y + p1h - 16}" stroke="${GRID}" stroke-width="1" stroke-dasharray="5 3"/>
       <line x1="${p1x + 14}" y1="${topCy.toFixed(1)}" x2="${p1x + p1w - 14}" y2="${topCy.toFixed(1)}" stroke="${GRID}" stroke-width="1" stroke-dasharray="5 3"/>
 
-      <!-- Shim solid with real through-holes (evenodd fill rule) -->
+      <!-- Shim solid with real through-holes -->
       <path d="${outerD} ${allHolesD}" fill="${PLUM_LIGHT}" fill-rule="evenodd" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
 
-      <!-- Hole center marks & pattern dimensions -->
+      ${inlayPreviewSvg}
       ${holeMarks}
       ${patternCallouts}
 
@@ -684,23 +1222,19 @@
 
       <!-- Front (Toe) directional marker -->
       <text x="${p1x + 12}" y="${p1y + 18}" fill="${RUST}" font-family="'IBM Plex Mono', monospace" font-size="8.6" font-weight="700">&uarr; FRONT (TOE)</text>
-      <text x="${topCx.toFixed(1)}" y="${(p1y + p1h - 10).toFixed(1)}" text-anchor="middle" fill="${MUTED}" font-family="'IBM Plex Mono', monospace" font-size="8.5" font-weight="600">${spec.preset.boltLabel} · ${holeDesc}</text>
+      <text x="${topCx.toFixed(1)}" y="${(p1y + p1h - 10).toFixed(1)}" text-anchor="middle" fill="${includeLabel ? INK : MUTED}" font-family="'IBM Plex Mono', monospace" font-size="8.4" font-weight="${includeLabel ? '700' : '600'}">${includeLabel ? 'Text &amp; QR flush on Z=0 underside (mirrored to read cleanly)' : `${spec.preset.boltLabel} · ${holeDesc}`}</text>
 
       <!-- PANEL 2: TRUE 1:1 SCALE SIDE PROFILE -->
       <text x="${p2x + p2w / 2}" y="${p2y - 14}" text-anchor="middle" fill="${INK}" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="700" letter-spacing="0.04em">TRUE 1:1 SIDE PROFILE — ${thickStr} MM SHIM</text>
       <rect x="${p2x}" y="${p2y}" width="${p2w}" height="${p2h}" fill="${BG}" stroke="${INK}" stroke-width="1.4"/>
 
-      <!-- 1:1 Grid -->
       ${p2Grid.join('')}
 
-      <!-- Flat baseline Z = 0 -->
       <line x1="${p2x}" y1="${profBaseY.toFixed(1)}" x2="${p2x + p2w}" y2="${profBaseY.toFixed(1)}" stroke="${INK}" stroke-width="1.6"/>
-
-      <!-- True 1:1 Shim Side Profile + dashed bolt passages -->
       <rect x="${px1.toFixed(1)}" y="${pzTop.toFixed(1)}" width="${(px2 - px1).toFixed(1)}" height="${(profBaseY - pzTop).toFixed(1)}" fill="${INK}" stroke="${INK}" stroke-width="1"/>
       ${profileChannels.join('')}
 
-      <!-- Thickness callout (right side of profile) -->
+      <!-- Thickness callout -->
       <line x1="${(px2 + 10).toFixed(1)}" y1="${profBaseY.toFixed(1)}" x2="${(px2 + 24).toFixed(1)}" y2="${profBaseY.toFixed(1)}" stroke="${PINK}" stroke-width="1"/>
       <line x1="${(px2 + 10).toFixed(1)}" y1="${pzTop.toFixed(1)}" x2="${(px2 + 24).toFixed(1)}" y2="${pzTop.toFixed(1)}" stroke="${PINK}" stroke-width="1"/>
       <line x1="${(px2 + 18).toFixed(1)}" y1="${profBaseY.toFixed(1)}" x2="${(px2 + 18).toFixed(1)}" y2="${pzTop.toFixed(1)}" stroke="${PINK}" stroke-width="1.4"/>
@@ -723,14 +1257,14 @@
       <text x="${p2x + p2w / 2}" y="${p2y + p2h + 29}" text-anchor="middle" fill="${MUTED}" font-family="'IBM Plex Mono', monospace" font-size="8.8">Fore-Aft Length (mm)</text>
 
       <!-- Footer Spec Caption -->
-      <text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="${MUTED}" font-family="'IBM Plex Mono', monospace" font-size="8.6">
-        SUGARMAG LEG LENGTH SHIM // ${spec.preset.shortName.toUpperCase()} (${spec.preset.dimSummary}) · ${spec.widthMm.toFixed(1)} × ${spec.lengthMm.toFixed(1)} × ${thickStr} mm · ${spec.preset.boltLabel} HARDWARE
+      <text x="${W / 2}" y="${H - 12}" text-anchor="middle" fill="${MUTED}" font-family="'IBM Plex Mono', monospace" font-size="8.4">
+        SUGARMAG LEG LENGTH SHIM // 3-BOLT ROAD (${spec.preset.dimSummary}) · ${spec.widthMm.toFixed(1)} × ${spec.lengthMm.toFixed(1)} × ${thickStr} mm${inlayCaptionExtra}
       </text>
     `;
   }
 
-  function downloadArrayBuffer(buf, filename) {
-    const blob = new Blob([buf], { type: 'application/octet-stream' });
+  function downloadArrayBuffer(buf, filename, mimeType) {
+    const blob = new Blob([buf], { type: mimeType || 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -741,16 +1275,33 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  // Expose core math & STL builder for automated verification
-  window.SugarMagShimGen = {
-    CLEAT_PRESETS,
+  const api = {
+    ROAD_3BOLT_PRESET,
     computeShimSpec,
+    encodeShimCode,
+    decodeShimCode,
+    buildShimQrUrl,
+    buildShimLabelText,
+    computeShimLabelLayout,
     buildShimTriangles,
+    buildLabeledShimMeshes,
     generateSTLBuffer,
+    generate3MFBuffer,
     polygonSignedArea,
   };
 
+  if (typeof window !== 'undefined') {
+    window.SugarMagShimGen = api;
+  }
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+
+  // ==========================================================================
+  // Interactive UI + Pinned Scanned Shim Banner (#s=...)
+  // ==========================================================================
   function initUI() {
+    if (typeof document === 'undefined') return;
     const svgEl = document.getElementById('shimLiveSvg');
     if (!svgEl) return;
 
@@ -761,6 +1312,10 @@
     const holeStyleSel = document.getElementById('sgHoleStyle');
     const clearanceSel = document.getElementById('sgClearance');
     const sizePresetSel = document.getElementById('sgSizePreset');
+    const includeLabelChk = document.getElementById('sgIncludeLabel');
+    const labelHintEl = document.getElementById('sgLabelHint');
+    const dlShimBtn = document.getElementById('sgDlShim');
+    const dlTestBtn = document.getElementById('sgDlTest');
     const patternNote = document.getElementById('sgPatternNote');
     const statusEl = document.getElementById('sgStatus');
     const barTitle = document.getElementById('sgBarTitle');
@@ -769,19 +1324,63 @@
     const specFootprint = document.getElementById('sgSpecFootprint');
     const specBolts = document.getElementById('sgSpecBolts');
 
-    let cleatType = '3bolt';
+    const scannedBanner = document.getElementById('sgScannedBanner');
+    const scannedTitle = document.getElementById('sgScannedTitle');
+    const scannedMeta = document.getElementById('sgScannedMeta');
+    const scannedPrintSame = document.getElementById('sgScanPrintSame');
+    const scannedStepUp = document.getElementById('sgScanStepUp');
+    const scannedStepDown = document.getElementById('sgScanStepDown');
+    const scannedDismiss = document.getElementById('sgScanDismiss');
+
+    let scannedSpec = null; // Immutable scanned shim spec (stays fixed as form changes)
+
+    const isLabeled = () => Boolean(includeLabelChk && includeLabelChk.checked);
 
     const readParams = () => ({
-      cleatType,
       thicknessMm: parseFloat(thickInput.value) || parseFloat(thickRange.value) || 3.0,
       holeStyle: holeStyleSel.value,
       clearanceMm: parseFloat(clearanceSel.value),
       sizePreset: sizePresetSel.value,
     });
 
+    const syncDownloadButtons = () => {
+      const labeled = isLabeled();
+      const ext = labeled ? '.3mf' : '.stl';
+      if (dlShimBtn) dlShimBtn.textContent = `Download Shim (${ext})`;
+      if (dlTestBtn) dlTestBtn.textContent = `Test Fit Slice (0.4 mm ${ext})`;
+      if (labelHintEl) labelHintEl.hidden = !labeled;
+    };
+
+    const renderScannedBanner = (spec) => {
+      if (!scannedBanner || !spec) return;
+      const tStr = spec.thicknessMm.toFixed(1);
+      const holeLabel = spec.holeStyle === 'round' ? 'Round holes' : 'Slotted holes';
+      const clearLabel = spec.clearanceMm <= 0.45 ? 'Snug (+0.3 mm)' : spec.clearanceMm >= 0.8 ? 'Loose (+1.0 mm)' : 'Standard (+0.6 mm)';
+      const sizeLabel = spec.sizePreset.charAt(0).toUpperCase() + spec.sizePreset.slice(1);
+
+      if (scannedTitle) {
+        scannedTitle.textContent = `${tStr} mm Leg Length Shim · 3-Bolt Road (M5)`;
+      }
+      if (scannedMeta) {
+        scannedMeta.textContent = `Rec. M5 × ${spec.minBoltLenMm} mm bolts · ${holeLabel} · ${clearLabel} · ${sizeLabel} footprint (${spec.widthMm.toFixed(1)} × ${spec.lengthMm.toFixed(1)} mm). Generator controls below started from this shim—adjust freely to try a different thickness.`;
+      }
+      const upT = Math.round((spec.thicknessMm + 0.5) * 2) / 2;
+      const dnT = Math.round((spec.thicknessMm - 0.5) * 2) / 2;
+      if (scannedStepUp) {
+        scannedStepUp.disabled = upT > 15.0;
+        scannedStepUp.textContent = upT <= 15.0 ? `Try ${upT.toFixed(1)} mm (+0.5 mm)` : 'Try +0.5 mm';
+      }
+      if (scannedStepDown) {
+        scannedStepDown.disabled = dnT < 0.5;
+        scannedStepDown.textContent = dnT >= 0.5 ? `Try ${dnT.toFixed(1)} mm (−0.5 mm)` : 'Try −0.5 mm';
+      }
+    };
+
     const update = () => {
+      syncDownloadButtons();
       const spec = computeShimSpec(readParams());
       const tStr = spec.thicknessMm.toFixed(1);
+      const labeled = isLabeled();
       thickVal.textContent = `${tStr} mm`;
       boltHint.textContent = `Rec. ${spec.preset.boltLabel} × ${spec.minBoltLenMm} mm bolts`;
       patternNote.innerHTML = `<strong>${spec.preset.displayName}:</strong> ${spec.preset.note}`;
@@ -790,21 +1389,11 @@
       specThick.textContent = `${tStr} mm`;
       specFootprint.textContent = `${spec.widthMm.toFixed(1)} × ${spec.lengthMm.toFixed(1)} mm`;
       specBolts.textContent = `${spec.preset.boltLabel} × ${spec.minBoltLenMm} mm (+${tStr} mm)`;
-      barTitle.textContent = `LIVE CAD // ${spec.preset.shortName.toUpperCase()} · ${tStr} MM SHIM`;
+      barTitle.textContent = `LIVE CAD // 3-BOLT ROAD · ${tStr} MM SHIM${labeled ? ' · 2-COLOR 3MF' : ''}`;
 
-      renderLiveSVG(svgEl, spec);
+      renderLiveSVG(svgEl, spec, { includeLabel: labeled });
       return spec;
     };
-
-    document.querySelectorAll('[data-cleat-type]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        cleatType = btn.dataset.cleatType;
-        document.querySelectorAll('[data-cleat-type]').forEach((b) => {
-          b.classList.toggle('active', b === btn);
-        });
-        update();
-      });
-    });
 
     thickRange.addEventListener('input', () => {
       thickInput.value = parseFloat(thickRange.value).toFixed(1);
@@ -820,35 +1409,97 @@
     });
 
     [holeStyleSel, clearanceSel, sizePresetSel].forEach((el) => {
-      el.addEventListener('change', update);
+      if (el) el.addEventListener('change', update);
     });
+    if (includeLabelChk) {
+      includeLabelChk.addEventListener('change', update);
+    }
 
     let statusTimer = null;
-    const triggerDownload = (testSlice) => {
-      const spec = update();
+    const triggerDownload = (testSlice, force3mf = false, overrideSpec = null) => {
+      const spec = overrideSpec || update();
+      const use3mf = force3mf || isLabeled();
       const h = testSlice ? 0.4 : spec.thicknessMm;
-      const buf = generateSTLBuffer(spec, h);
       const tTag = h.toFixed(1).replace('.', 'p');
       const suffix = testSlice ? '_TEST_0p4mm' : `_${tTag}mm`;
-      const fname = `sugarmag_shim_${spec.cleatType}_${spec.holeStyle}${suffix}.stl`;
-      downloadArrayBuffer(buf, fname);
-      if (statusEl) {
-        statusEl.hidden = false;
-        statusEl.textContent = `Downloaded ${fname} (${(buf.byteLength / 1024).toFixed(1)} KB, watertight manifold binary STL).`;
-        if (statusTimer) clearTimeout(statusTimer);
-        statusTimer = setTimeout(() => { statusEl.hidden = true; }, 4500);
+
+      if (use3mf) {
+        const buf = generate3MFBuffer(spec, h);
+        const fname = `sugarmag_shim_3bolt_${spec.holeStyle}${suffix}_labeled.3mf`;
+        downloadArrayBuffer(buf, fname, 'model/3mf');
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = `Downloaded ${fname} (${(buf.byteLength / 1024).toFixed(1)} KB, 2-color watertight 3MF with 0.20 mm flush label & QR). Set 100% infill and verify Shim Body prints before Label & QR Inlay on Layer 1.`;
+          if (statusTimer) clearTimeout(statusTimer);
+          statusTimer = setTimeout(() => { statusEl.hidden = true; }, 7000);
+        }
+      } else {
+        const buf = generateSTLBuffer(spec, h);
+        const fname = `sugarmag_shim_3bolt_${spec.holeStyle}${suffix}.stl`;
+        downloadArrayBuffer(buf, fname, 'application/octet-stream');
+        if (statusEl) {
+          statusEl.hidden = false;
+          statusEl.textContent = `Downloaded ${fname} (${(buf.byteLength / 1024).toFixed(1)} KB, watertight manifold binary STL).`;
+          if (statusTimer) clearTimeout(statusTimer);
+          statusTimer = setTimeout(() => { statusEl.hidden = true; }, 4500);
+        }
       }
     };
 
-    document.getElementById('sgDlShim')?.addEventListener('click', () => triggerDownload(false));
-    document.getElementById('sgDlTest')?.addEventListener('click', () => triggerDownload(true));
+    dlShimBtn?.addEventListener('click', () => triggerDownload(false));
+    dlTestBtn?.addEventListener('click', () => triggerDownload(true));
 
+    // Scanned Shim Quick Actions (print exact scanned shim; Try buttons adjust form below)
+    scannedPrintSame?.addEventListener('click', () => {
+      triggerDownload(false, true, scannedSpec);
+    });
+    const loadScannedThicknessOffset = (delta) => {
+      const base = scannedSpec ? scannedSpec.thicknessMm : (parseFloat(thickInput.value) || 3.0);
+      const next = Math.max(0.5, Math.min(15.0, Math.round((base + delta) * 2) / 2));
+      thickInput.value = next.toFixed(1);
+      thickRange.value = String(Math.max(1.0, Math.min(10.0, next)));
+      update();
+    };
+    scannedStepUp?.addEventListener('click', () => loadScannedThicknessOffset(0.5));
+    scannedStepDown?.addEventListener('click', () => loadScannedThicknessOffset(-0.5));
+    scannedDismiss?.addEventListener('click', () => {
+      scannedSpec = null;
+      if (scannedBanner) scannedBanner.hidden = true;
+    });
+
+    const applyHashSpec = () => {
+      const hash = window.location.hash || '';
+      const match = hash.match(/s=([^&]+)/i);
+      if (!match) return;
+      const decoded = decodeShimCode(match[1]);
+      if (!decoded) return;
+
+      thickInput.value = decoded.thicknessMm.toFixed(1);
+      thickRange.value = String(Math.max(1.0, Math.min(10.0, decoded.thicknessMm)));
+      holeStyleSel.value = decoded.holeStyle;
+      clearanceSel.value = String(decoded.clearanceMm);
+      sizePresetSel.value = decoded.sizePreset;
+      if (includeLabelChk) includeLabelChk.checked = true;
+
+      scannedSpec = computeShimSpec(decoded);
+      renderScannedBanner(scannedSpec);
+      if (scannedBanner) {
+        scannedBanner.hidden = false;
+        scannedBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      update();
+    };
+
+    window.addEventListener('hashchange', applyHashSpec);
     update();
+    applyHashSpec();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initUI);
-  } else {
-    initUI();
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initUI);
+    } else {
+      initUI();
+    }
   }
 })();
